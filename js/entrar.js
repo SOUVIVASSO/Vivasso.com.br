@@ -17,3 +17,23 @@
       .catch(function () { botao.disabled = false; alert('Não deu para abrir o login agora. Tente de novo em instantes.'); });
   });
 })();
+
+
+// Botao flutuante de compartilhar: usa o menu do celular ou copia o link
+(function () {
+  var b = document.getElementById('flut-compartilhar');
+  if (!b) return;
+  function aviso(texto) {
+    var a = document.createElement('div');
+    a.className = 'aviso-flut'; a.textContent = texto; a.setAttribute('role', 'status');
+    document.body.appendChild(a);
+    setTimeout(function () { a.remove(); }, 2600);
+  }
+  b.addEventListener('click', function () {
+    var dados = { title: 'Vivasso', text: 'Conheça a Vivasso, agência de marketing de wellness em Fortaleza.', url: location.href };
+    if (navigator.share) { navigator.share(dados).catch(function () {}); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(location.href).then(function () { aviso('Link copiado!'); }, function () { prompt('Copie o link:', location.href); });
+    } else prompt('Copie o link:', location.href);
+  });
+})();

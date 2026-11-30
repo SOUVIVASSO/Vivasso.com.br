@@ -25,7 +25,7 @@ WHATSAPP = "https://wa.me/message/M23TWJ2VIDWAJ1"
 # Para voltar com Revista, Jogos e Serviços no menu e no Google: troque para True e rode build.py.
 MENU_COMPLETO = False
 PAGINAS_SECUNDARIAS = {"/revista/", "/jogos/", "/jogos/respira/", "/servicos/", "/parceiros/"}
-PAGINAS_OCULTAS = {"/cupons/", "/selos/"} | (set() if MENU_COMPLETO else PAGINAS_SECUNDARIAS)
+PAGINAS_OCULTAS = {"/cupons/", "/selos/", "/admin/"} | (set() if MENU_COMPLETO else PAGINAS_SECUNDARIAS)
 PAGINAS_COM_SELOS = {"/agenda/", "/cupons/", "/selos/", "/jogos/", "/jogos/respira/"}
 
 CATEGORIAS = [
@@ -116,7 +116,6 @@ def header(home):
     <a href="/agenda/">Calendário</a>
     {"" if not MENU_COMPLETO else '<a href="/jogos/">Jogos</a><a href="/servicos/">Serviços</a>'}
     <span id="conta-nav" class="conta-nav" data-modulo="/js/comunidade.js?v={VERSAO}"><button type="button" class="nav-entrar" id="nav-entrar-estatico">Entrar / Cadastrar-se</button></span>
-    <a class="pill pill-sm" href="{prefixo}#contato">Fale com a gente</a>
   </nav>
 </header>"""
 
@@ -159,6 +158,12 @@ def footer(home):
   </div>
 </footer>"""
 
+
+FLUTUANTES = f"""<div class="flutuantes" aria-label="Compartilhar e falar com a Vivasso">
+  <button type="button" class="flut flut-compartilhar" id="flut-compartilhar" aria-label="Compartilhar o site" title="Compartilhar"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></button>
+  <a class="flut flut-instagram" href="{INSTAGRAM}" target="_blank" rel="noopener" aria-label="Instagram da Vivasso" title="Instagram"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg></a>
+  <a class="flut flut-whatsapp" href="{WHATSAPP}" target="_blank" rel="noopener" aria-label="Chamar a Vivasso no WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></a>
+</div>"""
 
 COOKIE_BANNER = """<div class="cookie" id="cookie" role="dialog" aria-live="polite" aria-label="Aviso de cookies" hidden>
   <p><strong>Cookies, rapidinho.</strong> Usamos cookies essenciais para o site funcionar e, se você deixar, cookies de estatísticas para melhorar o conteúdo. Saiba mais na <a href="/cookies/">Política de Cookies</a>.</p>
@@ -206,6 +211,7 @@ try{{var n=performance.getEntriesByType('navigation')[0];if(n&&n.type==='reload'
 {corpo}
 </main>
 {footer(home)}
+{FLUTUANTES}
 {COOKIE_BANNER}
 {selos}<script src="/js/entrar.js?v={VERSAO}"></script>
 <script src="/js/site.js?v={VERSAO}"></script>
@@ -376,6 +382,23 @@ def monta_servicos():
                   corpo, "/servicos/", body_class="inner")
 
 
+def monta_admin():
+    corpo = """  <section class="blog-head">
+    <div class="wrap">
+      <p class="eyebrow">Administração</p>
+      <h1>Gerir a <span class="hl-serif">comunidade</span></h1>
+      <p>Pessoas cadastradas, comentários e denúncias. Só a conta da Vivasso vê esta área.</p>
+    </div>
+  </section>
+  <section class="blog-list">
+    <div class="wrap">
+      <div id="admin-app" class="admin-app"><p>Carregando...</p></div>
+    </div>
+  </section>
+  <script type="module" src="/js/admin.js?v=""" + VERSAO + """"></script>"""
+    return pagina("Administração", "Área de administração da comunidade da Vivasso.", corpo, "/admin/", body_class="inner")
+
+
 def monta_parceiros():
     marcas = html_marcas()
     corpo = f"""  <section class="blog-head">
@@ -529,7 +552,7 @@ def grupos_agenda(itens):
     return "\n".join(saida)
 
 
-def eventos_json():
+def eventos_lista():
     saida = []
     for e in carrega_agenda():
         if e.get("demo"):
@@ -549,6 +572,11 @@ def eventos_json():
             if e.get(chave):
                 item[chave if False else curta] = e[chave]
         saida.append(item)
+    return saida
+
+
+def eventos_json():
+    saida = eventos_lista()
     bruto = json.dumps(saida, ensure_ascii=False).replace("</", "<\\/")
     return f'<script type="application/json" id="eventos-json">{bruto}</script>\n<script src="/js/calendario.js?v={VERSAO}"></script>'
 
@@ -1060,6 +1088,7 @@ def main():
     escreve("/revista/", monta_revista(eds))
     escreve("/parceiros/", monta_parceiros())
     escreve("/servicos/", monta_servicos())
+    escreve("/admin/", monta_admin())
     escreve("/blog/", monta_blog_antigo())
     escreve("/agenda/", monta_agenda(carrega_agenda()))
     escreve("/cupons/", monta_cupons(carrega_cupons()))
@@ -1067,6 +1096,7 @@ def main():
     escreve("/pausa/", monta_pausa_antiga())
     escreve("/selos/", monta_selos())
     escreve("/jogos/respira/", monta_respira())
+    (ROOT / "eventos.json").write_text(json.dumps(eventos_lista(), ensure_ascii=False), encoding="utf-8")
     (ROOT / "404.html").write_text(monta_404(), encoding="utf-8")
     print("ok 404.html")
     urls = ["/", "/agenda/"] + (sorted(PAGINAS_SECUNDARIAS) if MENU_COMPLETO else [])

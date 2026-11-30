@@ -61,6 +61,7 @@ function desenhaConta() {
     }
     if (nav) {
       const menu = el('div', { class: 'conta-menu', hidden: '' },
+        el('button', { class: 'com-link', type: 'button', texto: 'Meus eventos', onclick: () => { menu.setAttribute('hidden', ''); abreMeusEventos(); } }),
         el('button', { class: 'com-link', type: 'button', texto: 'Sair', onclick: () => signOut(auth) }),
         el('button', { class: 'com-link', type: 'button', texto: 'Apagar minha conta', onclick: apagarConta }));
       box.appendChild(el('button', { class: classeBtn, type: 'button', texto: 'Olá, ' + perfil.apelido, onclick: () => {
@@ -117,7 +118,7 @@ function abreModal(etapa, depois) {
       if (nome.length < 2 || nome.length > 40) { erro.textContent = 'O apelido precisa ter de 2 a 40 letras.'; return; }
       if (!c18.checked || !cpol.checked) { erro.textContent = 'Marque as duas caixas para continuar.'; return; }
       try {
-        await setDoc(doc(db, 'usuarios', usuario.uid), { apelido: nome, maior18: true, consentiuEm: serverTimestamp(), criadoEm: serverTimestamp() });
+        await setDoc(doc(db, 'usuarios', usuario.uid), { apelido: nome, email: usuario.email, maior18: true, consentiuEm: serverTimestamp(), criadoEm: serverTimestamp() });
         perfil = { apelido: nome };
         desenhaConta(); fechaModal(); atualizaTudo(); if (depois) depois();
       } catch (e) { erro.textContent = msgErro(e); }
@@ -151,6 +152,57 @@ async function apagarConta() {
     catch (e) { if (e.code === 'auth/requires-recent-login') { await reauthenticateWithPopup(auth.currentUser, new GoogleAuthProvider()); await deleteUser(auth.currentUser); } else throw e; }
     alert('Pronto. Sua conta e seus dados foram apagados.');
   } catch (e) { alert(msgErro(e) || 'Não deu para apagar agora. Tente de novo.'); }
+}
+
+// ---------------------------------------------------------------- meus eventos
+async function abreMeusEventos() {
+  if (!usuario || !perfil) return abreModal(usuario ? 'perfil' : 'entrar');
+  fechaModal();
+  const caixa = el('div', { class: 'com-caixa com-larga', role: 'dialog', 'aria-modal': 'true' });
+  const fundo = el('div', { class: 'com-modal' }, caixa);
+  fundo.addEventListener('click', e => { if (e.target === fundo) fechaModal(); });
+  caixa.appendChild(el('button', { class: 'com-x', type: 'button', 'aria-label': 'Fechar', texto: '×', onclick: fechaModal }));
+  caixa.appendChild(el('h3', { texto: 'Meus eventos' }));
+  const corpo = el('div', { class: 'meus' }, el('p', { class: 'com-carregando', texto: 'Carregando...' }));
+  caixa.appendChild(corpo);
+  document.body.appendChild(fundo);
+  document.body.classList.add('com-aberto');
+
+  const mapa = {};
+  try { const r = await fetch('/eventos.json'); (await r.json()).forEach(e => { mapa[e.i] = e; }); } catch (e) { /* sem nomes, mostra o codigo */ }
+  let vou = [], com = [];
+  try {
+    const [a, b] = await Promise.all([
+      getDocs(query(collection(db, 'vou'), where('uid', '==', usuario.uid))),
+      getDocs(query(collection(db, 'comentarios'), where('uid', '==', usuario.uid), limit(100)))
+    ]);
+    vou = a.docs.map(d => d.data());
+    com = b.docs.map(d => ({ id: d.id, ...d.data() }));
+  } catch (e) {
+    corpo.textContent = '';
+    corpo.appendChild(el('p', { class: 'com-erro', texto: 'Não deu para carregar agora. Tente de novo em instantes.' }));
+    return;
+  }
+  corpo.textContent = '';
+  const hoje = hojeIso();
+  const dataDe = id => (mapa[id] && mapa[id].d) || '';
+  const fimDe = id => (mapa[id] && (mapa[id].e || mapa[id].d)) || '';
+  const nomeDe = id => (mapa[id] && mapa[id].t) || 'Evento';
+  const quandoDe = id => { const d = dataDe(id); if (!d) return 'Toda semana'; const p = d.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; };
+  const linha = (id, extra) => {
+    const passou = fimDe(id) && fimDe(id) < hoje;
+    return el('div', { class: 'meus-item' },
+      el('div', { class: 'meus-topo' }, el('strong', { texto: nomeDe(id) }), el('small', { texto: quandoDe(id) + (passou ? ' · já aconteceu' : '') })),
+      extra || null,
+      el('a', { class: 'com-link', href: '/agenda/?dia=' + (dataDe(id) || hoje), texto: 'Ver no calendário' }));
+  };
+  corpo.appendChild(el('h4', { texto: 'Eventos em que eu vou' }));
+  if (!vou.length) corpo.appendChild(el('p', { class: 'com-vazio', texto: 'Você ainda não marcou "eu vou" em nenhum evento.' }));
+  vou.sort((x, y) => dataDe(x.eventoId).localeCompare(dataDe(y.eventoId))).forEach(v => corpo.appendChild(linha(v.eventoId)));
+  corpo.appendChild(el('h4', { texto: 'Eventos em que eu comentei' }));
+  if (!com.length) corpo.appendChild(el('p', { class: 'com-vazio', texto: 'Você ainda não comentou em nenhum evento.' }));
+  com.sort((x, y) => ((y.criadoEm && y.criadoEm.seconds) || 0) - ((x.criadoEm && x.criadoEm.seconds) || 0))
+    .forEach(c => corpo.appendChild(linha(c.eventoId, el('p', { class: 'meus-texto', texto: '“' + (c.texto || '') + '”' }))));
 }
 
 // ---------------------------------------------------------------- por evento

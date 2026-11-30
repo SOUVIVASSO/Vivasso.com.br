@@ -24,12 +24,12 @@ Para ler o site não é preciso ter conta. Por isso, coletamos pouco. Só quem e
 No calendário você pode criar uma conta para marcar "eu vou" e comentar nos eventos. Ela é opcional.
 
 - **Entrada:** a conta usa o login do Google (Firebase Authentication). O Google nos informa seu nome, e-mail e foto de perfil, apenas para identificar a sua conta. Não recebemos a sua senha do Google.
-- **O que guardamos:** o apelido que você escolhe, a confirmação de que você tem 18 anos ou mais, o momento em que aceitou esta política, os eventos em que você marcou "eu vou", os comentários que escreveu e as denúncias que fez.
+- **O que guardamos:** o seu e-mail da conta Google (só a administração da Vivasso vê, para poder falar com você se for preciso), o apelido que você escolhe, a confirmação de que você tem 18 anos ou mais, o momento em que aceitou esta política, os eventos em que você marcou "eu vou", os comentários que escreveu e as denúncias que fez.
 - **O que fica público:** o seu apelido e o texto dos seus comentários aparecem para quem abre o evento. O seu e-mail não aparece. Os "eu vou" aparecem só como número de pessoas.
 - **Onde ficam os dados:** no Google Firebase (banco de dados em São Paulo). O Google pode tratar dados de login em outros países, sob as regras de proteção que ele adota.
 - **Idade mínima:** 18 anos.
 - **Como apagar:** na página do calendário, clique em "Apagar minha conta". Seus "eu vou", seus comentários e seu perfil são apagados na hora. Você também pode escrever para souvivasso@gmail.com.
-- **Moderação:** podemos apagar comentários que desrespeitem os Termos de Uso, a partir de denúncias ou por conta própria.
+- **Moderação:** a administração da Vivasso pode ver as contas, apagar comentários que desrespeitem os Termos de Uso, bloquear contas e entrar em contato pelo e-mail cadastrado, a partir de denúncias ou por conta própria.
 - **Base legal:** o seu consentimento, dado ao criar a conta.
 
 ## Para que usamos
