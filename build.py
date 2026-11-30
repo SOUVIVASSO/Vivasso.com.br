@@ -22,7 +22,10 @@ VERSAO = str(int(time.time()))
 EMAIL = "contato@vivasso.com.br"
 INSTAGRAM = "https://instagram.com/souvivasso"
 WHATSAPP = "https://wa.me/message/M23TWJ2VIDWAJ1"
-PAGINAS_OCULTAS = {"/cupons/", "/selos/"}
+# Para voltar com Revista, Jogos e Serviços no menu e no Google: troque para True e rode build.py.
+MENU_COMPLETO = False
+PAGINAS_SECUNDARIAS = {"/revista/", "/jogos/", "/jogos/respira/", "/servicos/", "/parceiros/"}
+PAGINAS_OCULTAS = {"/cupons/", "/selos/"} | (set() if MENU_COMPLETO else PAGINAS_SECUNDARIAS)
 PAGINAS_COM_SELOS = {"/agenda/", "/cupons/", "/selos/", "/jogos/", "/jogos/respira/"}
 
 CATEGORIAS = [
@@ -109,10 +112,9 @@ def header(home):
   <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Abrir menu"><span></span><span></span><span></span></button>
   <nav class="nav-links" id="nav-links" aria-label="Principal">
     <a href="{prefixo}#soul">Soul Experience</a>
-    <a href="/revista/">Revista</a>
+    {"" if not MENU_COMPLETO else '<a href="/revista/">Revista</a>'}
     <a href="/agenda/">Calendário</a>
-    <a href="/jogos/">Jogos</a>
-    <a href="/servicos/">Serviços</a>
+    {"" if not MENU_COMPLETO else '<a href="/jogos/">Jogos</a><a href="/servicos/">Serviços</a>'}
     <a class="pill pill-sm" href="{prefixo}#contato">Fale com a gente</a>
   </nav>
 </header>"""
@@ -132,10 +134,9 @@ def footer(home):
     <nav aria-label="Navegue">
       <h4>Navegue</h4>
       <a href="/#soul">Soul Experience</a>
-      <a href="/revista/">Revista</a>
+      {"" if not MENU_COMPLETO else '<a href="/revista/">Revista</a>'}
       <a href="/agenda/">Calendário</a>
-      <a href="/jogos/">Jogos</a>
-      <a href="/servicos/">Serviços</a>
+      {"" if not MENU_COMPLETO else '<a href="/jogos/">Jogos</a><a href="/servicos/">Serviços</a>'}
       <a href="/#contato">Contato</a>
     </nav>
     <nav aria-label="Informações legais">
@@ -169,7 +170,7 @@ COOKIE_BANNER = """<div class="cookie" id="cookie" role="dialog" aria-live="poli
 
 def pagina(titulo, descricao, corpo, caminho, home=False, extra_head="", body_class=""):
     url = SITE_URL + caminho
-    oculta = caminho in PAGINAS_OCULTAS
+    oculta = caminho in PAGINAS_OCULTAS or (not MENU_COMPLETO and caminho.startswith("/revista/"))
     if oculta:
         extra_head += '<meta name="robots" content="noindex">'
     selos = f'<script src="/js/selos.js?v={VERSAO}"></script>\n' if caminho in PAGINAS_COM_SELOS else ""
@@ -1062,10 +1063,11 @@ def main():
     escreve("/jogos/respira/", monta_respira())
     (ROOT / "404.html").write_text(monta_404(), encoding="utf-8")
     print("ok 404.html")
-    urls = ["/", "/revista/", "/agenda/", "/servicos/", "/parceiros/", "/jogos/", "/jogos/respira/"]
+    urls = ["/", "/agenda/"] + (sorted(PAGINAS_SECUNDARIAS) if MENU_COMPLETO else [])
     for e in eds:
         escreve(f"/revista/edicao-{e['num']}/", monta_edicao(e))
-        urls.append(f"/revista/edicao-{e['num']}/")
+        if MENU_COMPLETO:
+            urls.append(f"/revista/edicao-{e['num']}/")
     for p in posts:
         escreve(f"/blog/{p['slug']}/", monta_post(p))
         urls.append(f"/blog/{p['slug']}/")
