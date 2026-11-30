@@ -1104,3 +1104,10 @@ body.com-aberto{overflow:hidden}
   .nav-entrar{color:var(--ink);padding:14px 16px;font-size:18px;border-radius:14px;text-align:left;border-color:rgba(22,19,31,.25)}
   .conta-menu{position:static;box-shadow:none;background:rgba(22,19,31,.04);margin-top:6px}
 }
+
+
+/* EVENTOS PASSADOS: continuam visiveis, so mais discretos */
+.cal-dia.passado{opacity:.8}
+.tag-passou{background:#e9e4f2!important;color:#4a4458!important}
+.ev.passou{opacity:.82}
+.ev-conversa{font-size:14px;font-weight:600;color:var(--ink);text-decoration:underline;margin-top:4px}

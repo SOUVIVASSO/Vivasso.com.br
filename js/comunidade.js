@@ -23,6 +23,7 @@ let perfil = null;    // { apelido } quando a pessoa ja criou o perfil
 let pronto = false;
 
 const $ = (s, r) => (r || document).querySelector(s);
+function hojeIso() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function el(tag, attrs, ...filhos) {
   const e = document.createElement(tag);
   for (const k in (attrs || {})) {
@@ -167,6 +168,8 @@ function hidrata(card) {
   const evento = card.getAttribute('data-evento');
   if (!evento) return;
   card.dataset.com = '1';
+  const fim = card.getAttribute('data-fim') || '';
+  const passou = !!fim && fim < hojeIso();
 
   const nVou = el('span', { class: 'com-n', texto: '' });
   const bVou = el('button', { class: 'com-btn com-vou', type: 'button' }, 'Eu vou ', nVou);
@@ -174,6 +177,7 @@ function hidrata(card) {
   const lista = el('div', { class: 'com-lista', hidden: '' });
   const bloco = el('div', { class: 'com' }, el('div', { class: 'com-linha' }, bVou, bCom), lista);
   card.appendChild(bloco);
+  if (passou) { bVou.hidden = true; bCom.textContent = 'Deixar um comentário'; }
 
   let vou = false;
   const idVou = () => evento + '__' + usuario.uid;
@@ -214,7 +218,7 @@ function hidrata(card) {
     docs.sort((a, b) => ((b.criadoEm && b.criadoEm.seconds) || 0) - ((a.criadoEm && a.criadoEm.seconds) || 0));
     lista.textContent = '';
 
-    const ta = el('textarea', { maxlength: '500', rows: '3', placeholder: 'Escreva aqui. Vale a pena ir? Que roupa usar? Alguém quer combinar?', 'aria-label': 'Seu comentário' });
+    const ta = el('textarea', { maxlength: '500', rows: '3', placeholder: passou ? 'Como foi? Conte para as outras pessoas ou deixe seu feedback.' : 'Escreva aqui. Vale a pena ir? Que roupa usar? Alguém quer combinar?', 'aria-label': 'Seu comentário' });
     const erro = el('p', { class: 'com-erro', role: 'alert' });
     const enviar = el('button', { class: 'com-btn', type: 'button', texto: 'Enviar' });
     enviar.addEventListener('click', async () => {
@@ -254,7 +258,7 @@ function hidrata(card) {
   bCom.addEventListener('click', () => {
     const abre = lista.hasAttribute('hidden');
     if (abre) { lista.removeAttribute('hidden'); desenhaLista(); } else lista.setAttribute('hidden', '');
-    bCom.textContent = abre ? 'Fechar conversa' : 'Conversar';
+    bCom.textContent = abre ? 'Fechar conversa' : (passou ? 'Deixar um comentário' : 'Conversar');
   });
 }
 

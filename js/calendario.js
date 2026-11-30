@@ -36,8 +36,8 @@
     if (e.q) meta += '<li>' + esc(e.q) + '</li>';
     var link = e.u ? '<a class="ev-btn" href="' + esc(e.u) + '" target="_blank" rel="noopener">' + esc(e.t2 || 'Ver detalhes') + ' <span aria-hidden="true">→</span></a>' : '';
     var preco = e.p ? '<span class="ev-price' + (/^gr/i.test(e.p) ? ' free' : '') + '">' + esc(e.p) + '</span>' : '';
-    return '<article class="cal-card c-' + esc(e.c) + '"' + (e.i ? ' data-evento="' + esc(e.i) + '"' : '') + '><div class="cal-card-corpo">' +
-      '<span class="tag cat-' + esc(e.c) + '">' + esc(CATN[e.c] || e.c) + '</span>' +
+    return '<article class="cal-card c-' + esc(e.c) + '"' + (e.i ? ' data-evento="' + esc(e.i) + '"' : '') + ((e.w && e.w.length) ? '' : ' data-fim="' + esc(e.e || e.d || '') + '"') + '><div class="cal-card-corpo">' +
+      '<span class="tag cat-' + esc(e.c) + '">' + esc(CATN[e.c] || e.c) + '</span>' + (!(e.w && e.w.length) && (e.e || e.d) < HJ ? ' <span class="tag tag-passou">Já aconteceu</span>' : '') +
       '<h3>' + esc(e.t) + '</h3>' + (meta ? '<ul class="cal-meta">' + meta + '</ul>' : '') +
       (e.n ? '<p class="cal-nota">' + esc(e.n) + '</p>' : '') + '</div>' +
       '<div class="cal-card-lado">' + preco + link + '</div></article>';

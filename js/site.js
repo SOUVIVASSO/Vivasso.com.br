@@ -130,13 +130,16 @@
       var rec = !d;
       var dias = (e.dataset.days || '').split(',');
       var fim = e.dataset.end || d;
-      var ok = (rec || fim >= h) &&
+      var passou = !rec && fim < h;
+      e.classList.toggle('passou', passou);
+      var ok = (quando.value !== 'proximos' || !passou) &&
+        (quando.value !== 'passados' || passou) &&
         (cat === 'todos' || e.dataset.cat === cat) &&
         (!bairro.value || e.dataset.bairro === bairro.value) &&
         (!gratis.checked || e.dataset.free === '1') &&
         (quando.value !== 'hoje' || (rec ? dias.indexOf(String(hoje.getDay())) !== -1 : d === h)) &&
-        (quando.value !== 'semana' || rec || d <= iso(fim7)) &&
-        (quando.value !== 'mes' || rec || d <= fimMes);
+        (quando.value !== 'semana' || rec || (!passou && d <= iso(fim7))) &&
+        (quando.value !== 'mes' || rec || (!passou && d <= fimMes));
       e.hidden = !ok;
       if (ok) n++;
     });
@@ -154,6 +157,20 @@
   [bairro, quando, gratis].forEach(function (el) { el.addEventListener('change', aplica); });
   var pc = new URLSearchParams(location.search).get('categoria');
   if (pc) { var chip = document.querySelector('#chips .chip[data-filter="' + pc + '"]'); if (chip) chip.click(); }
+  // marca os que ja aconteceram e leva para a conversa do evento
+  evs.forEach(function (e) {
+    var tags = e.querySelector('.ev-tags');
+    if (tags && e.dataset.date && !tags.querySelector('.tag-passou')) {
+      var tg = document.createElement('span'); tg.className = 'tag tag-passou'; tg.textContent = 'Já aconteceu'; tg.hidden = true; tags.appendChild(tg);
+    }
+    var lado = e.querySelector('.ev-side');
+    if (lado && e.dataset.date && !lado.querySelector('.ev-conversa')) {
+      var a = document.createElement('a'); a.className = 'ev-conversa'; a.href = '/agenda/?dia=' + e.dataset.date; a.textContent = 'Conversar sobre o evento';
+      lado.appendChild(a);
+    }
+  });
+  var aplicaOriginal = aplica;
+  aplica = function () { aplicaOriginal(); evs.forEach(function (e) { var tg = e.querySelector('.tag-passou'); if (tg) tg.hidden = !e.classList.contains('passou'); }); };
   aplica();
 })();
 

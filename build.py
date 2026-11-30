@@ -576,7 +576,9 @@ def monta_agenda(itens):
       <div class="agenda-filters">
         {filtro_bairro}
         <select id="f-quando" aria-label="Quando">
-          <option value="">Qualquer dia</option>
+          <option value="">Todos, inclusive os que já passaram</option>
+          <option value="proximos">Só os próximos</option>
+          <option value="passados">Já aconteceram</option>
           <option value="hoje">Hoje</option>
           <option value="semana">Próximos 7 dias</option>
           <option value="mes">Próximos 30 dias</option>
