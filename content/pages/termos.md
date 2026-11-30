@@ -35,7 +35,7 @@ Estes termos seguem as leis do Brasil. Para resolver qualquer questão, fica ele
 
 ## Contato
 
-Dúvidas sobre estes termos: contato@vivasso.com.br.
+Dúvidas sobre estes termos: souvivasso@gmail.com.
 
 ## Comunidade do calendário
 

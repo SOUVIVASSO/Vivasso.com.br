@@ -19,7 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).parent
 SITE_URL = "https://vivasso.com.br"
 VERSAO = str(int(time.time()))
-EMAIL = "contato@vivasso.com.br"
+EMAIL = "souvivasso@gmail.com"
 INSTAGRAM = "https://instagram.com/souvivasso"
 WHATSAPP = "https://wa.me/message/M23TWJ2VIDWAJ1"
 # Para voltar com Revista, Jogos e Serviços no menu e no Google: troque para True e rode build.py.
@@ -368,7 +368,7 @@ def monta_servicos():
       <h2 class="section-title claro rv">Conte o que você precisa</h2>
       <div class="par-botoes rv">
         <a class="pill pill-amarelo" href="{WHATSAPP}" target="_blank" rel="noopener">Falar no WhatsApp <span aria-hidden="true">→</span></a>
-        <a class="link light" href="mailto:contato@vivasso.com.br?subject=Quero%20saber%20mais%20sobre%20os%20servi%C3%A7os">Falar por e-mail</a>
+        <a class="link light" href="mailto:souvivasso@gmail.com?subject=Quero%20saber%20mais%20sobre%20os%20servi%C3%A7os">Falar por e-mail</a>
       </div>
     </div>
   </section>"""
@@ -423,7 +423,7 @@ def monta_parceiros():
       </ol>
       <div class="par-botoes rv">
         <a class="pill pill-amarelo" href="https://soulexperience.vivasso.com.br/patrocinio/" target="_blank" rel="noopener">Ver cotas do Soul <span aria-hidden="true">→</span></a>
-        <a class="link light" href="mailto:contato@vivasso.com.br?subject=Quero%20ser%20parceiro%20da%20Vivasso">Falar por e-mail</a>
+        <a class="link light" href="mailto:souvivasso@gmail.com?subject=Quero%20ser%20parceiro%20da%20Vivasso">Falar por e-mail</a>
       </div>
     </div>
   </section>
@@ -441,7 +441,7 @@ def monta_parceiros():
       <p class="eyebrow rv">Para criadores de conteúdo</p>
       <h2 class="section-title rv">Você é <span class="hl-serif">influenciador</span> de wellness?</h2>
       <p class="rv">Conectamos criadores a marcas e eventos de bem-estar em Fortaleza. Conte quem você é e onde você publica.</p>
-      <p class="rv"><a class="pill" href="mailto:contato@vivasso.com.br?subject=Sou%20influenciador">Quero conversar <span aria-hidden="true">→</span></a></p>
+      <p class="rv"><a class="pill" href="mailto:souvivasso@gmail.com?subject=Sou%20influenciador">Quero conversar <span aria-hidden="true">→</span></a></p>
     </div>
   </section>"""
     return pagina("Parceiros", "Coloque sua marca em experiências de bem-estar com a Vivasso: Soul Experience, revista Viva Vivasso e criadores de conteúdo em Fortaleza.",

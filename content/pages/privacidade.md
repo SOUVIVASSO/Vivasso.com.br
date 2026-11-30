@@ -7,7 +7,7 @@ Esta política explica como a Vivasso trata os dados de quem visita o site vivas
 
 ## Quem somos
 
-A Vivasso é a responsável (controladora) pelos dados tratados neste site. Para falar sobre privacidade, escreva para contato@vivasso.com.br.
+A Vivasso é a responsável (controladora) pelos dados tratados neste site. Para falar sobre privacidade, escreva para souvivasso@gmail.com.
 
 ## Quais dados coletamos
 
@@ -28,7 +28,7 @@ No calendário você pode criar uma conta para marcar "eu vou" e comentar nos ev
 - **O que fica público:** o seu apelido e o texto dos seus comentários aparecem para quem abre o evento. O seu e-mail não aparece. Os "eu vou" aparecem só como número de pessoas.
 - **Onde ficam os dados:** no Google Firebase (banco de dados em São Paulo). O Google pode tratar dados de login em outros países, sob as regras de proteção que ele adota.
 - **Idade mínima:** 18 anos.
-- **Como apagar:** na página do calendário, clique em "Apagar minha conta". Seus "eu vou", seus comentários e seu perfil são apagados na hora. Você também pode escrever para contato@vivasso.com.br.
+- **Como apagar:** na página do calendário, clique em "Apagar minha conta". Seus "eu vou", seus comentários e seu perfil são apagados na hora. Você também pode escrever para souvivasso@gmail.com.
 - **Moderação:** podemos apagar comentários que desrespeitem os Termos de Uso, a partir de denúncias ou por conta própria.
 - **Base legal:** o seu consentimento, dado ao criar a conta.
 
@@ -53,7 +53,7 @@ Guardamos os dados pelo tempo necessário para as finalidades acima ou pelo praz
 
 ## Seus direitos
 
-Você pode pedir a qualquer momento: confirmação de que tratamos seus dados, acesso, correção, anonimização ou exclusão, portabilidade, informações sobre compartilhamento e a revogação de consentimento. Basta escrever para contato@vivasso.com.br.
+Você pode pedir a qualquer momento: confirmação de que tratamos seus dados, acesso, correção, anonimização ou exclusão, portabilidade, informações sobre compartilhamento e a revogação de consentimento. Basta escrever para souvivasso@gmail.com.
 
 ## Links para outros sites
 

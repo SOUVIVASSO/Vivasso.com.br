@@ -18,4 +18,4 @@ Na primeira visita, você escolhe entre aceitar tudo ou ficar só com os essenci
 
 ## Mais informações
 
-Veja também a nossa [Política de Privacidade](/privacidade/). Dúvidas: contato@vivasso.com.br.
+Veja também a nossa [Política de Privacidade](/privacidade/). Dúvidas: souvivasso@gmail.com.
