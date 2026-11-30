@@ -115,6 +115,7 @@ def header(home):
     {"" if not MENU_COMPLETO else '<a href="/revista/">Revista</a>'}
     <a href="/agenda/">Calendário</a>
     {"" if not MENU_COMPLETO else '<a href="/jogos/">Jogos</a><a href="/servicos/">Serviços</a>'}
+    <span id="conta-nav" class="conta-nav" data-modulo="/js/comunidade.js?v={VERSAO}"><button type="button" class="nav-entrar" id="nav-entrar-estatico">Entrar / Cadastrar-se</button></span>
     <a class="pill pill-sm" href="{prefixo}#contato">Fale com a gente</a>
   </nav>
 </header>"""
@@ -206,7 +207,8 @@ try{{var n=performance.getEntriesByType('navigation')[0];if(n&&n.type==='reload'
 </main>
 {footer(home)}
 {COOKIE_BANNER}
-{selos}<script src="/js/site.js?v={VERSAO}"></script>
+{selos}<script src="/js/entrar.js?v={VERSAO}"></script>
+<script src="/js/site.js?v={VERSAO}"></script>
 </body>
 </html>
 """
@@ -567,7 +569,6 @@ def monta_agenda(itens):
         aviso = '<p class="demo-note">Os eventos marcados como Exemplo são só para testar o visual.</p>'
     corpo = f"""  <section class="blog-head">
     <div class="wrap">
-      <div id="conta-box" class="conta-box"></div>
       <p class="eyebrow">Calendário</p>
       <h1>O que fazer <span class="hl-serif">na cidade</span></h1>
       <p>O que está rolando em Fortaleza: corridas, aulas, feiras e experiências que fazem bem. Veja por mês, semana ou ano.</p>

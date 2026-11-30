@@ -45,20 +45,33 @@ function msgErro(e) {
 
 // ---------------------------------------------------------------- caixa de conta
 function desenhaConta() {
-  const box = $('#conta-box');
-  if (!box) return;
-  box.textContent = '';
-  if (!usuario) {
-    box.appendChild(el('button', { class: 'com-btn com-btn-entrar', type: 'button', texto: 'Entrar', onclick: () => abreModal('entrar') }));
-    return;
-  }
-  if (!perfil) {
-    box.appendChild(el('button', { class: 'com-btn com-btn-entrar', type: 'button', texto: 'Terminar cadastro', onclick: () => abreModal('perfil') }));
-    return;
-  }
-  box.appendChild(el('span', { class: 'com-ola', texto: 'Olá, ' + perfil.apelido }));
-  box.appendChild(el('button', { class: 'com-link', type: 'button', texto: 'Sair', onclick: () => signOut(auth) }));
-  box.appendChild(el('button', { class: 'com-link', type: 'button', texto: 'Apagar minha conta', onclick: apagarConta }));
+  [['#conta-box', false], ['#conta-nav', true]].forEach(([sel, nav]) => {
+    const box = $(sel);
+    if (!box) return;
+    box.textContent = '';
+    const classeBtn = nav ? 'nav-entrar' : 'com-btn com-btn-entrar';
+    if (!usuario) {
+      box.appendChild(el('button', { class: classeBtn, type: 'button', texto: nav ? 'Entrar / Cadastrar-se' : 'Entrar', onclick: () => abreModal('entrar') }));
+      return;
+    }
+    if (!perfil) {
+      box.appendChild(el('button', { class: classeBtn, type: 'button', texto: 'Terminar cadastro', onclick: () => abreModal('perfil') }));
+      return;
+    }
+    if (nav) {
+      const menu = el('div', { class: 'conta-menu', hidden: '' },
+        el('button', { class: 'com-link', type: 'button', texto: 'Sair', onclick: () => signOut(auth) }),
+        el('button', { class: 'com-link', type: 'button', texto: 'Apagar minha conta', onclick: apagarConta }));
+      box.appendChild(el('button', { class: classeBtn, type: 'button', texto: 'Olá, ' + perfil.apelido, onclick: () => {
+        if (menu.hasAttribute('hidden')) menu.removeAttribute('hidden'); else menu.setAttribute('hidden', '');
+      } }));
+      box.appendChild(menu);
+      return;
+    }
+    box.appendChild(el('span', { class: 'com-ola', texto: 'Olá, ' + perfil.apelido }));
+    box.appendChild(el('button', { class: 'com-link', type: 'button', texto: 'Sair', onclick: () => signOut(auth) }));
+    box.appendChild(el('button', { class: 'com-link', type: 'button', texto: 'Apagar minha conta', onclick: apagarConta }));
+  });
 }
 
 // ---------------------------------------------------------------- janela de entrar
@@ -73,8 +86,8 @@ function abreModal(etapa, depois) {
   caixa.appendChild(fechar);
 
   if (etapa === 'entrar') {
-    caixa.appendChild(el('h3', { texto: 'Entrar na comunidade' }));
-    caixa.appendChild(el('p', { texto: 'Entre com sua conta Google para marcar "eu vou" e conversar sobre os eventos. Não tem senha para decorar.' }));
+    caixa.appendChild(el('h3', { texto: 'Entrar ou criar conta' }));
+    caixa.appendChild(el('p', { texto: 'Entre com sua conta Google. Se for a primeira vez, você cria a sua conta em seguida. Não tem senha para decorar.' }));
     caixa.appendChild(el('button', { class: 'com-btn com-btn-google', type: 'button', texto: 'Entrar com Google', onclick: async () => {
       erro.textContent = '';
       try {
@@ -251,6 +264,22 @@ function atualizaTudo() { document.querySelectorAll('#cal-dia .cal-card[data-eve
 // ---------------------------------------------------------------- inicio
 const painel = document.getElementById('cal-dia');
 if (painel) new MutationObserver(hidrataTudo).observe(painel, { childList: true });
-onAuthStateChanged(auth, async u => { usuario = u; await carregaPerfil(); pronto = true; desenhaConta(); atualizaTudo(); });
+let liberaPronto;
+const prontoP = new Promise(r => { liberaPronto = r; });
+onAuthStateChanged(auth, async u => {
+  usuario = u;
+  try { if (u) localStorage.setItem('vivasso_conta', '1'); else localStorage.removeItem('vivasso_conta'); } catch (e) {}
+  await carregaPerfil(); pronto = true; desenhaConta(); atualizaTudo(); liberaPronto();
+});
+export async function abrirEntrar() {
+  await prontoP;
+  if (!usuario) abreModal('entrar');
+  else if (!perfil) abreModal('perfil');
+  else { const b = $('#conta-nav .nav-entrar'); if (b) b.click(); }
+}
+document.addEventListener('click', e => {
+  const m = $('#conta-nav .conta-menu');
+  if (m && !m.hasAttribute('hidden') && !e.target.closest('#conta-nav')) m.setAttribute('hidden', '');
+});
 desenhaConta();
 hidrataTudo();

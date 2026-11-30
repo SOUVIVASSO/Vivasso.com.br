@@ -1087,3 +1087,20 @@ html,body{overflow-x:clip}
 .com-caixa .com-btn{width:100%;margin-top:8px}
 .com-x{position:absolute;top:10px;right:14px;font-size:28px;line-height:1;background:none;border:0;cursor:pointer;color:#6b6478}
 body.com-aberto{overflow:hidden}
+
+
+/* NAV ENTRAR: botao Entrar / Cadastrar-se no menu */
+.conta-nav{position:relative;display:inline-flex;align-items:center}
+.nav-entrar{font:inherit;font-weight:600;font-size:15px;color:inherit;background:transparent;border:1.5px solid currentColor;border-radius:999px;padding:8px 16px;cursor:pointer;white-space:nowrap}
+.nav-entrar:hover{background:rgba(255,255,255,.14)}
+.nav.scrolled .nav-entrar:hover,body.inner .nav-entrar:hover{background:rgba(22,19,31,.07)}
+.nav-entrar:disabled{opacity:.6}
+.conta-menu{position:absolute;right:0;top:calc(100% + 8px);background:#fff;color:var(--ink);border-radius:16px;padding:8px;min-width:190px;box-shadow:0 16px 40px rgba(22,19,31,.22);display:flex;flex-direction:column;z-index:70}
+.conta-menu[hidden]{display:none}
+.conta-menu .com-link{text-align:left;padding:10px 12px;font-size:15px;border-radius:10px;text-decoration:none;color:var(--ink)}
+.conta-menu .com-link:hover{background:rgba(22,19,31,.07)}
+@media (max-width:860px){
+  .conta-nav{display:flex;flex-direction:column;align-items:stretch}
+  .nav-entrar{color:var(--ink);padding:14px 16px;font-size:18px;border-radius:14px;text-align:left;border-color:rgba(22,19,31,.25)}
+  .conta-menu{position:static;box-shadow:none;background:rgba(22,19,31,.04);margin-top:6px}
+}
