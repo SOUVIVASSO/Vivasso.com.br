@@ -1158,3 +1158,45 @@ body.com-aberto .flutuantes{display:none}
 
 .com-int.on{background:#2c9a78;border-color:#2c9a78;color:#fff}
 .meus-novo{margin:6px 0 4px!important;font-size:15px;font-weight:700;color:#2c9a78}
+
+
+/* PRECO NO CANTO: sempre em cima, a direita, no mesmo estilo; eventos passados nao mostram preco */
+.ev,.cal-card{position:relative}
+.ev-price{display:inline-block;background:#fff4d6;color:#5c4000;border:1.5px solid #fdb72a;border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px;line-height:1.2;white-space:nowrap}
+.ev-price.free{background:#e3f5ec;color:#145c3f;border-color:#2c9a78}
+.ev-price.esgotado{background:#fbe5e3;color:#8a1c14;border-color:#e0a09a}
+.ev.passou .ev-price{display:none}
+.ev-side,.cal-card-lado{justify-content:flex-start}
+@media (max-width:760px){
+  .ev .ev-side .ev-price,.cal-card .cal-card-lado .ev-price{position:absolute;top:14px;right:14px}
+  .ev,.cal-card{padding-top:52px}
+}
+
+
+/* CAPA DE REVISTA: topo limpo com o degrade da marca e cartoes de informacao rapida */
+.hero.hero-centro{
+  background:
+    radial-gradient(circle at 12% 18%,rgba(253,183,42,.55),transparent 38%),
+    radial-gradient(circle at 88% 12%,rgba(210,129,170,.65),transparent 42%),
+    radial-gradient(circle at 70% 95%,rgba(16,121,170,.7),transparent 45%),
+    linear-gradient(135deg,#1079aa 0%,#5b6fc0 38%,#8e74c8 62%,#d281aa 100%);
+  min-height:100vh;padding:130px 0 150px
+}
+.hero-centro .hero-inner{max-width:1040px}
+.hero-centro h1{font-size:clamp(46px,7.4vw,112px);text-shadow:0 2px 28px rgba(40,20,90,.28)}
+.hero-centro .lead{max-width:560px;margin-bottom:42px;text-shadow:0 1px 14px rgba(40,20,90,.28)}
+.capa-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;width:100%;text-align:left}
+.capa-card{display:flex;flex-direction:column;gap:8px;padding:22px 22px 20px;border-radius:22px;background:rgba(255,255,255,.2);border:1.5px solid rgba(255,255,255,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;box-shadow:0 14px 36px rgba(40,20,90,.22);min-height:190px;transition:background .25s ease}
+.capa-card:hover{background:rgba(255,255,255,.32)}
+.capa-card strong{font-size:21px;line-height:1.2;font-weight:700}
+.capa-card p{font-size:15.5px;line-height:1.45;margin:0;color:rgba(255,255,255,.96)}
+.capa-mais{margin-top:auto;font-weight:700;font-size:15px}
+.capa-tag{align-self:flex-start;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:5px 12px;border-radius:999px;color:#fff}
+.capa-tag.t-azul{background:#1079aa}
+.capa-tag.t-amarelo{background:#fdb72a;color:#3b2a00}
+.capa-tag.t-rosa{background:#b04d82}
+@media (max-width:900px){
+  .hero.hero-centro{padding:110px 0 130px}
+  .capa-cards{grid-template-columns:1fr;gap:12px}
+  .capa-card{min-height:0}
+}

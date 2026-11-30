@@ -21,6 +21,8 @@ SITE_URL = "https://vivasso.com.br"
 VERSAO = str(int(time.time()))
 EMAIL = "souvivasso@gmail.com"
 INSTAGRAM = "https://instagram.com/souvivasso"
+# Para voltar com o video no topo: troque para True e rode build.py (os arquivos estao em assets/video).
+HERO_VIDEO_ATIVO = False
 WHATSAPP = "https://wa.me/message/M23TWJ2VIDWAJ1"
 # Para voltar com Revista, Jogos e Serviços no menu e no Google: troque para True e rode build.py.
 MENU_COMPLETO = False
@@ -331,7 +333,7 @@ def monta_home(posts):
                  f'<p class="leque-dica">{len(eds)} edições publicadas. Passe o mouse ou deslize para ver as capas.</p>')
 
     HERO_V, HERO_C = "", ""
-    if (ROOT / "assets" / "video" / "hero.mp4").exists():
+    if HERO_VIDEO_ATIVO and (ROOT / "assets" / "video" / "hero.mp4").exists():
         v = "?v=" + VERSAO
         tem_cel = (ROOT / "assets" / "video" / "hero-cel.mp4").exists()
         dados = ' data-pc="/assets/video/hero.mp4' + v + '"'
@@ -511,7 +513,8 @@ def cartao_agenda(e):
     link = e.get("link", "")
     botao = (f'<a class="ev-btn" href="{esc(link)}" target="_blank" rel="noopener">{esc(e.get("link_text", "Ver detalhes"))} <span aria-hidden="true">→</span></a>'
              if link else "")
-    pill = f'<span class="ev-price{" free" if gratis == "1" else ""}">{esc(preco)}</span>' if preco else ""
+    classe_preco = " free" if gratis == "1" else (" esgotado" if preco.lower().startswith("esgot") else "")
+    pill = f'<span class="ev-price{classe_preco}">{esc(preco)}</span>' if preco else ""
     return f"""        <article class="ev" data-cat="{cat}" data-bairro="{esc(e.get('bairro', ''))}" data-date="{e.get('date', '')}" data-end="{e.get('end', '')}" data-days="{esc(e.get('days', ''))}" data-free="{gratis}">
           {bloco}
           <div class="ev-body">
