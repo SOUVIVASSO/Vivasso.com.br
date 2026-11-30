@@ -236,7 +236,7 @@
 
 // movimento ao rolar: blocos e palavras aparecem, numeros sobem
 (function () {
-  var reduz = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var reduz = true; // site calmo: nada aparece com efeito, numeros ja prontos
   document.querySelectorAll('[data-palavras]').forEach(function (el) {
     function quebra(no) {
       Array.prototype.slice.call(no.childNodes).forEach(function (c) {
@@ -416,5 +416,5 @@
       if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') vai(a.getAttribute('data-ed') === '1' ? '2' : '1', true);
     });
   });
-  vai('1');
+  vai('2');
 })();

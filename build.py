@@ -108,7 +108,6 @@ def header(home):
   </a>
   <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Abrir menu"><span></span><span></span><span></span></button>
   <nav class="nav-links" id="nav-links" aria-label="Principal">
-    <a href="{prefixo}#projetos">Projetos</a>
     <a href="{prefixo}#soul">Soul Experience</a>
     <a href="/revista/">Revista</a>
     <a href="/agenda/">Calendário</a>
@@ -132,7 +131,6 @@ def footer(home):
     </div>
     <nav aria-label="Navegue">
       <h4>Navegue</h4>
-      <a href="/#projetos">Projetos</a>
       <a href="/#soul">Soul Experience</a>
       <a href="/revista/">Revista</a>
       <a href="/agenda/">Calendário</a>
@@ -281,12 +279,8 @@ MARCAS = [
 
 
 def html_marcas():
-    def faixa(lista, sentido):
-        itens = "".join(f'<span><img src="/assets/marcas/{f}.webp" alt="{esc(n)}" loading="lazy"></span>' for f, n in lista)
-        itens_b = "".join(f'<span aria-hidden="true"><img src="/assets/marcas/{f}.webp" alt="" loading="lazy"></span>' for f, n in lista)
-        return f'<div class="marcas-linha {sentido}"><div class="marcas-trilho">{itens}{itens_b}</div></div>'
-    meio = len(MARCAS) // 2
-    return faixa(MARCAS[:meio], "esq") + faixa(MARCAS[meio:], "dir")
+    itens = "".join(f'<span><img src="/assets/marcas/{f}.webp" alt="{esc(n)}" loading="lazy"></span>' for f, n in MARCAS)
+    return f'<div class="marcas-grade">{itens}</div>'
 
 
 def html_mural():
@@ -342,7 +336,7 @@ def monta_home(posts):
     corpo = corpo.replace("{{HERO_CARD}}", hero_card).replace("{{REVISTA}}", leque).replace("{{CAL_SCRIPTS}}", eventos_json()).replace("{{HERO_VIDEO}}", HERO_V).replace("{{HERO_CLASSE}}", HERO_C).replace("{{MURAL}}", html_mural()).replace("{{MARCAS}}", html_marcas())
     return pagina(
         "Vivasso",
-        "A Vivasso é uma agência de marketing de wellness em Fortaleza. Criamos o evento Soul Experience e a revista Viva Vivasso.",
+        "A Vivasso é uma agência de marketing de wellness em Fortaleza. Criamos o Soul Experience e mostramos o calendário de eventos de bem-estar da cidade.",
         corpo, "/", home=True)
 
 

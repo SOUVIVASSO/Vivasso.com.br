@@ -1039,3 +1039,18 @@ html,body{overflow-x:clip}
 @media (max-width:900px){.cal-home{grid-template-columns:1fr}.cal-home-sec{padding:70px 0}}
 
 .agenda-filters[hidden],.cal-nav[hidden],#cal-grade[hidden],#cal-dia[hidden],.cal-titulo[hidden],.blog-list[hidden]{display:none!important}
+
+
+/* CALMA V9: site simples, sem movimento de enfeite */
+.js .rv,.js [data-palavras] .pal{opacity:1!important;transform:none!important;transition:none!important}
+.blob,.forma,.letrao,.faixa{display:none!important}
+*:hover,*:focus-visible{transform:none!important}
+.depo-card,.depo-card:nth-child(n),.serv,.serv:nth-child(n){transform:none!important}
+.marcas-grade{display:flex;flex-wrap:wrap;justify-content:center;gap:26px 44px;padding:18px 0 4px}
+.marcas-grade span{display:flex;align-items:center}
+.marcas-grade img{height:44px;width:auto;max-width:170px;object-fit:contain;opacity:.92}
+.marcas-grade-sec{padding:80px 0}
+.soul-proxima{margin-top:34px;font-size:16px;color:#f3eefb}
+.soul-proxima .link{margin-left:6px}
+.cal-home-sec{padding:90px 0}
+@media (max-width:760px){.marcas-grade{gap:20px 28px}.marcas-grade img{height:34px;max-width:120px}}

@@ -1,16 +1,10 @@
   <!-- HERO -->
   <section class="hero hero-centro{{HERO_CLASSE}}" id="hero">
     {{HERO_VIDEO}}
-    <div class="blob b1" data-depth="30"></div>
-    <div class="blob b2" data-depth="-20"></div>
-    <div class="blob b3" data-depth="70"></div>
-    <div class="blob b5" data-depth="-60"></div>
-    <div class="blob b6" data-depth="90"></div>
-
     <div class="hero-inner">
       <p class="hero-selo">Agência de marketing de wellness · Fortaleza</p>
       <h1>Viva sua marca <span class="hl">viva</span>.</h1>
-      <p class="lead">Criamos eventos e uma revista para o bem-estar acontecer.</p>
+      <p class="lead">Criamos eventos de bem-estar e mostramos o que está rolando na cidade.</p>
       <div class="hero-cta">
         <a class="pill" href="#soul">Conhecer o Soul Experience <span>→</span></a>
         <button class="jingle" id="jingle" type="button" aria-pressed="false" aria-label="Ouvir o jingle da Vivasso">
@@ -20,60 +14,27 @@
         <audio id="jingle-audio" src="/assets/audio/jingle-viva-sua-marca-viva.mp3" preload="none"></audio>
       </div>
     </div>
-
     <svg class="curve curve-bottom" viewBox="0 0 1440 140" preserveAspectRatio="none" aria-hidden="true">
       <path d="M0,140 L0,60 C320,0 700,20 1000,70 C1220,105 1340,110 1440,90 L1440,140 Z" fill="var(--paper)"/>
     </svg>
   </section>
 
-  <!-- FAIXA -->
-  <div class="faixa" aria-hidden="true">
-    <div class="faixa-trilho">
-      <span>Soul Experience</span><i>✦</i><span>Revista Viva Vivasso</span><i>✦</i><span>Eventos wellness</span><i>✦</i><span>Bem-estar em Fortaleza</span><i>✦</i><span>Jogos</span><i>✦</i>
-      <span>Soul Experience</span><i>✦</i><span>Revista Viva Vivasso</span><i>✦</i><span>Eventos wellness</span><i>✦</i><span>Bem-estar em Fortaleza</span><i>✦</i><span>Jogos</span><i>✦</i>
-    </div>
-  </div>
-
-  <!-- PROJETOS -->
-  <section class="servicos" id="projetos">
-    <span class="forma f-a" aria-hidden="true"></span>
-    <span class="forma f-b" aria-hidden="true"></span>
-    <div class="wrap">
-      <p class="eyebrow rv">Nossos projetos</p>
-      <h2 class="section-title rv">Projetos que <span class="hl-serif">movimentam</span> o bem-estar</h2>
-      <div class="serv-grid">
-        <a class="serv s-azul rv" href="#soul" style="--foto:url(/assets/soul/circuito.webp);--cor:16,121,170">
-          <span class="serv-n">Evento</span>
-          <h3>Soul Experience</h3>
-          <p>Um evento de bem-estar criado pela Vivasso. Movimento, sabor e descoberta, em Fortaleza. Cada edição tem nome, identidade e cores próprias.</p>
-          <span class="serv-mais">Conhecer o Soul Experience →</span>
-        </a>
-        <a class="serv s-amarelo rv" href="/revista/" style="--foto:url(/assets/revista/013/capa.webp);--cor:253,183,42">
-          <span class="serv-n">Revista</span>
-          <h3>Viva Vivasso</h3>
-          <p>Uma revista digital em formato de carrossel, com curadoria dos melhores eventos e experiências wellness de Fortaleza.</p>
-          <span class="serv-mais">Folhear a revista →</span>
-        </a>
-      </div>
-    </div>
-  </section>
-
   <!-- SOUL EXPERIENCE -->
-  <section class="soul" id="soul" data-ed="1">
+  <section class="soul" id="soul" data-ed="2">
     <span class="soul-fundo sf-1" aria-hidden="true"></span>
     <span class="soul-fundo sf-2" aria-hidden="true"></span>
     <div class="wrap">
-      <p class="eyebrow eyebrow-claro rv">Evento Vivasso</p>
-      <h2 class="section-title claro rv">Soul <span class="hl-amarelo">Experience</span></h2>
-      <p class="soul-lead rv">Um evento de bem-estar criado pela Vivasso. Cada edição nasce com nome, identidade e cores próprias. Escolha uma edição.</p>
+      <p class="eyebrow eyebrow-claro">Evento Vivasso</p>
+      <h2 class="section-title claro">Soul <span class="hl-amarelo">Experience</span></h2>
+      <p class="soul-lead">Um evento de bem-estar criado pela Vivasso. Cada edição nasce com nome, identidade e cores próprias. Escolha uma edição.</p>
 
-      <div class="soul-abas rv" role="tablist" aria-label="Edições do Soul Experience">
-        <button class="soul-aba on" id="aba-1" role="tab" aria-selected="true" aria-controls="painel-1" data-ed="1" type="button"><b>1ª edição</b><small>Pérola Tropical</small></button>
-        <button class="soul-aba" id="aba-2" role="tab" aria-selected="false" aria-controls="painel-2" data-ed="2" type="button"><b>2ª edição</b><small>Circuito das Estações</small></button>
+      <div class="soul-abas" role="tablist" aria-label="Edições do Soul Experience">
+        <button class="soul-aba" id="aba-1" role="tab" aria-selected="false" aria-controls="painel-1" data-ed="1" type="button"><b>1ª edição</b><small>Pérola Tropical</small></button>
+        <button class="soul-aba on" id="aba-2" role="tab" aria-selected="true" aria-controls="painel-2" data-ed="2" type="button"><b>2ª edição</b><small>Circuito das Estações</small></button>
       </div>
 
       <div class="soul-paineis">
-        <div class="soul-painel on" id="painel-1" role="tabpanel" aria-labelledby="aba-1" data-ed="1">
+        <div class="soul-painel" id="painel-1" role="tabpanel" aria-labelledby="aba-1" data-ed="1">
           <p class="sp-data">21 de agosto de 2026 · Sunrise Beach Club</p>
           <h3>Pérola Tropical</h3>
           <p class="sp-texto">Uma noite à beira-mar, ao pôr do sol, com moda praia boho chic. A edição nasceu da fusão entre a delicadeza da pérola e a força do trópico.</p>
@@ -83,7 +44,7 @@
           </div>
           <a class="pill pill-claro" href="https://soulexperience.vivasso.com.br/edicoes.html" target="_blank" rel="noopener">Ver como foi <span>→</span></a>
         </div>
-        <div class="soul-painel" id="painel-2" role="tabpanel" aria-labelledby="aba-2" data-ed="2">
+        <div class="soul-painel on" id="painel-2" role="tabpanel" aria-labelledby="aba-2" data-ed="2">
           <p class="sp-data">28 de novembro de 2026 · Iguatemi Bosque</p>
           <h3>Circuito das Estações</h3>
           <p class="sp-texto">Um circuito de estações de bem-estar e movimento, com apoio da LoveNuts. Cada estação, um momento. No fim, uma atividade surpresa para todo mundo.</p>
@@ -95,80 +56,52 @@
           <a class="pill pill-claro" href="https://soulexperience.vivasso.com.br" target="_blank" rel="noopener">Ver o evento <span>→</span></a>
         </div>
       </div>
+      <p class="soul-proxima">Quer saber da próxima edição? <a class="link light" href="https://instagram.com/souvivasso" target="_blank" rel="noopener">Acompanhe no Instagram @souvivasso</a></p>
     </div>
   </section>
 
   <!-- CALENDARIO -->
   <section class="cal-home-sec" id="calendario">
     <div class="wrap">
-      <p class="eyebrow rv">Calendário</p>
-      <h2 class="section-title rv">O que está rolando <span class="hl-serif">na cidade</span></h2>
-      <p class="cal-home-lead rv">Corridas, aulas, feiras e experiências de bem-estar em Fortaleza, num só lugar. Toque em um dia para ver os eventos.</p>
-      <div class="cal-home rv" id="cal-home"></div>
-      <div class="center rv"><a class="pill" href="/agenda/">Abrir o calendário completo <span>→</span></a></div>
+      <p class="eyebrow">Calendário</p>
+      <h2 class="section-title">O que está rolando <span class="hl-serif">na cidade</span></h2>
+      <p class="cal-home-lead">Corridas, aulas, feiras e experiências de bem-estar em Fortaleza, num só lugar. Toque em um dia para ver os eventos.</p>
+      <div class="cal-home" id="cal-home"></div>
+      <div class="center"><a class="pill" href="/agenda/">Abrir o calendário completo <span>→</span></a></div>
     </div>
     {{CAL_SCRIPTS}}
   </section>
 
   <!-- MARCAS -->
-  <section class="marcas" id="marcas">
+  <section class="marcas marcas-grade-sec" id="marcas">
     <div class="wrap">
-      <p class="eyebrow eyebrow-claro rv">Quem já esteve com a gente</p>
-      <h2 class="section-title claro rv">Marcas que já passaram pelo <span class="hl-amarelo">Soul</span></h2>
+      <p class="eyebrow eyebrow-claro">Quem já esteve com a gente</p>
+      <h2 class="section-title claro">Marcas que já passaram pelo <span class="hl-amarelo">Soul</span></h2>
+      {{MARCAS}}
     </div>
-    {{MARCAS}}
-    <div class="center rv"><a class="pill pill-amarelo" href="/parceiros/">Quero minha marca aqui <span>→</span></a></div>
   </section>
 
   <!-- DEPOIMENTOS -->
   <section class="depo" id="depoimentos">
     <div class="wrap">
-      <p class="eyebrow rv">Quem viveu, recomenda</p>
-      <h2 class="section-title rv">O que dizem sobre a <span class="hl-serif">Vivasso</span></h2>
-      <p class="depo-nota-topo rv"><b>5,0</b> <span class="estrelas" aria-label="5 estrelas">★★★★★</span> no Google · 6 avaliações</p>
+      <p class="eyebrow">Quem viveu, recomenda</p>
+      <h2 class="section-title">O que dizem sobre a <span class="hl-serif">Vivasso</span></h2>
+      <p class="depo-nota-topo"><b>5,0</b> <span class="estrelas" aria-label="5 estrelas">★★★★★</span> no Google · 6 avaliações</p>
       <div class="depo-grade">
-        <figure class="depo-card rv">
+        <figure class="depo-card">
           <blockquote>Uma agência que vem cativante com trabalho excelente e atencioso. Eu mesmo pude usufruir de um evento, por receber o ingresso em um sorteio do mesmo.</blockquote>
           <figcaption>Raissa Barros</figcaption>
         </figure>
-        <figure class="depo-card rv">
+        <figure class="depo-card">
           <blockquote>Uma empresa jovem no mercado, mas que já demonstra visão, compromisso e uma capacidade admirável de transformar oportunidades em resultados.</blockquote>
           <figcaption>Carmen Lucia</figcaption>
         </figure>
-        <figure class="depo-card rv">
+        <figure class="depo-card">
           <blockquote>Equipe sensacional! Muito feliz com a experiência.</blockquote>
           <figcaption>Miguel Bernardino</figcaption>
         </figure>
       </div>
-      <p class="depo-nota rv">Avaliações públicas do perfil da Vivasso no Google.</p>
-    </div>
-  </section>
-
-  <!-- REVISTA -->
-  <section class="guides" id="revista">
-    <div class="wrap">
-      <div class="guides-head">
-        <div>
-          <p class="eyebrow rv">Viva Vivasso</p>
-          <h2 class="section-title rv">A nossa <span class="hl-serif">revista</span></h2>
-        </div>
-        <p class="rv">Uma revista digital em formato de carrossel, com curadoria dos melhores eventos e experiências wellness de Fortaleza. Cada edição tem identidade visual própria, como uma peça de colecionador.</p>
-      </div>
-      {{REVISTA}}
-      <div class="center"><a class="pill" href="/revista/">Ver todas as edições <span>→</span></a></div>
-    </div>
-  </section>
-
-  <!-- JOGOS -->
-  <section class="jogo-home" id="jogo">
-    <div class="wrap jogo-home-grade">
-      <div class="jogo-home-arte rv"><img src="/assets/jogos/respira.svg" alt="Jangada no mar do jogo Respira" loading="lazy"></div>
-      <div class="jogo-home-texto">
-        <p class="eyebrow rv">Games Vivasso</p>
-        <h2 class="section-title rv">Jogue com a <span class="hl-serif">Vivasso</span></h2>
-        <p class="rv">Experimente os nossos jogos. O primeiro é o Respira: a jangada anda no ritmo da sua respiração. Dá para jogar com toque, microfone ou até com a barriga, no celular.</p>
-        <p class="rv"><a class="pill" href="/jogos/respira/">Jogar o Respira <span aria-hidden="true">→</span></a></p>
-      </div>
+      <p class="depo-nota">Avaliações públicas do perfil da Vivasso no Google.</p>
     </div>
   </section>
 
