@@ -457,6 +457,7 @@ def carrega_agenda():
     for arq in sorted((ROOT / "content" / "agenda").glob("*.md")):
         meta, _ = front_matter(arq.read_text(encoding="utf-8"))
         meta.setdefault("category", "movimento")
+        meta["id"] = arq.stem
         itens.append(meta)
     itens.sort(key=lambda e: (bool(e.get("days")), e.get("date", ""), e.get("time", "")))
     return itens
@@ -531,7 +532,7 @@ def eventos_json():
     for e in carrega_agenda():
         if e.get("demo"):
             continue
-        item = {"t": e["title"], "c": e["category"]}
+        item = {"t": e["title"], "c": e["category"], "i": e["id"]}
         if e.get("days"):
             item["w"] = [int(x) for x in str(e["days"]).split(",") if x.strip() != ""]
             if e.get("when"):
@@ -566,6 +567,7 @@ def monta_agenda(itens):
         aviso = '<p class="demo-note">Os eventos marcados como Exemplo são só para testar o visual.</p>'
     corpo = f"""  <section class="blog-head">
     <div class="wrap">
+      <div id="conta-box" class="conta-box"></div>
       <p class="eyebrow">Calendário</p>
       <h1>O que fazer <span class="hl-serif">na cidade</span></h1>
       <p>O que está rolando em Fortaleza: corridas, aulas, feiras e experiências que fazem bem. Veja por mês, semana ou ano.</p>
@@ -593,7 +595,8 @@ def monta_agenda(itens):
       <p class="agenda-aviso">Datas, horários e preços podem mudar. Confira sempre no link de cada evento antes de se programar.</p>
     </div>
   </section>
-  {eventos_json()}"""
+  {eventos_json()}
+  <script type="module" src="/js/comunidade.js?v={VERSAO}"></script>"""
     return pagina("Calendário", "Calendário de eventos de bem-estar em Fortaleza: corridas, aulas, feiras e experiências. Filtre por assunto e por dia.",
                   corpo, "/agenda/", body_class="inner")
 

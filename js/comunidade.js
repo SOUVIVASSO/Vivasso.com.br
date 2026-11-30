@@ -1,0 +1,256 @@
+// Comunidade do calendario: entrar com Google, "eu vou" e comentarios por evento.
+// Usa o Firebase (projeto vivasso-site). Carrega so na pagina do calendario.
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+import { getAuth, onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signOut, deleteUser, reauthenticateWithPopup }
+  from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+import { getFirestore, doc, getDoc, setDoc, deleteDoc, updateDoc, collection, query, where, getDocs, getCountFromServer,
+  serverTimestamp, writeBatch, addDoc, limit }
+  from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+
+const app = initializeApp({
+  apiKey: 'AIzaSyDsAekfyEnN-Lrh6SM6l-bdhpqZBeZQXuY',
+  authDomain: 'vivasso-site.firebaseapp.com',
+  projectId: 'vivasso-site',
+  storageBucket: 'vivasso-site.firebasestorage.app',
+  messagingSenderId: '1032119757430',
+  appId: '1:1032119757430:web:fe9fedb428adcac6cb4d57'
+});
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+let usuario = null;   // conta Google
+let perfil = null;    // { apelido } quando a pessoa ja criou o perfil
+let pronto = false;
+
+const $ = (s, r) => (r || document).querySelector(s);
+function el(tag, attrs, ...filhos) {
+  const e = document.createElement(tag);
+  for (const k in (attrs || {})) {
+    if (k === 'class') e.className = attrs[k];
+    else if (k === 'texto') e.textContent = attrs[k];
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), attrs[k]);
+    else e.setAttribute(k, attrs[k]);
+  }
+  filhos.forEach(f => f && e.appendChild(typeof f === 'string' ? document.createTextNode(f) : f));
+  return e;
+}
+function msgErro(e) {
+  const c = (e && e.code) || '';
+  if (c.includes('permission-denied')) return 'Não deu certo. Se você acabou de comentar, espere 20 segundos e tente de novo.';
+  if (c.includes('popup-closed') || c.includes('cancelled')) return '';
+  if (c.includes('popup-blocked')) return 'Seu navegador bloqueou a janela do Google. Libere pop-ups para este site e tente de novo.';
+  if (c.includes('network')) return 'Sem conexão. Tente de novo.';
+  return 'Algo deu errado. Tente de novo em instantes.';
+}
+
+// ---------------------------------------------------------------- caixa de conta
+function desenhaConta() {
+  const box = $('#conta-box');
+  if (!box) return;
+  box.textContent = '';
+  if (!usuario) {
+    box.appendChild(el('button', { class: 'com-btn com-btn-entrar', type: 'button', texto: 'Entrar', onclick: () => abreModal('entrar') }));
+    return;
+  }
+  if (!perfil) {
+    box.appendChild(el('button', { class: 'com-btn com-btn-entrar', type: 'button', texto: 'Terminar cadastro', onclick: () => abreModal('perfil') }));
+    return;
+  }
+  box.appendChild(el('span', { class: 'com-ola', texto: 'Olá, ' + perfil.apelido }));
+  box.appendChild(el('button', { class: 'com-link', type: 'button', texto: 'Sair', onclick: () => signOut(auth) }));
+  box.appendChild(el('button', { class: 'com-link', type: 'button', texto: 'Apagar minha conta', onclick: apagarConta }));
+}
+
+// ---------------------------------------------------------------- janela de entrar
+function fechaModal() { const m = $('.com-modal'); if (m) m.remove(); document.body.classList.remove('com-aberto'); }
+function abreModal(etapa, depois) {
+  fechaModal();
+  const caixa = el('div', { class: 'com-caixa', role: 'dialog', 'aria-modal': 'true' });
+  const fundo = el('div', { class: 'com-modal' }, caixa);
+  fundo.addEventListener('click', e => { if (e.target === fundo) fechaModal(); });
+  const erro = el('p', { class: 'com-erro', role: 'alert' });
+  const fechar = el('button', { class: 'com-x', type: 'button', 'aria-label': 'Fechar', texto: '×', onclick: fechaModal });
+  caixa.appendChild(fechar);
+
+  if (etapa === 'entrar') {
+    caixa.appendChild(el('h3', { texto: 'Entrar na comunidade' }));
+    caixa.appendChild(el('p', { texto: 'Entre com sua conta Google para marcar "eu vou" e conversar sobre os eventos. Não tem senha para decorar.' }));
+    caixa.appendChild(el('button', { class: 'com-btn com-btn-google', type: 'button', texto: 'Entrar com Google', onclick: async () => {
+      erro.textContent = '';
+      try {
+        await signInWithPopup(auth, new GoogleAuthProvider());
+        await carregaPerfil();
+        if (perfil) { fechaModal(); if (depois) depois(); } else abreModal('perfil', depois);
+      } catch (e) { erro.textContent = msgErro(e); }
+    } }));
+    caixa.appendChild(erro);
+  } else {
+    const sugestao = ((usuario && usuario.displayName) || '').split(' ')[0].slice(0, 40);
+    const ap = el('input', { type: 'text', maxlength: '40', value: sugestao, 'aria-label': 'Apelido', placeholder: 'Seu apelido' });
+    const c18 = el('input', { type: 'checkbox', id: 'com-18' });
+    const cpol = el('input', { type: 'checkbox', id: 'com-pol' });
+    caixa.appendChild(el('h3', { texto: 'Falta só um passo' }));
+    caixa.appendChild(el('p', { texto: 'Escolha o apelido que as outras pessoas vão ver nos seus comentários.' }));
+    caixa.appendChild(ap);
+    caixa.appendChild(el('label', { class: 'com-chk' }, c18, ' Tenho 18 anos ou mais.'));
+    const pol = el('label', { class: 'com-chk' }, cpol, ' Li e aceito a ',
+      el('a', { href: '/privacidade/', target: '_blank', rel: 'noopener', texto: 'Política de Privacidade' }), ' e os ',
+      el('a', { href: '/termos/', target: '_blank', rel: 'noopener', texto: 'Termos de Uso' }), '.');
+    caixa.appendChild(pol);
+    caixa.appendChild(el('button', { class: 'com-btn', type: 'button', texto: 'Criar minha conta', onclick: async () => {
+      erro.textContent = '';
+      const nome = ap.value.trim().replace(/\s+/g, ' ');
+      if (nome.length < 2 || nome.length > 40) { erro.textContent = 'O apelido precisa ter de 2 a 40 letras.'; return; }
+      if (!c18.checked || !cpol.checked) { erro.textContent = 'Marque as duas caixas para continuar.'; return; }
+      try {
+        await setDoc(doc(db, 'usuarios', usuario.uid), { apelido: nome, maior18: true, consentiuEm: serverTimestamp(), criadoEm: serverTimestamp() });
+        perfil = { apelido: nome };
+        desenhaConta(); fechaModal(); atualizaTudo(); if (depois) depois();
+      } catch (e) { erro.textContent = msgErro(e); }
+    } }));
+    caixa.appendChild(erro);
+  }
+  document.body.appendChild(fundo);
+  document.body.classList.add('com-aberto');
+}
+
+async function carregaPerfil() {
+  perfil = null;
+  if (!usuario) return;
+  try {
+    const s = await getDoc(doc(db, 'usuarios', usuario.uid));
+    if (s.exists()) perfil = { apelido: s.data().apelido };
+  } catch (e) { /* sem perfil ainda */ }
+  desenhaConta();
+}
+
+// ---------------------------------------------------------------- apagar conta
+async function apagarConta() {
+  if (!usuario || !confirm('Apagar sua conta? Seus "eu vou" e seus comentários serão apagados e isso não tem volta.')) return;
+  try {
+    for (const col of ['vou', 'comentarios']) {
+      const s = await getDocs(query(collection(db, col), where('uid', '==', usuario.uid)));
+      for (const d of s.docs) await deleteDoc(d.ref);
+    }
+    await deleteDoc(doc(db, 'usuarios', usuario.uid));
+    try { await deleteUser(auth.currentUser); }
+    catch (e) { if (e.code === 'auth/requires-recent-login') { await reauthenticateWithPopup(auth.currentUser, new GoogleAuthProvider()); await deleteUser(auth.currentUser); } else throw e; }
+    alert('Pronto. Sua conta e seus dados foram apagados.');
+  } catch (e) { alert(msgErro(e) || 'Não deu para apagar agora. Tente de novo.'); }
+}
+
+// ---------------------------------------------------------------- por evento
+function quando(ts) {
+  try { return ts.toDate().toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; }
+}
+
+async function contaVou(evento) {
+  const s = await getCountFromServer(query(collection(db, 'vou'), where('eventoId', '==', evento)));
+  return s.data().count;
+}
+
+function hidrata(card) {
+  if (!card || card.dataset.com === '1') return;
+  const evento = card.getAttribute('data-evento');
+  if (!evento) return;
+  card.dataset.com = '1';
+
+  const nVou = el('span', { class: 'com-n', texto: '' });
+  const bVou = el('button', { class: 'com-btn com-vou', type: 'button' }, 'Eu vou ', nVou);
+  const bCom = el('button', { class: 'com-btn com-btn-claro', type: 'button', texto: 'Conversar' });
+  const lista = el('div', { class: 'com-lista', hidden: '' });
+  const bloco = el('div', { class: 'com' }, el('div', { class: 'com-linha' }, bVou, bCom), lista);
+  card.appendChild(bloco);
+
+  let vou = false;
+  const idVou = () => evento + '__' + usuario.uid;
+  async function atualizaVou() {
+    try {
+      const n = await contaVou(evento);
+      nVou.textContent = n ? '(' + n + ')' : '';
+      if (usuario && perfil) { const s = await getDoc(doc(db, 'vou', idVou())); vou = s.exists(); }
+      else vou = false;
+      bVou.classList.toggle('on', vou);
+      bVou.firstChild.textContent = vou ? 'Eu vou ✓ ' : 'Eu vou ';
+    } catch (e) { nVou.textContent = ''; }
+  }
+  card._atualiza = atualizaVou;
+  atualizaVou();
+
+  bVou.addEventListener('click', () => {
+    const faz = async () => {
+      try {
+        if (vou) await deleteDoc(doc(db, 'vou', idVou()));
+        else await setDoc(doc(db, 'vou', idVou()), { eventoId: evento, uid: usuario.uid, criadoEm: serverTimestamp() });
+        await atualizaVou();
+      } catch (e) { alert(msgErro(e)); }
+    };
+    if (!usuario) return abreModal('entrar', faz);
+    if (!perfil) return abreModal('perfil', faz);
+    faz();
+  });
+
+  async function desenhaLista() {
+    lista.textContent = '';
+    lista.appendChild(el('p', { class: 'com-carregando', texto: 'Carregando a conversa...' }));
+    let docs = [];
+    try {
+      const s = await getDocs(query(collection(db, 'comentarios'), where('eventoId', '==', evento), limit(100)));
+      docs = s.docs.map(d => ({ id: d.id, ...d.data() }));
+    } catch (e) { lista.textContent = ''; lista.appendChild(el('p', { class: 'com-erro', texto: 'Não deu para carregar a conversa agora.' })); return; }
+    docs.sort((a, b) => ((b.criadoEm && b.criadoEm.seconds) || 0) - ((a.criadoEm && a.criadoEm.seconds) || 0));
+    lista.textContent = '';
+
+    const ta = el('textarea', { maxlength: '500', rows: '3', placeholder: 'Escreva aqui. Vale a pena ir? Que roupa usar? Alguém quer combinar?', 'aria-label': 'Seu comentário' });
+    const erro = el('p', { class: 'com-erro', role: 'alert' });
+    const enviar = el('button', { class: 'com-btn', type: 'button', texto: 'Enviar' });
+    enviar.addEventListener('click', async () => {
+      const texto = ta.value.trim();
+      if (!texto) return;
+      const faz = async () => {
+        erro.textContent = ''; enviar.disabled = true;
+        try {
+          const b = writeBatch(db);
+          b.update(doc(db, 'usuarios', usuario.uid), { apelido: perfil.apelido, ultimoComentario: serverTimestamp() });
+          b.set(doc(collection(db, 'comentarios')), { eventoId: evento, uid: usuario.uid, apelido: perfil.apelido, texto, criadoEm: serverTimestamp() });
+          await b.commit();
+          ta.value = ''; await desenhaLista();
+        } catch (e) { erro.textContent = msgErro(e); enviar.disabled = false; }
+      };
+      if (!usuario) return abreModal('entrar', faz);
+      if (!perfil) return abreModal('perfil', faz);
+      faz();
+    });
+    lista.appendChild(el('div', { class: 'com-form' }, ta, el('div', { class: 'com-form-linha' }, enviar), erro));
+
+    if (!docs.length) lista.appendChild(el('p', { class: 'com-vazio', texto: 'Ninguém comentou ainda. Seja a primeira pessoa.' }));
+    docs.forEach(c => {
+      const meu = usuario && c.uid === usuario.uid;
+      const acao = meu
+        ? el('button', { class: 'com-link', type: 'button', texto: 'Apagar', onclick: async () => { try { await deleteDoc(doc(db, 'comentarios', c.id)); desenhaLista(); } catch (e) { alert(msgErro(e)); } } })
+        : el('button', { class: 'com-link', type: 'button', texto: 'Denunciar', onclick: async () => {
+            if (!usuario || !perfil) return abreModal(usuario ? 'perfil' : 'entrar');
+            try { await addDoc(collection(db, 'denuncias'), { comentarioId: c.id, uid: usuario.uid, motivo: '', criadoEm: serverTimestamp() }); alert('Obrigado. A equipe da Vivasso vai olhar.'); } catch (e) { alert(msgErro(e)); }
+          } });
+      lista.appendChild(el('div', { class: 'com-item' },
+        el('div', { class: 'com-item-topo' }, el('strong', { texto: c.apelido || 'Alguém' }), el('small', { texto: quando(c.criadoEm) }), acao),
+        el('p', { texto: c.texto || '' })));
+    });
+  }
+
+  bCom.addEventListener('click', () => {
+    const abre = lista.hasAttribute('hidden');
+    if (abre) { lista.removeAttribute('hidden'); desenhaLista(); } else lista.setAttribute('hidden', '');
+    bCom.textContent = abre ? 'Fechar conversa' : 'Conversar';
+  });
+}
+
+function hidrataTudo() { document.querySelectorAll('#cal-dia .cal-card[data-evento]').forEach(hidrata); }
+function atualizaTudo() { document.querySelectorAll('#cal-dia .cal-card[data-evento]').forEach(c => c._atualiza && c._atualiza()); }
+
+// ---------------------------------------------------------------- inicio
+const painel = document.getElementById('cal-dia');
+if (painel) new MutationObserver(hidrataTudo).observe(painel, { childList: true });
+onAuthStateChanged(auth, async u => { usuario = u; await carregaPerfil(); pronto = true; desenhaConta(); atualizaTudo(); });
+desenhaConta();
+hidrataTudo();

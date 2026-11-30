@@ -1054,3 +1054,36 @@ html,body{overflow-x:clip}
 .soul-proxima .link{margin-left:6px}
 .cal-home-sec{padding:90px 0}
 @media (max-width:760px){.marcas-grade{gap:20px 28px}.marcas-grade img{height:34px;max-width:120px}}
+
+
+/* COMUNIDADE: entrar, eu vou e conversa */
+.conta-box{display:flex;gap:14px;align-items:center;justify-content:flex-end;flex-wrap:wrap;margin:-10px 0 14px;min-height:40px}
+.com-ola{font-weight:600;font-size:15px}
+.com-btn{font:inherit;font-weight:600;font-size:15px;color:#fff;background:var(--ink);border:1.5px solid var(--ink);border-radius:999px;padding:10px 20px;cursor:pointer}
+.com-btn:disabled{opacity:.5;cursor:default}
+.com-btn-claro{background:#fff;color:var(--ink);border-color:#d9d2e6}
+.com-vou.on{background:#2c9a78;border-color:#2c9a78}
+.com-btn-google{background:#fff;color:var(--ink);border-color:#d9d2e6;padding:13px 26px;margin:6px 0 4px}
+.com-link{font:inherit;font-size:14px;color:#4a4458;background:none;border:0;text-decoration:underline;cursor:pointer;padding:0}
+.cal-card{flex-wrap:wrap}
+.com{flex:1 1 100%;border-top:1px solid #ece6f4;margin-top:6px;padding-top:12px}
+.com-linha{display:flex;gap:10px;flex-wrap:wrap}
+.com-lista{margin-top:14px}
+.com-form textarea{width:100%;font:inherit;font-size:16px;border:1.5px solid #d9d2e6;border-radius:14px;padding:12px;resize:vertical;box-sizing:border-box}
+.com-form-linha{display:flex;justify-content:flex-end;margin-top:8px}
+.com-item{border-top:1px solid #f0eaf9;padding:12px 0}
+.com-item p{margin:6px 0 0;font-size:16px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.com-item-topo{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.com-item-topo small{color:#6b6478;flex:1}
+.com-erro{color:#b3261e;font-size:14px;margin:8px 0 0;min-height:1em}
+.com-vazio,.com-carregando{color:#6b6478;font-size:15px}
+.com-modal{position:fixed;inset:0;background:rgba(22,19,31,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:1000}
+.com-caixa{position:relative;background:#fff;border-radius:24px;padding:32px 28px 26px;max-width:420px;width:100%;box-shadow:0 30px 80px rgba(0,0,0,.3)}
+.com-caixa h3{font-size:24px;margin-bottom:10px}
+.com-caixa p{font-size:16px;line-height:1.5;color:#4a4458;margin-bottom:12px}
+.com-caixa input[type=text]{width:100%;font:inherit;font-size:17px;border:1.5px solid #d9d2e6;border-radius:12px;padding:12px;box-sizing:border-box;margin:4px 0 12px}
+.com-chk{display:block;font-size:15px;line-height:1.5;margin:8px 0;color:var(--ink)}
+.com-chk a{text-decoration:underline}
+.com-caixa .com-btn{width:100%;margin-top:8px}
+.com-x{position:absolute;top:10px;right:14px;font-size:28px;line-height:1;background:none;border:0;cursor:pointer;color:#6b6478}
+body.com-aberto{overflow:hidden}
