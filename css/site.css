@@ -1155,3 +1155,6 @@ body.com-aberto .flutuantes{display:none}
 
 .conta-menu a.com-link{display:block;text-decoration:none}
 .conta-menu .com-admin{font-weight:700;color:#6f55b0}
+
+.com-int.on{background:#2c9a78;border-color:#2c9a78;color:#fff}
+.meus-novo{margin:6px 0 4px!important;font-size:15px;font-weight:700;color:#2c9a78}

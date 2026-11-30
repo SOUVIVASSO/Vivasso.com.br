@@ -325,67 +325,6 @@
   atualiza();
 })();
 
-// jingle da Vivasso: toca no topo e some com suavidade ao descer
-(function () {
-  var b = document.getElementById('jingle'), a = document.getElementById('jingle-audio'), hero = document.getElementById('hero');
-  if (!b || !a || !hero || location.search.indexOf('semsom') > -1) return;
-  var txt = b.querySelector('.jingle-texto'), alto = 0.45;
-  var visivel = true, desligado = false, tocando = false, anim = null;
-  a.loop = false;
-  var acabou = false;
-  function ui(on, bloqueado) { tocando = on; b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.classList.toggle('chama', !!bloqueado); txt.textContent = on ? 'Som ligado' : (bloqueado ? 'Toque para ouvir' : 'Ouça o jingle'); }
-  function fade(para, ms, fim) {
-    if (anim) cancelAnimationFrame(anim);
-    var de = a.volume, t0 = null;
-    function f(t) {
-      if (t0 === null) t0 = t;
-      var k = Math.min((t - t0) / ms, 1);
-      a.volume = Math.max(0, Math.min(1, de + (para - de) * k));
-      if (k < 1) anim = requestAnimationFrame(f); else { anim = null; if (fim) fim(); }
-    }
-    anim = requestAnimationFrame(f);
-  }
-  function toca() {
-    if (desligado || acabou || !visivel || tocando) return;
-    a.volume = 0;
-    var p = a.play();
-    if (p && p.then) p.then(function () { ui(true); fade(alto, 1400); }).catch(function () { ui(false, true); });
-  }
-  function some() {
-    if (!tocando) return;
-    ui(false);
-    fade(0, 900, function () { a.pause(); });
-  }
-  b.addEventListener('click', function () {
-    if (tocando) { desligado = true; some(); }
-    else { desligado = false; acabou = false; visivel = true; if (a.ended || a.currentTime > a.duration - 0.5) a.currentTime = 0; toca(); }
-  });
-  ['pointerdown', 'pointerup', 'mousedown', 'click', 'keydown', 'touchstart', 'touchend'].forEach(function (nome) {
-    document.addEventListener(nome, function (e) {
-      if (b.contains(e.target)) return;
-      toca();
-    }, { passive: true });
-  });
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver(function (es) {
-      visivel = es[0].isIntersecting;
-      if (visivel) toca(); else some();
-    }, { threshold: 0.25 }).observe(hero);
-  }
-  a.addEventListener('ended', function () { acabou = true; a.currentTime = 0; ui(false); });
-  var eraTocando = false;
-  document.addEventListener('visibilitychange', function () {
-    if (document.hidden) {
-      if (anim) { cancelAnimationFrame(anim); anim = null; }
-      eraTocando = tocando;
-      if (tocando) { a.pause(); a.volume = 0; ui(false); }
-    } else if (eraTocando && !desligado && !acabou && visivel) {
-      eraTocando = false; toca();
-    }
-  });
-  window.addEventListener('pagehide', function () { a.pause(); });
-  toca();
-})();
 
 // video do topo: versao em pe no celular, deitada no computador
 (function () {

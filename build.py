@@ -568,6 +568,8 @@ def eventos_lista():
                 item["e"] = e["end"]
             if e.get("time"):
                 item["q"] = e["time"]
+        if e.get("serie"):
+            item["s"] = e["serie"]
         for chave, curta in (("local", "l"), ("bairro", "b"), ("price", "p"), ("link", "u"), ("link_text", "t2"), ("note", "n")):
             if e.get(chave):
                 item[chave if False else curta] = e[chave]

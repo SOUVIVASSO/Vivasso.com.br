@@ -78,6 +78,21 @@ service cloud.firestore {
       allow update: if false;
     }
 
+    // Interesse em novas edicoes de um evento: so a propria pessoa (e a administracao) le.
+    match /interesses/{id} {
+      allow read: if (logado() && resource.data.uid == request.auth.uid) || admin();
+      allow create: if logado()
+        && exists(perfil())
+        && !bloqueado()
+        && request.resource.data.keys().hasOnly(['serie', 'uid', 'criadoEm'])
+        && eventoValido(request.resource.data.serie)
+        && request.resource.data.uid == request.auth.uid
+        && id == request.resource.data.serie + '__' + request.auth.uid
+        && request.resource.data.criadoEm == request.time;
+      allow update: if false;
+      allow delete: if (logado() && resource.data.uid == request.auth.uid) || admin();
+    }
+
     // Pessoas bloqueadas pela administracao.
     match /bloqueados/{uid} {
       allow read, write: if admin();

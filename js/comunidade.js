@@ -172,15 +172,18 @@ async function abreMeusEventos() {
   document.body.classList.add('com-aberto');
 
   const mapa = {};
-  try { const r = await fetch('/eventos.json'); (await r.json()).forEach(e => { mapa[e.i] = e; }); } catch (e) { /* sem nomes, mostra o codigo */ }
-  let vou = [], com = [];
+  let todos = [];
+  try { const r = await fetch('/eventos.json'); todos = await r.json(); todos.forEach(e => { mapa[e.i] = e; }); } catch (e) { /* sem nomes, mostra o codigo */ }
+  let vou = [], com = [], inter = [];
   try {
-    const [a, b] = await Promise.all([
+    const [a, b, c2] = await Promise.all([
       getDocs(query(collection(db, 'vou'), where('uid', '==', usuario.uid))),
-      getDocs(query(collection(db, 'comentarios'), where('uid', '==', usuario.uid), limit(100)))
+      getDocs(query(collection(db, 'comentarios'), where('uid', '==', usuario.uid), limit(100))),
+      getDocs(query(collection(db, 'interesses'), where('uid', '==', usuario.uid)))
     ]);
     vou = a.docs.map(d => d.data());
     com = b.docs.map(d => ({ id: d.id, ...d.data() }));
+    inter = c2.docs.map(d => d.data());
   } catch (e) {
     corpo.textContent = '';
     corpo.appendChild(el('p', { class: 'com-erro', texto: 'Não deu para carregar agora. Tente de novo em instantes.' }));
@@ -202,6 +205,18 @@ async function abreMeusEventos() {
   corpo.appendChild(el('h4', { texto: 'Eventos em que eu vou' }));
   if (!vou.length) corpo.appendChild(el('p', { class: 'com-vazio', texto: 'Você ainda não marcou "eu vou" em nenhum evento.' }));
   vou.sort((x, y) => dataDe(x.eventoId).localeCompare(dataDe(y.eventoId))).forEach(v => corpo.appendChild(linha(v.eventoId)));
+  corpo.appendChild(el('h4', { texto: 'Eventos que me interessam' }));
+  if (!inter.length) corpo.appendChild(el('p', { class: 'com-vazio', texto: 'Quando um evento já tiver passado, marque "Tenho interesse". Se ele acontecer de novo, aparece aqui.' }));
+  inter.forEach(it => {
+    const da = todos.filter(e => e.s === it.serie && e.d).sort((x, y) => (y.e || y.d).localeCompare(x.e || x.d));
+    const novo = da.filter(e => (e.e || e.d) >= hoje).sort((x, y) => x.d.localeCompare(y.d))[0];
+    const base = da[0];
+    if (novo) {
+      corpo.appendChild(linha(novo.i, el('p', { class: 'meus-novo', texto: 'Tem nova data! Esse evento vai acontecer de novo.' })));
+    } else if (base) {
+      corpo.appendChild(linha(base.i, el('p', { class: 'meus-texto', texto: 'Ainda sem nova data. Quando acontecer de novo, aparece aqui.' })));
+    }
+  });
   corpo.appendChild(el('h4', { texto: 'Eventos em que eu comentei' }));
   if (!com.length) corpo.appendChild(el('p', { class: 'com-vazio', texto: 'Você ainda não comentou em nenhum evento.' }));
   com.sort((x, y) => ((y.criadoEm && y.criadoEm.seconds) || 0) - ((x.criadoEm && x.criadoEm.seconds) || 0))
@@ -225,6 +240,7 @@ function hidrata(card) {
   card.dataset.com = '1';
   const fim = card.getAttribute('data-fim') || '';
   const passou = !!fim && fim < hojeIso();
+  const serie = card.getAttribute('data-serie') || '';
 
   const nVou = el('span', { class: 'com-n', texto: '' });
   const bVou = el('button', { class: 'com-btn com-vou', type: 'button' }, 'Eu vou ', nVou);
@@ -233,6 +249,36 @@ function hidrata(card) {
   const bloco = el('div', { class: 'com' }, el('div', { class: 'com-linha' }, bVou, bCom), lista);
   card.appendChild(bloco);
   if (passou) { bVou.hidden = true; bCom.textContent = 'Deixar um comentário'; }
+
+  let bInt = null, tenhoInt = false;
+  const idInt = () => serie + '__' + usuario.uid;
+  async function atualizaInt() {
+    if (!bInt) return;
+    try {
+      tenhoInt = !!(usuario && perfil) && (await getDoc(doc(db, 'interesses', idInt()))).exists();
+      bInt.classList.toggle('on', tenhoInt);
+      bInt.textContent = tenhoInt ? 'Interesse marcado ✓' : 'Tenho interesse neste evento';
+    } catch (e) { /* sem estado */ }
+  }
+  if (passou && serie) {
+    bInt = el('button', { class: 'com-btn com-btn-claro com-int', type: 'button', texto: 'Tenho interesse neste evento' });
+    bloco.firstChild.appendChild(bInt);
+    bInt.addEventListener('click', () => {
+      const faz = async () => {
+        try {
+          if (tenhoInt) await deleteDoc(doc(db, 'interesses', idInt()));
+          else await setDoc(doc(db, 'interesses', idInt()), { serie, uid: usuario.uid, criadoEm: serverTimestamp() });
+          await atualizaInt();
+          if (!tenhoInt) return;
+          alert('Combinado! Quando esse evento acontecer de novo, ele aparece em "Meus eventos".');
+        } catch (e) { alert(msgErro(e)); }
+      };
+      if (!usuario) return abreModal('entrar', faz);
+      if (!perfil) return abreModal('perfil', faz);
+      faz();
+    });
+    atualizaInt();
+  }
 
   let vou = false;
   const idVou = () => evento + '__' + usuario.uid;
@@ -246,7 +292,7 @@ function hidrata(card) {
       bVou.firstChild.textContent = vou ? 'Eu vou ✓ ' : 'Eu vou ';
     } catch (e) { nVou.textContent = ''; }
   }
-  card._atualiza = atualizaVou;
+  card._atualiza = () => { atualizaVou(); atualizaInt(); };
   atualizaVou();
 
   bVou.addEventListener('click', () => {

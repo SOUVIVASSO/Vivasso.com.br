@@ -10,7 +10,13 @@
     if (!carregando) carregando = import(url);
     return carregando;
   }
-  try { if (localStorage.getItem('vivasso_conta') === '1') carrega(); } catch (e) {}
+  try {
+    if (localStorage.getItem('vivasso_conta') === '1') {
+      botao.style.visibility = 'hidden';
+      setTimeout(function () { botao.style.visibility = ''; }, 4000);
+      carrega();
+    }
+  } catch (e) {}
   botao.addEventListener('click', function () {
     botao.disabled = true;
     carrega().then(function (m) { botao.disabled = false; m.abrirEntrar(); })
