@@ -18,6 +18,8 @@ const app = initializeApp({
 const auth = getAuth(app);
 const db = getFirestore(app);
 
+const ADMIN_EMAIL = 'souvivasso@gmail.com';
+const ehAdmin = () => !!usuario && (usuario.email || '').toLowerCase() === ADMIN_EMAIL;
 let usuario = null;   // conta Google
 let perfil = null;    // { apelido } quando a pessoa ja criou o perfil
 let pronto = false;
@@ -61,10 +63,11 @@ function desenhaConta() {
     }
     if (nav) {
       const menu = el('div', { class: 'conta-menu', hidden: '' },
+        ehAdmin() ? el('a', { class: 'com-link com-admin', href: '/admin/', texto: 'Administração' }) : null,
         el('button', { class: 'com-link', type: 'button', texto: 'Meus eventos', onclick: () => { menu.setAttribute('hidden', ''); abreMeusEventos(); } }),
         el('button', { class: 'com-link', type: 'button', texto: 'Sair', onclick: () => signOut(auth) }),
         el('button', { class: 'com-link', type: 'button', texto: 'Apagar minha conta', onclick: apagarConta }));
-      box.appendChild(el('button', { class: classeBtn, type: 'button', texto: 'Olá, ' + perfil.apelido, onclick: () => {
+      box.appendChild(el('button', { class: classeBtn, type: 'button', texto: 'Olá, ' + perfil.apelido + (ehAdmin() ? ' (admin)' : ''), onclick: () => {
         if (menu.hasAttribute('hidden')) menu.removeAttribute('hidden'); else menu.setAttribute('hidden', '');
       } }));
       box.appendChild(menu);

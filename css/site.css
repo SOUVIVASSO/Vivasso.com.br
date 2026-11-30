@@ -1152,3 +1152,6 @@ body.com-aberto .flutuantes{display:none}
 .ad-msg{color:#4a4458;font-size:16px}
 .ad-erro{color:#b3261e;font-size:16px}
 .ad-entrar{padding:20px 0}
+
+.conta-menu a.com-link{display:block;text-decoration:none}
+.conta-menu .com-admin{font-weight:700;color:#6f55b0}
