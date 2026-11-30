@@ -1200,3 +1200,16 @@ body.com-aberto .flutuantes{display:none}
   .capa-cards{grid-template-columns:1fr;gap:12px}
   .capa-card{min-height:0}
 }
+
+
+/* DEGRADE OFICIAL do Manual de Identidade Visual: azul #007daf, lilas #c771d4 e amarelo #ffb829, a 45 graus */
+.hero.hero-centro{background:linear-gradient(45deg,#007daf 6%,#c771d4 52%,#ffb829 94%)}
+.hero-selo{background:rgba(20,10,60,.22);border-color:rgba(255,255,255,.6)}
+.hero-centro h1{text-shadow:0 2px 26px rgba(30,10,70,.4)}
+.hero-centro .lead{text-shadow:0 1px 14px rgba(30,10,70,.45)}
+.capa-card{background:rgba(25,12,70,.3);border-color:rgba(255,255,255,.5)}
+.capa-card:hover{background:rgba(25,12,70,.42)}
+.capa-card p{color:#fff}
+.capa-tag.t-azul{background:#007daf}
+.capa-tag.t-amarelo{background:#ffb829;color:#2e2000}
+.capa-tag.t-rosa{background:#a24bb5}
