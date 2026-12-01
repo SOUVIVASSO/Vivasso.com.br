@@ -1389,3 +1389,10 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:non
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .soul-logo{height:clamp(150px,19vw,240px)}
 .soul-logo{height:auto;width:clamp(250px,30vw,380px)}
+
+/* logos inteiros (com a sombra livre), com as letras no mesmo tamanho nas duas edicoes */
+.soul-logo-h2{--L:clamp(250px,30vw,380px);overflow:visible}
+.soul-logo{height:auto;max-width:none}
+.soul-logo-1{width:calc(var(--L)*1.1144);margin:calc(var(--L)*-.0578) 0 calc(var(--L)*-.0489) calc(var(--L)*-.0556)}
+.soul-logo-2{width:calc(var(--L)*1.3378);margin:calc(var(--L)*-.1922) 0 calc(var(--L)*-.1811) calc(var(--L)*-.1544)}
+@media (max-width:640px){.soul-logo-h2{--L:min(72vw,300px)}}
