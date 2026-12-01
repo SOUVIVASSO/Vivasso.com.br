@@ -1250,3 +1250,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:non
 .hero-centro .hero-logo{width:clamp(250px,34vw,460px);margin:0 auto}
 .hero-centro .hero-selo{margin-bottom:18px}
 @media (max-width:900px){.hero-centro .hero-logo{width:min(78vw,330px)}}
+
+/* sem botao no topo: o espaco abaixo da frase vai direto para os cartoes */
+.hero-centro .lead{margin-bottom:46px}
+@media (max-width:900px){.hero-centro .lead{margin-bottom:34px}}
