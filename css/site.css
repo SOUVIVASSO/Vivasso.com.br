@@ -1367,3 +1367,14 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:non
 .sp-topo-txt .sp-data{margin-top:0}
 .sp-estacoes{margin-top:34px}
 @media (max-width:860px){.soul-cab{grid-template-columns:1fr;gap:26px}.soul-arte-trad{max-width:300px}.sp-topo{grid-template-columns:1fr;gap:26px}.sp-arte{max-width:340px}}
+
+/* LOGO DO SOUL NO TITULO: a cor acompanha a edicao */
+.soul-logo-h2{margin:6px 0 30px;line-height:0}
+.soul-logo{display:block;width:clamp(250px,32vw,400px);aspect-ratio:575/375;
+  -webkit-mask:url("/assets/soul/logo-soul.png") left center/contain no-repeat;mask:url("/assets/soul/logo-soul.png") left center/contain no-repeat;
+  background:linear-gradient(135deg,#fffaf5 0%,#f6dcd6 38%,#ffffff 62%,#ecc3bd 100%)}
+.soul[data-ed="2"] .soul-logo{background:linear-gradient(115deg,#6fe0ff 0%,#a893ff 28%,#ff9ad6 52%,#ffd27a 74%,#6fe0ff 100%)}
+.soul[data-ed="2"] .soul-logo-h2{filter:drop-shadow(0 3px 10px rgba(11,42,91,.55))}
+.soul-lead{margin-top:0}
+.soul[data-ed="2"] .soul-logo{background:linear-gradient(115deg,#12b4ff 0%,#6b4dff 28%,#ff4fbf 52%,#ffa733 74%,#12b4ff 100%)}
+.soul[data-ed="2"] .soul-logo-h2{filter:drop-shadow(0 0 1.2px #0b2a5b) drop-shadow(0 0 1.2px #0b2a5b) drop-shadow(0 5px 12px rgba(11,42,91,.35))}
