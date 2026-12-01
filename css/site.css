@@ -1402,3 +1402,5 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:non
 @media (max-width:640px){.soul-logo-h2{--L:min(58vw,240px)}}
 .soul-logo-h2{--L:clamp(150px,16.5vw,215px)}
 @media (max-width:640px){.soul-logo-h2{--L:min(46vw,190px)}}
+.soul-logo-h2{margin:-18px 0 44px}
+.soul-lead{max-width:640px}
