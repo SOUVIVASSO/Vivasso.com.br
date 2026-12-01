@@ -1243,3 +1243,10 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:non
 .capa-tag.t-amarelo{background:#ffb829;color:#2e2000}
 .capa-tag.t-rosa{background:#a24bb5}
 @media (max-width:900px){.hero.hero-centro{padding:104px 0 120px}.pill-grad{margin-bottom:34px}}
+
+
+/* SO O LOGO: o logo (com a frase da marca) e o titulo do topo */
+.hero-logo-h1{margin:0 0 22px;line-height:0}
+.hero-centro .hero-logo{width:clamp(250px,34vw,460px);margin:0 auto}
+.hero-centro .hero-selo{margin-bottom:18px}
+@media (max-width:900px){.hero-centro .hero-logo{width:min(78vw,330px)}}
