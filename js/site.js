@@ -374,3 +374,37 @@
   });
   vai('2');
 })();
+
+
+// fotos do Soul: setas da faixa e visualizador ampliado
+(function () {
+  var lb = document.getElementById('lb');
+  if (!lb) return;
+  var img = document.getElementById('lb-img'), baixar = document.getElementById('lb-baixar');
+  var lista = [], pos = 0;
+  function mostra(n) {
+    pos = (n + lista.length) % lista.length;
+    img.src = lista[pos]; baixar.href = lista[pos];
+    baixar.setAttribute('download', lista[pos].split('/').pop());
+  }
+  function abre(fotos, n) { lista = fotos; lb.hidden = false; document.body.style.overflow = 'hidden'; mostra(n); }
+  function fecha() { lb.hidden = true; img.src = ''; document.body.style.overflow = ''; }
+  document.querySelectorAll('.sp-fotos').forEach(function (faixa) {
+    var botoes = [].slice.call(faixa.querySelectorAll('.sp-foto'));
+    var urls = botoes.map(function (b) { return b.getAttribute('data-g'); });
+    botoes.forEach(function (b, i) { b.addEventListener('click', function () { abre(urls, i); }); });
+    var wrap = faixa.parentNode;
+    wrap.querySelector('.sp-ant').addEventListener('click', function () { faixa.scrollBy({ left: -faixa.clientWidth * 0.8, behavior: 'auto' }); });
+    wrap.querySelector('.sp-prox').addEventListener('click', function () { faixa.scrollBy({ left: faixa.clientWidth * 0.8, behavior: 'auto' }); });
+  });
+  lb.querySelector('.lb-x').addEventListener('click', fecha);
+  lb.querySelector('.lb-a').addEventListener('click', function () { mostra(pos - 1); });
+  lb.querySelector('.lb-p').addEventListener('click', function () { mostra(pos + 1); });
+  lb.addEventListener('click', function (e) { if (e.target === lb) fecha(); });
+  document.addEventListener('keydown', function (e) {
+    if (lb.hidden) return;
+    if (e.key === 'Escape') fecha();
+    if (e.key === 'ArrowLeft') mostra(pos - 1);
+    if (e.key === 'ArrowRight') mostra(pos + 1);
+  });
+})();

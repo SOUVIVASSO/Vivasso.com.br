@@ -1278,3 +1278,65 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:non
   -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
 .soul{padding-top:190px}
 @media (max-width:900px){.hero.hero-centro{padding-bottom:190px;margin-bottom:-60px;-webkit-mask-size:100% calc(100% - 59px),100% 60px;mask-size:100% calc(100% - 59px),100% 60px}.soul{padding-top:150px}}
+
+/* SOUL POR EDICAO: fundo, logo e cores de cada edicao, como no site do Soul */
+.sf-1{background:linear-gradient(rgba(74,22,22,.3),rgba(74,22,22,.3)),url("/assets/soul/bg-perola.webp") center/cover no-repeat}
+.sf-2{background:url("/assets/soul/bg-circuito.webp") center top/cover no-repeat}
+.soul{padding-bottom:110px}
+.soul-painel{display:none;max-width:none;transform:none;transition:none;opacity:1;visibility:visible}
+.soul-painel.on{display:block;animation:spEntra .5s ease both}
+@keyframes spEntra{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.soul-painel.on{animation:none}}
+.sp-logo{display:block;height:clamp(84px,11vw,130px);width:auto;margin:0 0 22px}
+.soul-painel .sp-texto{max-width:680px;margin-bottom:16px}
+.soul-painel h3{display:none}
+.sp-numeros{margin:18px 0 8px}
+.sp-bloco{margin-top:52px}
+.sp-bloco h4{font-size:clamp(20px,2.4vw,26px);font-weight:600;margin-bottom:6px}
+.sp-sub{font-size:15px;opacity:.85;margin-bottom:18px}
+.sp-acoes{display:flex;gap:14px;flex-wrap:wrap;margin-top:22px}
+.pill-vazio{background:transparent;color:inherit;border:1.5px solid currentColor}
+.sp-estacoes{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:26px 0 8px;padding:0}
+.sp-estacoes li{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:4/5;background:#243a7a}
+.sp-estacoes img{width:100%;height:100%;object-fit:cover;display:block}
+.sp-estacoes b{position:absolute;left:0;right:0;bottom:0;padding:26px 12px 12px;color:#fff;font-size:16px;font-weight:600;background:linear-gradient(transparent,rgba(8,20,60,.82))}
+@media (max-width:760px){.sp-estacoes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sp-fotos-wrap{position:relative}
+.sp-fotos{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 0 6px;-webkit-overflow-scrolling:touch}
+.sp-foto{flex:0 0 auto;height:300px;padding:0;border:0;border-radius:16px;overflow:hidden;cursor:pointer;scroll-snap-align:start;background:rgba(255,255,255,.2)}
+.sp-foto img{height:100%;width:auto;display:block}
+@media (max-width:760px){.sp-foto{height:220px}}
+.sp-seta{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#1b1530;font-size:26px;line-height:1;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.25);z-index:3}
+.sp-ant{left:-10px}.sp-prox{right:-10px}
+@media (max-width:760px){.sp-seta{display:none}}
+.sp-marcas-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:22px 26px;align-items:center;margin-top:20px}
+.sp-marcas-grade span{display:flex;align-items:center;justify-content:center;height:46px}
+.sp-marcas-grade img{max-width:100%;max-height:100%;object-fit:contain;opacity:.95}
+/* lightbox */
+.lb{position:fixed;inset:0;z-index:300;background:rgba(10,8,20,.92);display:flex;align-items:center;justify-content:center;padding:56px 16px 70px}
+.lb[hidden]{display:none}
+.lb img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px}
+.lb-x{position:absolute;top:12px;right:16px;background:none;border:0;color:#fff;font-size:42px;line-height:1;cursor:pointer}
+.lb-seta{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.9);color:#1b1530;font-size:28px;cursor:pointer}
+.lb-a{left:12px}.lb-p{right:12px}
+.lb-baixar{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);background:#fff;color:#1b1530;padding:10px 22px;border-radius:999px;font-weight:600;font-size:15px}
+
+/* 1a edicao: marrom e rosado, texto claro */
+.soul[data-ed="1"] .soul-aba.on{background:#fff;color:#4a1616}
+/* 2a edicao: fundo claro holografico, texto azul marinho */
+.soul[data-ed="2"]{color:#0b2a5b}
+.soul[data-ed="2"] .eyebrow-claro,.soul[data-ed="2"] .section-title.claro,.soul[data-ed="2"] .soul-lead,.soul[data-ed="2"] .soul-proxima{color:#0b2a5b}
+.soul[data-ed="2"] .eyebrow-claro::before{background:#0b2a5b}
+.soul[data-ed="2"] .hl-amarelo{color:#3a2fb8}
+.soul[data-ed="2"] .soul-aba{color:#0b2a5b;background:rgba(255,255,255,.55);border-color:rgba(11,42,91,.35)}
+.soul[data-ed="2"] .soul-aba:hover{background:rgba(255,255,255,.8)}
+.soul[data-ed="2"] .soul-aba.on{background:#0b2a5b;color:#fff;border-color:#0b2a5b}
+.soul[data-ed="2"] .sp-data{color:#2a3fb0}
+.soul[data-ed="2"] .sp-texto{color:#0b2a5b}
+.soul-painel[data-ed="2"]{--acc:#2a3fb0}
+.soul[data-ed="2"] .sp-numeros div{background:rgba(255,255,255,.65);border-color:rgba(11,42,91,.2)}
+.soul[data-ed="2"] .sp-numeros span{color:#0b2a5b}
+.soul[data-ed="2"] .pill-claro{background:#0b2a5b;color:#fff}
+.soul[data-ed="2"] .soul-proxima .link{color:#0b2a5b;border-color:#0b2a5b}
+.soul[data-ed="2"] .sp-seta{background:#0b2a5b;color:#fff}
+.soul-paineis{display:block}
