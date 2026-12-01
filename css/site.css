@@ -1340,3 +1340,22 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:non
 .soul[data-ed="2"] .soul-proxima .link{color:#0b2a5b;border-color:#0b2a5b}
 .soul[data-ed="2"] .sp-seta{background:#0b2a5b;color:#fff}
 .soul-paineis{display:block}
+
+/* SOBRE A VIVASSO: faixa clara entre o topo e o Soul */
+.sobre{position:relative;z-index:1;background:var(--paper);padding:150px 0 170px}
+.sobre .section-title{max-width:820px;margin-bottom:22px}
+.sobre-lead{max-width:720px;font-size:clamp(18px,1.6vw,21px);line-height:1.65;color:#3a3347;margin-bottom:56px}
+.sobre-grade{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px}
+.sobre-item{border-top:1px solid rgba(27,21,48,.22);padding-top:20px}
+.sobre-item span{display:block;font-size:13px;font-weight:600;letter-spacing:.12em;color:#8e74c8;margin-bottom:10px}
+.sobre-item h3{font-size:22px;font-weight:600;margin-bottom:10px;color:#1b1530}
+.sobre-item p{font-size:16px;line-height:1.6;color:#4a4359}
+@media (max-width:860px){.sobre{padding:110px 0 140px}.sobre-grade{grid-template-columns:1fr;gap:26px}}
+/* o Soul entra por baixo com a borda de cima ondulada, sobre a faixa clara */
+.soul{position:relative;z-index:2;margin-top:-80px;padding-top:190px;
+  -webkit-mask-image:linear-gradient(#000,#000),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 90' preserveAspectRatio='none'%3E%3Cpath d='M0,90 L1440,90 L1440,28 C1050,-2 640,84 0,54 Z' fill='%23000'/%3E%3C/svg%3E");
+  mask-image:linear-gradient(#000,#000),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 90' preserveAspectRatio='none'%3E%3Cpath d='M0,90 L1440,90 L1440,28 C1050,-2 640,84 0,54 Z' fill='%23000'/%3E%3C/svg%3E");
+  -webkit-mask-size:100% calc(100% - 89px),100% 90px;mask-size:100% calc(100% - 89px),100% 90px;
+  -webkit-mask-position:0 100%,0 0;mask-position:0 100%,0 0;
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+@media (max-width:900px){.soul{margin-top:-60px;padding-top:150px;-webkit-mask-size:100% calc(100% - 59px),100% 60px;mask-size:100% calc(100% - 59px),100% 60px}}
