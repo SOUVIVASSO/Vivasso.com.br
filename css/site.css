@@ -1400,3 +1400,5 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:non
 .soul-logo-1{width:calc(var(--L)*1.0467);margin:calc(var(--L)*-.0256) 0 calc(var(--L)*-.0244) calc(var(--L)*-.0222)}
 .soul-logo-2{width:calc(var(--L)*1.2156);margin:calc(var(--L)*-.1211) 0 calc(var(--L)*-.1189) calc(var(--L)*-.1056)}
 @media (max-width:640px){.soul-logo-h2{--L:min(58vw,240px)}}
+.soul-logo-h2{--L:clamp(150px,16.5vw,215px)}
+@media (max-width:640px){.soul-logo-h2{--L:min(46vw,190px)}}
