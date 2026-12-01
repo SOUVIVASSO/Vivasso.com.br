@@ -8,4 +8,6 @@ local: Iguatemi Fortaleza, perto da entrada das Lojas Americanas
 note: Verduras, frutas e legumes cultivados sem agrotóxicos, segundo o shopping.
 link: https://www.igtfortaleza.com.br/blog/feirinha-de-organicos-iguatemi/
 link_text: Ver detalhes
+image: /assets/eventos/semanal-feira-organicos-iguatemi.webp
+image_credit: Divulgação, via igtfortaleza.com.br
 ---

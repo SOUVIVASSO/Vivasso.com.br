@@ -8,4 +8,6 @@ price: Veja no site
 note: Percursos de 1 km a 42 km. Local, horário e valores no site da prova.
 link: https://todascorridas.com.br/corrida/ce/fortaleza/maratona-cometa/
 link_text: Ver detalhes
+image: /assets/eventos/2026-11-15-maratona-cometa.webp
+image_credit: Divulgação, via todascorridas.com.br
 ---

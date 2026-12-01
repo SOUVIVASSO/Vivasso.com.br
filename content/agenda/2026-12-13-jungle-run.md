@@ -8,4 +8,6 @@ price: A partir de R$ 219,90
 note: Percursos de 5 km, 10 km e 15 km.
 link: https://sportic.com.br/e/4604/corrida-jungle-run
 link_text: Ver e se inscrever
+image: /assets/eventos/2026-12-13-jungle-run.webp
+image_credit: Divulgação, via sportic.com.br
 ---

@@ -30,6 +30,11 @@
     }).sort(function (a, b) { return (a.q || '').localeCompare(b.q || ''); });
   }
 
+  function fotoHtml(e) {
+    if (!e.f) return '';
+    return '<figure class="cal-foto"><img src="' + esc(e.f) + '" alt="" loading="lazy">' + (e.fc ? '<small class="ev-credito">' + esc(e.fc) + '</small>' : '') + '</figure>';
+  }
+
   function cartao(e) {
     var meta = '';
     if (e.l || e.b) meta += '<li>' + esc([e.l, e.b].filter(Boolean).join(' · ')) + '</li>';
@@ -38,7 +43,7 @@
     var passou = !(e.w && e.w.length) && (e.e || e.d) < HJ;
     var cls = /^gr/i.test(e.p || '') ? ' free' : (/esgot/i.test(e.p || '') ? ' esgotado' : '');
     var preco = e.p && !passou ? '<span class="ev-price' + cls + '">' + esc(e.p) + '</span>' : '';
-    return '<article class="cal-card c-' + esc(e.c) + '"' + (e.i ? ' data-evento="' + esc(e.i) + '"' : '') + (e.s ? ' data-serie="' + esc(e.s) + '"' : '') + ((e.w && e.w.length) ? '' : ' data-fim="' + esc(e.e || e.d || '') + '"') + '><div class="cal-card-corpo">' +
+    return '<article class="cal-card c-' + esc(e.c) + '"' + (e.i ? ' data-evento="' + esc(e.i) + '"' : '') + (e.s ? ' data-serie="' + esc(e.s) + '"' : '') + ((e.w && e.w.length) ? '' : ' data-fim="' + esc(e.e || e.d || '') + '"') + '><div class="cal-card-corpo">' + fotoHtml(e) +
       '<span class="tag cat-' + esc(e.c) + '">' + esc(CATN[e.c] || e.c) + '</span>' + (!(e.w && e.w.length) && (e.e || e.d) < HJ ? ' <span class="tag tag-passou">Já aconteceu</span>' : '') +
       '<h3>' + esc(e.t) + '</h3>' + (meta ? '<ul class="cal-meta">' + meta + '</ul>' : '') +
       (e.n ? '<p class="cal-nota">' + esc(e.n) + '</p>' : '') + '</div>' +
@@ -214,6 +219,8 @@
       EV.filter(function (e) { return !e.h && !sem(e) && futuro(e); }).sort(porData).forEach(function (e) { if (dest.length < 4) dest.push(e); });
     }
     dest = dest.slice(0, 4);
+    var comFoto = dest.filter(function (e) { return e.f; });
+    if (comFoto.length) dest = comFoto.slice(0, 1).concat(dest.filter(function (e) { return e !== comFoto[0]; }));
     var dh = '';
     if (dest.length) {
       dh = '<div class="ch-bloco"><h3 class="ch-titulo">Destaques do mês</h3><div class="ch-dest">' + dest.map(function (e, i) {
@@ -221,6 +228,7 @@
         var cls = /^gr/i.test(e.p || '') ? ' free' : '';
         var preco = e.p && !/veja/i.test(e.p) ? '<span class="ev-price' + cls + '">' + esc(e.p) + '</span>' : '';
         return '<a class="ch-card c-' + esc(e.c) + (i === 0 ? ' grande' : '') + '" href="/agenda/?dia=' + ymd(d0) + '">' +
+          (e.f ? '<span class="ch-foto"><img src="' + esc(e.f) + '" alt="" loading="lazy"></span>' : '') +
           '<span class="tag cat-' + esc(e.c) + '">' + esc(CATN[e.c] || e.c) + '</span>' + preco +
           '<strong>' + esc(e.t) + '</strong>' +
           '<span class="ch-quando">' + esc(dataRot(e)) + (e.q && !sem(e) ? ' · ' + esc(e.q) : '') + '</span>' +

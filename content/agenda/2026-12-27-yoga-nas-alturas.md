@@ -10,4 +10,6 @@ price: R$ 199
 note: Meditações guiadas, prática de yoga acessível e reflexões. O ingresso inclui água de coco, 20% de desconto no SPA e um souvenir.
 link: https://www.sympla.com.br/evento/yoga-nas-alturas-27-12-2026/3659584
 link_text: Ver no Sympla
+image: /assets/eventos/2026-12-27-yoga-nas-alturas.webp
+image_credit: Divulgação, via sympla.com.br
 ---

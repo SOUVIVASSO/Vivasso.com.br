@@ -513,11 +513,16 @@ def cartao_agenda(e):
     link = e.get("link", "")
     botao = (f'<a class="ev-btn" href="{esc(link)}" target="_blank" rel="noopener">{esc(e.get("link_text", "Ver detalhes"))} <span aria-hidden="true">→</span></a>'
              if link else "")
+    foto = ""
+    if e.get("image"):
+        cred = f'<small class="ev-credito">{esc(e["image_credit"])}</small>' if e.get("image_credit") else ""
+        foto = f'<figure class="ev-foto"><img src="{esc(e["image"])}" alt="" loading="lazy">{cred}</figure>'
     classe_preco = " free" if gratis == "1" else (" esgotado" if preco.lower().startswith("esgot") else "")
     pill = f'<span class="ev-price{classe_preco}">{esc(preco)}</span>' if preco else ""
     return f"""        <article class="ev" data-cat="{cat}" data-bairro="{esc(e.get('bairro', ''))}" data-date="{e.get('date', '')}" data-end="{e.get('end', '')}" data-days="{esc(e.get('days', ''))}" data-free="{gratis}">
           {bloco}
           <div class="ev-body">
+            {foto}
             <div class="ev-tags"><span class="tag cat-{cat}">{esc(CAT_NOME.get(cat, cat))}</span>{exemplo}</div>
             <h3>{esc(e['title'])}</h3>
             {meta_html}
@@ -575,6 +580,10 @@ def eventos_lista():
             item["s"] = e["serie"]
         if str(e.get("destaque", "")).lower() in ("sim", "true", "1"):
             item["h"] = 1
+        if e.get("image"):
+            item["f"] = e["image"]
+            if e.get("image_credit"):
+                item["fc"] = e["image_credit"]
         for chave, curta in (("local", "l"), ("bairro", "b"), ("price", "p"), ("link", "u"), ("link_text", "t2"), ("note", "n")):
             if e.get(chave):
                 item[chave if False else curta] = e[chave]

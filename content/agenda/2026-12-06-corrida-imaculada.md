@@ -8,4 +8,6 @@ price: A partir de R$ 37,50
 note: Percursos de 3 km e 5 km. Local, horário e valores no site da prova.
 link: https://todascorridas.com.br/corrida/ce/fortaleza/1a-corrida-e-caminhada-da-imaculada-2026-inscricoes-e-percurso-em-fortaleza/
 link_text: Ver detalhes
+image: /assets/eventos/2026-12-06-corrida-imaculada.webp
+image_credit: Divulgação, via todascorridas.com.br
 ---

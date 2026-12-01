@@ -1446,3 +1446,12 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:non
 .ch-dest{grid-template-columns:1.25fr 1fr 1fr}
 .ch-card:nth-child(4):last-child{grid-column:span 2}
 @media (max-width:900px){.ch-dest{grid-template-columns:1fr}.ch-card:nth-child(4):last-child{grid-column:auto}}
+
+/* FOTOS DOS EVENTOS */
+.ev-foto,.cal-foto{margin:0 0 12px;max-width:460px}
+.ev-foto img,.cal-foto img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px;background:#efe9f7}
+.ev-credito{display:block;margin-top:4px;font-size:11.5px;color:#8d869b}
+.ch-foto{display:block;margin:-6px -6px 6px}
+.ch-foto img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px;background:#efe9f7}
+.ch-card.grande .ch-foto img{aspect-ratio:4/3}
+.ch-card .ev-price{z-index:2;box-shadow:0 4px 12px rgba(22,19,31,.18)}

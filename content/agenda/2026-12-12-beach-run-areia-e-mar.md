@@ -10,4 +10,6 @@ price: A partir de R$ 30
 note: Corrida de 2 km ou 4 km com os pés na areia. O ingresso solidário inclui 1 lata de leite. O organizador diz que mais detalhes sairão em breve.
 link: https://www.sympla.com.br/evento/beach-run-areia-mar/3648262
 link_text: Ver e se inscrever
+image: /assets/eventos/2026-12-12-beach-run-areia-e-mar.webp
+image_credit: Divulgação, via sympla.com.br
 ---

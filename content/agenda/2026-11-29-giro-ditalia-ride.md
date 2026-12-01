@@ -8,4 +8,6 @@ price: Veja no site
 note: Pedal com percursos de 50 km e 90 km. Local, horário e valores no site do evento.
 link: https://todascorridas.com.br/corrida/ce/fortaleza/giro-ditalia-ride-like-a-pro-brasil-2026-edicao-fortaleza/
 link_text: Ver detalhes
+image: /assets/eventos/2026-11-29-giro-ditalia-ride.webp
+image_credit: Divulgação, via todascorridas.com.br
 ---

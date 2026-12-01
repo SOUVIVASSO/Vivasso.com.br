@@ -8,4 +8,6 @@ price: Veja no site
 note: Percursos de 2 km, 4 km e 10 km. Local, horário e valores no site da prova.
 link: https://todascorridas.com.br/corrida/ce/fortaleza/corrida-vai-bem-etapa-fortaleza/
 link_text: Ver detalhes
+image: /assets/eventos/2026-11-01-corrida-vai-bem.webp
+image_credit: Divulgação, via todascorridas.com.br
 ---
