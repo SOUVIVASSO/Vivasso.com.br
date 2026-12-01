@@ -1404,3 +1404,5 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:non
 @media (max-width:640px){.soul-logo-h2{--L:min(46vw,190px)}}
 .soul-logo-h2{margin:-18px 0 44px}
 .soul-lead{max-width:640px}
+.sp-topo{grid-template-columns:minmax(0,440px) minmax(0,1fr)}
+.sp-arte{aspect-ratio:4/3}
