@@ -1388,3 +1388,4 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:non
 .soul-logo-h2{margin:6px 0 26px}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .soul-logo{height:clamp(150px,19vw,240px)}
+.soul-logo{height:auto;width:clamp(250px,30vw,380px)}
