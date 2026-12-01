@@ -1396,3 +1396,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:non
 .soul-logo-1{width:calc(var(--L)*1.1144);margin:calc(var(--L)*-.0578) 0 calc(var(--L)*-.0489) calc(var(--L)*-.0556)}
 .soul-logo-2{width:calc(var(--L)*1.3378);margin:calc(var(--L)*-.1922) 0 calc(var(--L)*-.1811) calc(var(--L)*-.1544)}
 @media (max-width:640px){.soul-logo-h2{--L:min(72vw,300px)}}
+.soul-logo-h2{--L:clamp(190px,21vw,270px)}
+.soul-logo-1{width:calc(var(--L)*1.0467);margin:calc(var(--L)*-.0256) 0 calc(var(--L)*-.0244) calc(var(--L)*-.0222)}
+.soul-logo-2{width:calc(var(--L)*1.2156);margin:calc(var(--L)*-.1211) 0 calc(var(--L)*-.1189) calc(var(--L)*-.1056)}
+@media (max-width:640px){.soul-logo-h2{--L:min(58vw,240px)}}
