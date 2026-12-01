@@ -2,6 +2,7 @@
 title: Beach Run Areia & Mar
 date: 2026-12-12
 time: 5h às 9h30
+destaque: sim
 category: movimento
 local: Areia & Mar, Praia do Futuro
 bairro: Praia do Futuro

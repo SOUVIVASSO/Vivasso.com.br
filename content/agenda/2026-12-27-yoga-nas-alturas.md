@@ -2,6 +2,7 @@
 title: Yoga nas Alturas
 date: 2026-12-27
 time: das 16h30 às 18h
+destaque: sim
 category: mente
 local: Rooftop do Hotel Gran Marquise, Av. Beira Mar, 3980
 bairro: Meireles

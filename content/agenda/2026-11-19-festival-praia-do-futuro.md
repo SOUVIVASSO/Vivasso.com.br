@@ -3,6 +3,7 @@ title: 3º Festival da Praia do Futuro, tema TerraMar
 date: 2026-11-19
 end: 2026-12-06
 time: de 19 de novembro a 6 de dezembro
+destaque: sim
 category: passeios
 local: Praia do Futuro
 note: Programação voltada à gastronomia, cultura e turismo local. Atrações e horários ainda não aparecem na fonte.

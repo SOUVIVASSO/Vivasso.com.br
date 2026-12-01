@@ -2,6 +2,7 @@
 title: Raízes do Tempo, vivência de bem-estar na natureza
 date: 2026-12-19
 time: das 13h30 às 19h
+destaque: sim
 category: mente
 local: Sítio Sabiá, Sabiaguaba
 bairro: Sabiaguaba

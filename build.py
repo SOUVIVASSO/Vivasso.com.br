@@ -344,7 +344,7 @@ def monta_home(posts):
                   ' aria-hidden="true"></video><div class="hero-veu" aria-hidden="true"></div>')
         HERO_C = " com-video"
     corpo = (ROOT / "templates" / "home.html").read_text(encoding="utf-8")
-    corpo = corpo.replace("{{HERO_CARD}}", hero_card).replace("{{REVISTA}}", leque).replace("{{CAL_SCRIPTS}}", eventos_json()).replace("{{HERO_VIDEO}}", HERO_V).replace("{{HERO_CLASSE}}", HERO_C).replace("{{MURAL}}", html_mural()).replace("{{MARCAS}}", html_marcas())
+    corpo = corpo.replace("{{HERO_CARD}}", hero_card).replace("{{REVISTA}}", leque).replace("{{CAL_SCRIPTS}}", eventos_json()).replace("{{HERO_VIDEO}}", HERO_V).replace("{{HERO_CLASSE}}", HERO_C).replace("{{MURAL}}", html_mural()).replace("{{MARCAS}}", html_marcas()).replace("{{VERSAO}}", VERSAO)
     return pagina(
         "Vivasso",
         "A Vivasso é uma agência de marketing de wellness em Fortaleza. Criamos o Soul Experience e mostramos o calendário de eventos de bem-estar da cidade.",
@@ -573,6 +573,8 @@ def eventos_lista():
                 item["q"] = e["time"]
         if e.get("serie"):
             item["s"] = e["serie"]
+        if str(e.get("destaque", "")).lower() in ("sim", "true", "1"):
+            item["h"] = 1
         for chave, curta in (("local", "l"), ("bairro", "b"), ("price", "p"), ("link", "u"), ("link_text", "t2"), ("note", "n")):
             if e.get(chave):
                 item[chave if False else curta] = e[chave]

@@ -180,6 +180,61 @@
   var home = document.getElementById('cal-home');
   if (home) {
     var y = hoje.getFullYear(), m = hoje.getMonth(), off = new Date(y, m, 1).getDay(), n = new Date(y, m + 1, 0).getDate();
+    var iniMes = ymd(new Date(y, m, 1)), fimMes = ymd(new Date(y, m, n));
+    var sem = function (e) { return e.w && e.w.length; };
+    var dataFim = function (e) { return e.e || e.d; };
+    var futuro = function (e) { return sem(e) || dataFim(e) >= HJ; };
+    var dMes = EV.filter(function (e) { return !sem(e) && e.d <= fimMes && dataFim(e) >= iniMes; });
+    var lim7 = ymd(new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + 7));
+    var prox7 = EV.filter(function (e) { return sem(e) || (e.d <= lim7 && dataFim(e) >= HJ); });
+    var gratis = EV.filter(function (e) { return futuro(e) && /^gr/i.test(e.p || ''); });
+    var barato = EV.filter(function (e) {
+      if (!futuro(e)) return false;
+      var mm = /R\$\s*([\d.]+)(?:,(\d+))?/.exec(e.p || ''); if (!mm) return false;
+      return parseFloat(mm[1].replace(/\./g, '') + '.' + (mm[2] || '0')) <= 100;
+    });
+    var cards = [
+      [dMes.length, dMes.length === 1 ? 'evento em ' + MES[m] : 'eventos em ' + MES[m]],
+      [prox7.length, prox7.length === 1 ? 'evento nos próximos 7 dias' : 'eventos nos próximos 7 dias'],
+      [gratis.length, gratis.length === 1 ? 'evento grátis' : 'eventos grátis'],
+      [barato.length, barato.length === 1 ? 'evento até R$ 100' : 'eventos até R$ 100']
+    ].filter(function (c) { return c[0] > 0; });
+    var stats = '<div class="ch-stats">' + cards.map(function (c) { return '<div class="ch-stat"><b>' + c[0] + '</b><span>' + c[1] + '</span></div>'; }).join('') + '</div>';
+
+    function dataRot(e) {
+      if (sem(e)) return e.q || 'Toda semana';
+      var d0 = parse(e.d < HJ ? HJ : e.d);
+      if (e.e && e.e !== e.d) { var f = parse(e.e); return 'Até ' + f.getDate() + ' de ' + MES[f.getMonth()].slice(0, 3); }
+      return d0.getDate() + ' de ' + MES[d0.getMonth()].slice(0, 3);
+    }
+    var porData = function (a, b) { var x = sem(a) ? HJ : (a.d < HJ ? HJ : a.d), z = sem(b) ? HJ : (b.d < HJ ? HJ : b.d); return x < z ? -1 : x > z ? 1 : 0; };
+    var dest = EV.filter(function (e) { return e.h && futuro(e); });
+    dest.sort(porData);
+    if (dest.length < 3) {
+      EV.filter(function (e) { return !e.h && !sem(e) && futuro(e); }).sort(porData).forEach(function (e) { if (dest.length < 4) dest.push(e); });
+    }
+    dest = dest.slice(0, 4);
+    var dh = '';
+    if (dest.length) {
+      dh = '<div class="ch-bloco"><h3 class="ch-titulo">Destaques do mês</h3><div class="ch-dest">' + dest.map(function (e, i) {
+        var d0 = sem(e) ? hoje : parse(e.d < HJ ? HJ : e.d);
+        var cls = /^gr/i.test(e.p || '') ? ' free' : '';
+        var preco = e.p && !/veja/i.test(e.p) ? '<span class="ev-price' + cls + '">' + esc(e.p) + '</span>' : '';
+        return '<a class="ch-card c-' + esc(e.c) + (i === 0 ? ' grande' : '') + '" href="/agenda/?dia=' + ymd(d0) + '">' +
+          '<span class="tag cat-' + esc(e.c) + '">' + esc(CATN[e.c] || e.c) + '</span>' + preco +
+          '<strong>' + esc(e.t) + '</strong>' +
+          '<span class="ch-quando">' + esc(dataRot(e)) + (e.q && !sem(e) ? ' · ' + esc(e.q) : '') + '</span>' +
+          (e.l ? '<span class="ch-onde">' + esc([e.l, e.b].filter(Boolean).join(' · ')) + '</span>' : '') +
+          (i === 0 && e.n ? '<span class="ch-nota">' + esc(e.n) + '</span>' : '') +
+          '<span class="ch-ver">Ver no calendário <span aria-hidden="true">→</span></span></a>';
+      }).join('') + '</div></div>';
+    }
+
+    var comu = '<div class="ch-bloco"><h3 class="ch-titulo">Na comunidade</h3><div class="ch-comu" id="cal-comunidade">' +
+      '<div class="ch-comu-vazio"><strong>Aqui aparecem os eventos mais animados e o que a galera está comentando.</strong>' +
+      '<p>Entre com sua conta Google, marque “eu vou” nos eventos e converse com quem também vai.</p>' +
+      '<a class="pill pill-vazio-escuro" href="/agenda/">Ir para o calendário <span>→</span></a></div></div></div>';
+
     var mini = '<div class="mini-cal"><p class="mini-titulo">' + cap(MES[m]) + ' de ' + y + '</p><div class="mini-grade">';
     DS.forEach(function (d) { mini += '<i>' + d + '</i>'; });
     for (var i = 0; i < off; i++) mini += '<span></span>';
@@ -188,8 +243,7 @@
       mini += '<a href="/agenda/?dia=' + s + '" class="' + (ev.length ? 'tem ' : '') + (s === HJ ? 'hoje ' : '') + (s < HJ ? 'passado' : '') + '">' + d + '</a>';
     }
     mini += '</div></div>';
-    var prox = EV.filter(function (e) { return !(e.w && e.w.length) && e.d && (e.e || e.d) >= HJ; })
-      .sort(function (a, b) { var x = a.d < HJ ? HJ : a.d, z = b.d < HJ ? HJ : b.d; return x < z ? -1 : x > z ? 1 : 0; }).slice(0, 4);
+    var prox = EV.filter(function (e) { return !sem(e) && e.d && dataFim(e) >= HJ; }).sort(porData).slice(0, 4);
     var lista = '<div class="prox"><p class="mini-titulo">Próximos eventos</p>';
     if (!prox.length) lista += '<p class="cal-vazio-msg">Em breve, novos eventos por aqui.</p>';
     prox.forEach(function (e) {
@@ -198,6 +252,6 @@
         '<span class="prox-txt"><strong>' + esc(e.t) + '</strong><small>' + esc([e.l, e.b].filter(Boolean).join(' · ')) + '</small></span></a>';
     });
     lista += '</div>';
-    home.innerHTML = mini + lista;
+    home.innerHTML = stats + dh + comu + '<div class="ch-bloco"><h3 class="ch-titulo">Mês e próximos dias</h3><div class="ch-duas">' + mini + lista + '</div></div>';
   }
 })();
