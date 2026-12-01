@@ -1378,3 +1378,13 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:non
 .soul-lead{margin-top:0}
 .soul[data-ed="2"] .soul-logo{background:linear-gradient(115deg,#12b4ff 0%,#6b4dff 28%,#ff4fbf 52%,#ffa733 74%,#12b4ff 100%)}
 .soul[data-ed="2"] .soul-logo-h2{filter:drop-shadow(0 0 1.2px #0b2a5b) drop-shadow(0 0 1.2px #0b2a5b) drop-shadow(0 5px 12px rgba(11,42,91,.35))}
+
+/* LOGOS OFICIAIS SEM FUNDO: uma por edicao */
+.soul-logo{-webkit-mask:none;mask:none;background:none;aspect-ratio:auto;width:auto;height:clamp(120px,15vw,190px);display:none}
+.soul[data-ed="1"] .soul-logo-1{display:block}
+.soul[data-ed="2"] .soul-logo-2{display:block}
+.soul[data-ed="2"] .soul-logo{background:none}
+.soul[data-ed="2"] .soul-logo-h2{filter:none}
+.soul-logo-h2{margin:6px 0 26px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.soul-logo{height:clamp(150px,19vw,240px)}
