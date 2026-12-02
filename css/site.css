@@ -1681,3 +1681,8 @@ button,input,select,textarea{font-family:inherit}
 .com-caixa [hidden]{display:none!important}
 
 .com-btn-face{margin-top:8px}
+
+.com-vinc{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #eee8f4}
+.com-vinc span{flex:1;font-weight:600}
+.com-vinc em{font-style:normal;color:#1f7a4d;font-size:14px}
+.com-btn-peq{padding:8px 18px!important;font-size:14px!important;margin:0!important}

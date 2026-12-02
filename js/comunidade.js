@@ -2,7 +2,8 @@
 // Usa o Firebase (projeto vivasso-site). Carrega so na pagina do calendario.
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInWithPopup, GoogleAuthProvider, FacebookAuthProvider, signOut, deleteUser, reauthenticateWithPopup,
-  createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, sendEmailVerification, EmailAuthProvider, reauthenticateWithCredential }
+  createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, sendEmailVerification, EmailAuthProvider, reauthenticateWithCredential,
+  linkWithPopup, linkWithCredential, unlink }
   from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import { getFirestore, doc, getDoc, setDoc, deleteDoc, updateDoc, collection, query, where, getDocs, getCountFromServer,
   serverTimestamp, writeBatch, addDoc, limit }
@@ -49,6 +50,8 @@ function msgErro(e) {
   if (c.includes('weak-password')) return 'Escolha uma senha com pelo menos 8 caracteres.';
   if (c.includes('invalid-credential') || c.includes('wrong-password') || c.includes('user-not-found') || c.includes('invalid-login')) return 'E-mail ou senha incorretos.';
   if (c.includes('too-many-requests')) return 'Muitas tentativas. Espere alguns minutos e tente de novo.';
+  if (c.includes('credential-already-in-use') || c.includes('email-already-in-use-link')) return 'Essa conta já está ligada a outro cadastro no site. Para juntar, entre por ela, apague esse outro cadastro em "Apagar minha conta" e depois vincule aqui.';
+  if (c.includes('provider-already-linked')) return 'Esse jeito de entrar já está vinculado.';
   if (c.includes('account-exists-with-different-credential')) return 'Já existe uma conta com esse e-mail, criada de outro jeito (Google ou e-mail e senha). Entre pelo jeito que você usou antes.';
   if (c.includes('operation-not-allowed')) return 'O cadastro por e-mail ainda não está disponível. Use o Google por enquanto.';
   return 'Algo deu errado. Tente de novo em instantes.';
@@ -77,6 +80,7 @@ function desenhaConta() {
         ehAdmin() ? el('a', { class: 'com-link com-admin', href: '/admin/', texto: 'Administração' }) : null,
         el('a', { class: 'com-link', href: '/passaporte/', texto: 'Meu passaporte' }),
         el('button', { class: 'com-link', type: 'button', texto: 'Meus eventos', onclick: () => { menu.setAttribute('hidden', ''); abreMeusEventos(); } }),
+        el('button', { class: 'com-link', type: 'button', texto: 'Vincular contas', onclick: () => { menu.setAttribute('hidden', ''); abreVincular(); } }),
         el('button', { class: 'com-link', type: 'button', texto: 'Sair', onclick: () => signOut(auth) }),
         el('button', { class: 'com-link', type: 'button', texto: 'Apagar minha conta', onclick: apagarConta }));
       box.appendChild(el('button', { class: classeBtn, type: 'button', texto: 'Olá, ' + perfil.apelido + (ehAdmin() ? ' (admin)' : ''), onclick: () => {
@@ -86,6 +90,7 @@ function desenhaConta() {
       return;
     }
     box.appendChild(el('span', { class: 'com-ola', texto: 'Olá, ' + perfil.apelido }));
+    box.appendChild(el('button', { class: 'com-link', type: 'button', texto: 'Vincular contas', onclick: abreVincular }));
     box.appendChild(el('button', { class: 'com-link', type: 'button', texto: 'Sair', onclick: () => signOut(auth) }));
     box.appendChild(el('button', { class: 'com-link', type: 'button', texto: 'Apagar minha conta', onclick: apagarConta }));
   });
@@ -219,6 +224,77 @@ async function carregaPerfil() {
     if (s.exists()) perfil = { apelido: s.data().apelido };
   } catch (e) { /* sem perfil ainda */ }
   desenhaConta();
+}
+
+// ---------------------------------------------------------------- vincular contas
+function abreVincular() {
+  if (!usuario || !perfil) return;
+  fechaModal();
+  const caixa = el('div', { class: 'com-caixa', role: 'dialog', 'aria-modal': 'true' });
+  const fundo = el('div', { class: 'com-modal' }, caixa);
+  fundo.addEventListener('click', e => { if (e.target === fundo) fechaModal(); });
+  const aviso = el('p', { class: 'com-erro', role: 'alert' });
+  function desenha() {
+    caixa.textContent = '';
+    caixa.appendChild(el('button', { class: 'com-x', type: 'button', 'aria-label': 'Fechar', texto: '×', onclick: fechaModal }));
+    caixa.appendChild(el('h3', { texto: 'Vincular contas' }));
+    caixa.appendChild(el('p', { texto: 'Vincule outros jeitos de entrar à sua conta. Assim, se um dia você entrar por outro botão, o site sabe que é você, com os mesmos "eu vou", Passaporte e comentários.' }));
+    const ligados = (auth.currentUser.providerData || []).map(p => p.providerId);
+    const itens = [
+      ['google.com', 'Google', () => linkWithPopup(auth.currentUser, new GoogleAuthProvider())],
+      ['facebook.com', 'Facebook', () => linkWithPopup(auth.currentUser, (() => { const f = new FacebookAuthProvider(); f.addScope('email'); return f; })())],
+    ];
+    itens.forEach(([id, nome, liga]) => {
+      const on = ligados.includes(id);
+      const linha = el('div', { class: 'com-vinc' }, el('span', { texto: nome }));
+      if (on) {
+        linha.appendChild(el('em', { texto: 'Vinculado ✓' }));
+        if (ligados.length > 1) linha.appendChild(el('button', { class: 'com-link', type: 'button', texto: 'Desvincular', onclick: async () => {
+          if (!confirm('Desvincular o ' + nome + '? Você ainda poderá entrar pelos outros jeitos.')) return;
+          aviso.textContent = '';
+          try { await unlink(auth.currentUser, id); desenha(); } catch (e) { aviso.textContent = msgErro(e); }
+        } }));
+      } else {
+        linha.appendChild(el('button', { class: 'com-btn com-btn-google com-btn-peq', type: 'button', texto: 'Vincular', onclick: async () => {
+          aviso.textContent = '';
+          try { await liga(); await auth.currentUser.reload(); usuario = auth.currentUser; desenhaConta(); desenha(); aviso.textContent = nome + ' vinculado.'; }
+          catch (e) { aviso.textContent = msgErro(e); }
+        } }));
+      }
+      caixa.appendChild(linha);
+    });
+    // e-mail e senha
+    const tem = ligados.includes('password');
+    const linhaE = el('div', { class: 'com-vinc' }, el('span', { texto: 'E-mail e senha' }));
+    if (tem) {
+      linhaE.appendChild(el('em', { texto: 'Vinculado ✓' }));
+      if (ligados.length > 1) linhaE.appendChild(el('button', { class: 'com-link', type: 'button', texto: 'Desvincular', onclick: async () => {
+        if (!confirm('Desvincular o e-mail e senha? Você ainda poderá entrar pelos outros jeitos.')) return;
+        aviso.textContent = '';
+        try { await unlink(auth.currentUser, 'password'); desenha(); } catch (e) { aviso.textContent = msgErro(e); }
+      } }));
+      caixa.appendChild(linhaE);
+    } else {
+      caixa.appendChild(linhaE);
+      const mail = el('input', { type: 'email', placeholder: 'E-mail', 'aria-label': 'E-mail', autocomplete: 'email', value: auth.currentUser.email || '' });
+      const senha = el('input', { type: 'password', placeholder: 'Crie uma senha (mínimo 8 caracteres)', 'aria-label': 'Senha', autocomplete: 'new-password', maxlength: '60' });
+      caixa.appendChild(mail); caixa.appendChild(senha);
+      caixa.appendChild(el('button', { class: 'com-btn com-btn-peq', type: 'button', texto: 'Vincular e-mail e senha', onclick: async () => {
+        aviso.textContent = '';
+        if (!mail.value.trim() || senha.value.length < 8) { aviso.textContent = 'Digite o e-mail e uma senha com pelo menos 8 caracteres.'; return; }
+        try {
+          await linkWithCredential(auth.currentUser, EmailAuthProvider.credential(mail.value.trim(), senha.value));
+          try { await sendEmailVerification(auth.currentUser); } catch (e) {}
+          await auth.currentUser.reload(); usuario = auth.currentUser; desenhaConta(); desenha();
+          aviso.textContent = 'E-mail e senha vinculados. Enviamos um e-mail para confirmar o endereço.';
+        } catch (e) { aviso.textContent = msgErro(e); }
+      } }));
+    }
+    caixa.appendChild(aviso);
+  }
+  desenha();
+  document.body.appendChild(fundo);
+  document.body.classList.add('com-aberto');
 }
 
 // ---------------------------------------------------------------- apagar conta
