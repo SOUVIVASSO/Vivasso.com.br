@@ -1973,3 +1973,44 @@ body.inner .nav .notif-btn,.nav.scrolled .notif-btn{color:var(--ink)}
 
 /* Ao recarregar a pagina nada reaparece nem treme: as animacoes de entrada so rodam na primeira visita */
 .recarga .rv,.recarga [data-palavras] .pal{opacity:1!important;transform:none!important;transition:none!important}
+
+/* Feed */
+.forum-modos{display:flex;gap:4px;background:#efeaf7;border-radius:999px;padding:4px;width:max-content;max-width:100%;margin:0 0 18px}
+.forum-modos button{font:inherit;font-size:15px;border:0;background:none;color:#4a4458;padding:8px 22px;border-radius:999px;cursor:pointer}
+.forum-modos button.on{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 4px rgba(22,19,31,.12)}
+.feed-home-sec{padding:90px 0;background:#f4effb}
+.feed-wrap{max-width:760px}
+.feed-home-sec .section-title{margin-bottom:10px}
+.feed-compoe{background:#fff;border:1px solid #e9e3f3;border-radius:20px;padding:16px 18px;margin:0 0 14px}
+.feed-convite{width:100%;text-align:left;font:inherit;font-size:16px;color:#6b6479;background:#f6f3fa;border:0;border-radius:14px;padding:16px 18px;cursor:pointer}
+.feed-convite:hover{background:#efeaf7}
+.feed-c-linha{display:flex;gap:12px;align-items:flex-start}
+.feed-c-linha textarea{flex:1;font:inherit;font-size:16px;border:0;outline:0;resize:none;padding:10px 0;background:none;min-height:56px}
+.feed-c-rod{display:flex;gap:10px;align-items:center;border-top:1px solid #f0ecf6;padding-top:10px;flex-wrap:wrap}
+.feed-c-rod select{flex:1 1 180px;min-width:0;font:inherit;font-size:14px;padding:8px 12px;border:1.5px solid #e2dcee;border-radius:999px;background:#fff}
+.feed-cont{color:#8a8398}
+.feed-cont.baixo{color:#d9534f;font-weight:600}
+.feed-c-rod .com-btn{padding:8px 22px}
+.feed-lista{display:flex;flex-direction:column;gap:12px}
+.feed-post{display:flex;gap:12px;background:#fff;border:1px solid #e9e3f3;border-radius:20px;padding:16px 18px}
+.feed-corpo{flex:1;min-width:0}
+.feed-topo{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.feed-topo small{color:#8a8398;font-size:13px}
+.feed-texto{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0 8px;line-height:1.5;font-size:16px}
+.feed-barra{display:flex;gap:18px;align-items:center;margin-top:8px}
+.feed-acao{display:inline-flex;gap:6px;align-items:center;font:inherit;font-size:14px;color:#6b6479;background:none;border:0;padding:4px 0;cursor:pointer}
+.feed-acao:hover{color:var(--ink)}
+.feed-acao.on{color:#e0243b}
+.feed-acao.on svg{fill:#e0243b}
+.feed-barra .com-link{font-size:13px;color:#8a8398;margin-left:auto}
+.feed-coment{margin-top:12px;border-top:1px solid #f0ecf6;padding-top:12px}
+.feed-k{display:flex;gap:10px;margin-bottom:12px}
+.feed-k-c{flex:1;min-width:0;background:#f6f3fa;border-radius:6px 16px 16px 16px;padding:8px 14px}
+.feed-k-c .feed-texto{margin:2px 0;font-size:15px}
+.feed-k-c .com-link{font-size:12.5px;color:#8a8398}
+.feed-k-form{display:flex;gap:8px}
+.feed-k-form input{flex:1;min-width:0;font:inherit;font-size:15px;padding:10px 14px;border:1.5px solid #e2dcee;border-radius:999px}
+.feed-k-form .com-btn{padding:8px 18px}
+.feed-mais{text-align:center;margin-top:14px}
+.feed .forum-vazio{background:#fff;border:1px solid #e9e3f3;border-radius:20px}
+@media(max-width:600px){.feed-home-sec{padding:64px 0}.feed-post{padding:14px}}

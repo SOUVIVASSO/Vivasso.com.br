@@ -55,6 +55,13 @@ service cloud.firestore {
                 && existsAfter(/databases/$(database)/documents/topicos/$(request.resource.data.topicoId)/respostas/$(request.resource.data.respId))
                 && getAfter(/databases/$(database)/documents/topicos/$(request.resource.data.topicoId)/respostas/$(request.resource.data.respId)).data.uid == request.auth.uid
                 && get(/databases/$(database)/documents/topicos/$(request.resource.data.topicoId)).data.uid == uid)
+            || (!dono(uid) && request.resource.data.tipo == 'comentario'
+                && request.resource.data.de == request.auth.uid
+                && request.resource.data.topicoId is string
+                && nid == 'k_' + request.resource.data.respId
+                && existsAfter(/databases/$(database)/documents/posts/$(request.resource.data.topicoId)/comentarios/$(request.resource.data.respId))
+                && getAfter(/databases/$(database)/documents/posts/$(request.resource.data.topicoId)/comentarios/$(request.resource.data.respId)).data.uid == request.auth.uid
+                && get(/databases/$(database)/documents/posts/$(request.resource.data.topicoId)).data.uid == uid)
             || (!dono(uid) && request.resource.data.tipo == 'mensagem'
                 && request.resource.data.de == request.auth.uid
                 && request.resource.data.conversaId is string
@@ -173,6 +180,53 @@ service cloud.firestore {
           && request.resource.data.uid == request.auth.uid
           && request.resource.data.apelido == get(perfil()).data.apelido
           && request.resource.data.texto is string && request.resource.data.texto.size() >= 1 && request.resource.data.texto.size() <= 1000
+          && request.resource.data.criadoEm == request.time
+          && getAfter(perfil()).data.ultimoComentario == request.time
+          && get(perfil()).data.get('ultimoComentario', timestamp.value(0)) < request.time - duration.value(20, 's');
+        allow update: if false;
+        allow delete: if (logado() && resource.data.uid == request.auth.uid) || admin();
+      }
+    }
+
+    // Feed: recados curtos sobre os eventos (estilo rede social). Qualquer um le; so quem tem conta escreve, curte e comenta.
+    match /posts/{id} {
+      allow read: if true;
+      allow create: if logado()
+        && exists(perfil())
+        && !bloqueado()
+        && request.resource.data.keys().hasOnly(['uid', 'apelido', 'texto', 'eventoId', 'eventoNome', 'criadoEm'])
+        && request.resource.data.keys().hasAll(['uid', 'apelido', 'texto', 'criadoEm'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.apelido == get(perfil()).data.apelido
+        && request.resource.data.texto is string && request.resource.data.texto.size() >= 1 && request.resource.data.texto.size() <= 400
+        && (!('eventoId' in request.resource.data) || eventoValido(request.resource.data.eventoId))
+        && (!('eventoNome' in request.resource.data) || (request.resource.data.eventoNome is string && request.resource.data.eventoNome.size() <= 140))
+        && request.resource.data.criadoEm == request.time
+        && getAfter(perfil()).data.ultimoComentario == request.time
+        && get(perfil()).data.get('ultimoComentario', timestamp.value(0)) < request.time - duration.value(20, 's');
+      allow update: if false;
+      allow delete: if (logado() && resource.data.uid == request.auth.uid) || admin();
+
+      match /curtidas/{uid} {
+        allow read: if true;
+        allow create: if logado() && dono(uid) && exists(perfil()) && !bloqueado()
+          && request.resource.data.keys().hasOnly(['uid', 'criadoEm'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.criadoEm == request.time;
+        allow update: if false;
+        allow delete: if dono(uid) || admin();
+      }
+
+      match /comentarios/{cid} {
+        allow read: if true;
+        allow create: if logado()
+          && exists(perfil())
+          && !bloqueado()
+          && exists(/databases/$(database)/documents/posts/$(id))
+          && request.resource.data.keys().hasOnly(['uid', 'apelido', 'texto', 'criadoEm'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.apelido == get(perfil()).data.apelido
+          && request.resource.data.texto is string && request.resource.data.texto.size() >= 1 && request.resource.data.texto.size() <= 400
           && request.resource.data.criadoEm == request.time
           && getAfter(perfil()).data.ultimoComentario == request.time
           && get(perfil()).data.get('ultimoComentario', timestamp.value(0)) < request.time - duration.value(20, 's');

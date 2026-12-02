@@ -131,7 +131,7 @@ async function abreTopico(id) {
   if (t.eventoId) art.appendChild(chipEvento(t.eventoId, t.eventoNome));
   art.appendChild(el('p', 'forum-texto', t.texto));
   const meta = el('div', 'forum-meta');
-  meta.appendChild(acao(t.uid, usuario, 'f:' + t.id, async () => { await deleteDoc(doc(db, 'topicos', t.id)); location.hash = ''; }, t.apelido));
+  meta.appendChild(acao(t.uid, usuario, 'f:' + t.id, async () => { await deleteDoc(doc(db, 'topicos', t.id)); location.hash = '#perguntas'; }, t.apelido));
   art.appendChild(meta);
   box.appendChild(art);
 
@@ -176,7 +176,7 @@ async function abreTopico(id) {
   window.scrollTo({ top: 0 });
 }
 function voltar() {
-  const a = el('a', 'forum-voltar', '← Todas as conversas'); a.href = '#'; return a;
+  const a = el('a', 'forum-voltar', '← Todas as conversas'); a.href = '#perguntas'; return a;
 }
 function acao(uidAutor, usuario, alvo, apagar, apelido) {
   const meu = usuario && uidAutor === usuario.uid;
@@ -240,13 +240,20 @@ $('#f-form').addEventListener('submit', async ev => {
   bt.disabled = false;
 });
 
+function modo(m) {
+  $('#feed-raiz').hidden = m !== 'feed';
+  $('#modo-feed').classList.toggle('on', m === 'feed'); $('#modo-perguntas').classList.toggle('on', m !== 'feed');
+}
 function roteia() {
   const m = location.hash.match(/^#t=([\w-]+)/);
-  if (m) abreTopico(m[1]);
-  else { $('#f-detalhe').hidden = true; $('#f-lista-vista').hidden = false; document.title = 'Fórum | Vivasso'; carrega(); }
+  if (m) { modo('perguntas'); abreTopico(m[1]); }
+  else if (location.hash === '#perguntas') { modo('perguntas'); $('#f-detalhe').hidden = true; $('#f-lista-vista').hidden = false; document.title = 'Perguntas | Fórum Vivasso'; carrega(); }
+  else { modo('feed'); $('#f-detalhe').hidden = true; $('#f-lista-vista').hidden = true; document.title = 'Fórum | Vivasso'; }
 }
+$('#modo-feed').addEventListener('click', () => { location.hash = '#feed'; roteia(); });
+$('#modo-perguntas').addEventListener('click', () => { location.hash = '#perguntas'; roteia(); });
 window.addEventListener('hashchange', roteia);
-document.addEventListener('vivasso:conta', () => { if ($('#f-lista-vista').hidden) roteia(); else desenhaLista(); });
+document.addEventListener('vivasso:conta', () => { if (!$('#f-detalhe').hidden) roteia(); else if (!$('#f-lista-vista').hidden) desenhaLista(); });
 roteia();
 const q = new URLSearchParams(location.search).get('evento');
-if (q && eventos[q]) { const espera = setInterval(() => { if (sessao().usuario !== undefined) { clearInterval(espera); abreForm(q); } }, 300); setTimeout(() => clearInterval(espera), 4000); }
+if (q && eventos[q]) { if (location.hash !== '#perguntas') { location.hash = '#perguntas'; roteia(); } const espera = setInterval(() => { if (sessao().usuario !== undefined) { clearInterval(espera); abreForm(q); } }, 300); setTimeout(() => clearInterval(espera), 4000); }

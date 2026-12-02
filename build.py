@@ -635,12 +635,17 @@ def monta_forum():
     <div class="wrap">
       <p class="eyebrow">Comunidade</p>
       <h1>Fórum <span class="hl-serif">Vivasso</span></h1>
-      <p>Pergunte, tire dúvidas e conte como foi. Tudo fica aberto para quem curte a cidade.</p>
+      <p>No feed, conte o que achou dos eventos. Nas perguntas, tire dúvidas. Tudo fica aberto para quem curte a cidade.</p>
     </div>
   </section>
   <section class="forum-sec">
     <div class="wrap forum-wrap" id="forum">
-      <div id="f-lista-vista">
+      <div class="forum-modos" role="tablist" aria-label="Seção do fórum">
+        <button type="button" class="on" id="modo-feed" data-modo="feed">Feed</button>
+        <button type="button" id="modo-perguntas" data-modo="perguntas">Perguntas</button>
+      </div>
+      <div id="feed-raiz" class="feed"></div>
+      <div id="f-lista-vista" hidden>
         <div class="forum-barra">
           <input id="f-busca" type="search" placeholder="Buscar nas conversas" aria-label="Buscar nas conversas">
           <div class="forum-abas" role="tablist" id="f-abas">
@@ -667,7 +672,8 @@ def monta_forum():
       <div id="f-detalhe" hidden></div>
     </div>
   </section>
-  <script type="module" src="/js/forum.js?v=""" + VERSAO + """"></script>"""
+  <script type="module" src="/js/forum.js?v=""" + VERSAO + """"></script>
+  <script type="module" src="/js/feed.js?v=""" + VERSAO + """"></script>"""
     return pagina("Fórum", "Fórum da Vivasso: perguntas e respostas sobre os eventos de bem-estar de Fortaleza.", corpo, "/forum/", body_class="inner")
 
 
