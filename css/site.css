@@ -1679,3 +1679,5 @@ button,input,select,textarea{font-family:inherit}
 .com-caixa input[type=email],.com-caixa input[type=password]{margin:4px 0 10px}
 .com-esqueci{display:block;margin:2px 0 12px}
 .com-caixa [hidden]{display:none!important}
+
+.com-btn-face{margin-top:8px}

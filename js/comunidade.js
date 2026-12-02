@@ -1,7 +1,7 @@
 // Comunidade do calendario: entrar com Google, "eu vou" e comentarios por evento.
 // Usa o Firebase (projeto vivasso-site). Carrega so na pagina do calendario.
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
-import { getAuth, onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signOut, deleteUser, reauthenticateWithPopup,
+import { getAuth, onAuthStateChanged, signInWithPopup, GoogleAuthProvider, FacebookAuthProvider, signOut, deleteUser, reauthenticateWithPopup,
   createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, sendEmailVerification, EmailAuthProvider, reauthenticateWithCredential }
   from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import { getFirestore, doc, getDoc, setDoc, deleteDoc, updateDoc, collection, query, where, getDocs, getCountFromServer,
@@ -49,6 +49,7 @@ function msgErro(e) {
   if (c.includes('weak-password')) return 'Escolha uma senha com pelo menos 8 caracteres.';
   if (c.includes('invalid-credential') || c.includes('wrong-password') || c.includes('user-not-found') || c.includes('invalid-login')) return 'E-mail ou senha incorretos.';
   if (c.includes('too-many-requests')) return 'Muitas tentativas. Espere alguns minutos e tente de novo.';
+  if (c.includes('account-exists-with-different-credential')) return 'Já existe uma conta com esse e-mail, criada de outro jeito (Google ou e-mail e senha). Entre pelo jeito que você usou antes.';
   if (c.includes('operation-not-allowed')) return 'O cadastro por e-mail ainda não está disponível. Use o Google por enquanto.';
   return 'Algo deu errado. Tente de novo em instantes.';
 }
@@ -103,15 +104,18 @@ function abreModal(etapa, depois) {
 
   if (etapa === 'entrar') {
     caixa.appendChild(el('h3', { texto: 'Entrar ou criar conta' }));
-    caixa.appendChild(el('p', { texto: 'Você pode entrar com o Google, para ser mais rápido, ou usar só o seu e-mail.' }));
-    caixa.appendChild(el('button', { class: 'com-btn com-btn-google', type: 'button', texto: 'Entrar com Google', onclick: async () => {
+    caixa.appendChild(el('p', { texto: 'Entre com o Google ou o Facebook, para ser mais rápido, ou use só o seu e-mail.' }));
+    const social = prov => async () => {
       erro.textContent = '';
       try {
-        await signInWithPopup(auth, new GoogleAuthProvider());
+        const r = await signInWithPopup(auth, prov());
+        if (!r.user.email) { await signOut(auth); erro.textContent = 'Essa conta não compartilhou um e-mail com a gente. Use outro jeito de entrar ou libere o e-mail no Facebook.'; return; }
         await carregaPerfil();
         if (perfil) { fechaModal(); if (depois) depois(); } else abreModal('perfil', depois);
       } catch (e) { erro.textContent = msgErro(e); }
-    } }));
+    };
+    caixa.appendChild(el('button', { class: 'com-btn com-btn-google', type: 'button', texto: 'Entrar com Google', onclick: social(() => new GoogleAuthProvider()) }));
+    caixa.appendChild(el('button', { class: 'com-btn com-btn-google com-btn-face', type: 'button', texto: 'Entrar com Facebook', onclick: social(() => { const f = new FacebookAuthProvider(); f.addScope('email'); return f; }) }));
     caixa.appendChild(el('p', { class: 'com-ou', texto: 'ou use seu e-mail' }));
 
     // abas: criar conta / ja tenho conta
@@ -235,7 +239,7 @@ async function apagarConta() {
           const s = prompt('Para apagar a conta, digite sua senha:');
           if (!s) return;
           await reauthenticateWithCredential(u, EmailAuthProvider.credential(u.email, s));
-        } else await reauthenticateWithPopup(u, new GoogleAuthProvider());
+        } else await reauthenticateWithPopup(u, u.providerData.some(p => p.providerId === 'facebook.com') ? new FacebookAuthProvider() : new GoogleAuthProvider());
         await deleteUser(auth.currentUser);
       } else throw e;
     }
