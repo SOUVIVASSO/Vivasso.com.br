@@ -2181,3 +2181,42 @@ body:not(.inner) .site-footer{padding-top:150px}
 .soul[data-ed="2"] .soul-espera{background:rgba(255,255,255,.55);border-color:rgba(11,42,91,.2);color:#0b2a5b}
 .soul-espera + .soul-proxima{margin-top:26px}
 .com-beneficios{font-size:15px;line-height:1.5;color:#3a3347;margin:0 0 6px}
+
+/* FORUM: titulo com o logo */
+.forum-hero .forum-titulo{display:flex;align-items:center;flex-wrap:wrap;gap:.18em .3em}
+.forum-logo{height:.78em;width:auto;display:block;margin-top:.02em}
+
+/* FORUM e FEED no estilo das redes (Twitter e Instagram) */
+.forum-modos{display:flex;width:100%;max-width:none;gap:0;background:none;border-radius:0;padding:0;margin:0 0 14px;border-bottom:1px solid #e3dcef}
+.forum-modos button{flex:1;position:relative;padding:15px 8px;border-radius:0;font-size:16px;font-weight:500;color:#6b6479;text-align:center;transition:background .15s}
+.forum-modos button:hover{background:#f3eefb}
+.forum-modos button.on{background:none;box-shadow:none;color:var(--ink);font-weight:700}
+.forum-modos button.on::after{content:"";position:absolute;left:50%;bottom:-1px;width:64px;height:4px;margin-left:-32px;border-radius:4px;background:#8e74c8}
+.feed-painel{border-radius:22px;border:1px solid #e3dcef;box-shadow:0 10px 34px rgba(22,19,31,.05)}
+.feed-compoe{padding:18px 22px 14px}
+.feed-c-linha{gap:14px}
+.feed-c-linha textarea{font-size:19px;padding:12px 0 6px;color:var(--ink)}
+.feed-c-linha textarea::placeholder{color:#8a8398}
+.feed-c-rod{padding-top:10px;gap:12px}
+.feed-c-rod select{flex:0 1 240px;font-size:13.5px;font-weight:600;color:#6a3fb5;background:#f3eefb;border:0;padding:9px 14px}
+.feed-c-rod .com-btn{padding:10px 26px;font-weight:700;border-radius:999px}
+.feed-c-rod .com-btn:disabled{opacity:.45;cursor:default}
+.feed-convite{background:#f3eefb;border-radius:999px;padding:16px 22px;font-size:17px}
+.forum-av{width:44px;height:44px;font-size:18px}
+.feed-post{padding:18px 22px;gap:14px}
+.feed-post:hover{background:#faf8fd}
+.feed-topo strong{font-size:16.5px;font-weight:700}
+.feed-topo small{color:#7b7589;font-size:14.5px}
+.feed-texto{font-size:17px;line-height:1.5;margin:3px 0 12px;color:#1b1530}
+.feed-evento{display:block;overflow:hidden;padding:0;max-width:100%;border:1px solid #e3dcef;border-radius:18px;background:#fff;transition:background .15s}
+.feed-evento:hover{background:#faf8fd}
+.feed-evento.com-foto img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#efe9f7}
+.feed-evento-tx{display:flex;flex-direction:column;gap:2px;padding:11px 16px 13px}
+.feed-evento-ro{font-size:11.5px!important;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#8e74c8!important}
+.feed-evento strong{font-size:15.5px;line-height:1.3}
+.feed-evento small{font-size:13.5px;color:#7b7589}
+.feed-barra{gap:4px;margin:2px 0 0 -10px}
+.feed-acao{padding:8px 12px;font-size:14px}
+.feed-acao svg{width:20px;height:20px}
+.feed-k-c{border-radius:6px 18px 18px 18px}
+@media (max-width:600px){.feed-painel{border-radius:18px}.feed-compoe,.feed-post{padding-left:14px;padding-right:14px}.forum-av{width:40px;height:40px}.feed-c-rod select{flex:1 1 100%}}

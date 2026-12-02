@@ -634,8 +634,7 @@ def monta_conta():
 def monta_forum():
     corpo = """  <section class="forum-hero">
     <div class="wrap">
-      <p class="eyebrow">Comunidade</p>
-      <h1>Fórum <span class="hl-serif">Vivasso</span></h1>
+      <h1 class="forum-titulo">Fórum <img class="forum-logo" src="/assets/marca-preto.png" alt="Vivasso" width="1121" height="217"></h1>
       <p>No feed, conte o que achou dos eventos. Nas perguntas, tire dúvidas. Tudo fica aberto para quem curte a cidade.</p>
     </div>
   </section>

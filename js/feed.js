@@ -91,7 +91,14 @@ function montaFeed(raiz) {
     menuBt.addEventListener('click', ev => { ev.stopPropagation(); const abre = menu.hidden; document.querySelectorAll('.feed-menu').forEach(x => { x.hidden = true; }); menu.hidden = !abre; });
     m.appendChild(topo);
     m.appendChild(el('p', 'feed-texto', p.texto));
-    if (p.eventoId) { const ev = eventos[p.eventoId]; const a = el('a', 'feed-evento'); a.href = '/agenda/?dia=' + (ev ? ev.d : ''); a.appendChild(el('strong', null, ev ? ev.t : (p.eventoNome || 'Evento'))); if (ev) a.appendChild(el('small', null, dataCurta(ev) + (ev.l ? ' · ' + ev.l : ''))); m.appendChild(a); }
+    if (p.eventoId) {
+      const ev = eventos[p.eventoId]; const a = el('a', 'feed-evento'); a.href = '/agenda/?dia=' + (ev ? ev.d : '');
+      if (ev && ev.f) { const im = document.createElement('img'); im.src = ev.f; im.alt = ''; im.loading = 'lazy'; a.classList.add('com-foto'); a.appendChild(im); }
+      const tx = el('span', 'feed-evento-tx'); tx.appendChild(el('small', 'feed-evento-ro', 'Evento'));
+      tx.appendChild(el('strong', null, ev ? ev.t : (p.eventoNome || 'Evento')));
+      if (ev) tx.appendChild(el('small', null, dataCurta(ev) + (ev.l ? ' · ' + ev.l : '')));
+      a.appendChild(tx); m.appendChild(a);
+    }
     const barra = el('div', 'feed-barra');
     const bc = el('button', 'feed-acao feed-acao-c'); bc.type = 'button'; bc.innerHTML = BALAO; const nc = el('span', null, '0'); bc.appendChild(nc); bc.setAttribute('aria-label', 'Comentários');
     const bl = el('button', 'feed-acao feed-acao-l'); bl.type = 'button'; bl.innerHTML = CORACAO; const nl = el('span', null, '0'); bl.appendChild(nl); bl.setAttribute('aria-label', 'Curtir');
