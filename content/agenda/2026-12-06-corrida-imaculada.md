@@ -3,7 +3,9 @@ title: 1ª Corrida e Caminhada da Imaculada
 date: 2026-12-06
 time: horário no site da prova
 category: movimento
-local: Fortaleza
+local: Centro Pastoral Imaculada Conceição
+bairro: Jóquei Clube
+endereco: Rua Desembargador Félix Cândido, 1069, Jóquei Clube
 price: A partir de R$ 37,50
 note: Percursos de 3 km e 5 km. Local, horário e valores no site da prova.
 link: https://todascorridas.com.br/corrida/ce/fortaleza/1a-corrida-e-caminhada-da-imaculada-2026-inscricoes-e-percurso-em-fortaleza/

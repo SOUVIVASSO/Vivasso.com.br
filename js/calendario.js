@@ -69,7 +69,19 @@
     var f = ehSemanal(e) ? d : (e.e || d);
     return { ini: diaSimples(d, 0), fim: diaSimples(f, 1), tudo: true };
   }
-  function lugar(e) { return [e.l, e.b, 'Fortaleza, CE'].filter(Boolean).join(', '); }
+  function lugar(e) { return e.a ? e.a + ', Fortaleza, CE' : [e.l, e.b, 'Fortaleza, CE'].filter(Boolean).join(', '); }
+  // deixa clicavel: site, e-mail, Instagram (@perfil) e telefone. Recebe texto ja escapado.
+  function linkify(s) {
+    return String(s).replace(/(https?:\/\/[^\s<]*[^\s<.,;)])|([\w.+-]+@[\w-]+\.[\w.-]*\w)|(^|[\s(,;])@([A-Za-z0-9_.]*[A-Za-z0-9_])|(\(\d{2}\)\s?\d{4,5}[-.]\d{4})/g, function (m, url, mail, pre, perfil, tel) {
+      if (url) return '<a href="' + url + '" target="_blank" rel="noopener">' + url.replace(/^https?:\/\/(www\.)?/, '') + '</a>';
+      if (mail) return '<a href="mailto:' + mail + '">' + mail + '</a>';
+      if (perfil) return pre + '<a href="https://www.instagram.com/' + perfil + '" target="_blank" rel="noopener">@' + perfil + '</a>';
+      if (tel) return '<a href="tel:+55' + tel.replace(/\D/g, '') + '">' + tel + '</a>';
+      return m;
+    });
+  }
+  // um botao so: iPhone e Mac abrem o app Calendario; os demais abrem o Google Agenda
+  var APPLE = /iPhone|iPad|iPod|Macintosh/i.test(navigator.userAgent || '');
   function detalhes(e) {
     var t = [];
     if (e.n) t.push(e.n);
@@ -92,7 +104,7 @@
     l.push('SUMMARY:' + esc2(e.t), 'LOCATION:' + esc2(lugar(e)), 'DESCRIPTION:' + esc2(detalhes(e)), 'END:VEVENT', 'END:VCALENDAR');
     return 'data:text/calendar;charset=utf-8,' + encodeURIComponent(l.join('\r\n'));
   }
-  function linkMapa(e) { return (e.l || e.b) ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(lugar(e)) : ''; }
+  function linkMapa(e) { return (e.a || e.l || e.b) ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(lugar(e)) : ''; }
   function contagemOrg(e) {
     if (!e.o) return 0;
     return EV.filter(function (x) { return x.o === e.o; }).length;
@@ -102,8 +114,8 @@
     var h = '';
     if (!passou) {
       var g = linkGoogle(e), ics = linkIcs(e);
-      if (g) h += '<a class="ev-mini" href="' + esc(g) + '" target="_blank" rel="noopener">+ Google Agenda</a>';
-      if (ics) h += '<a class="ev-mini" href="' + ics + '" download="' + esc((e.i || 'evento') + '.ics') + '">+ Calendário do celular</a>';
+      if (APPLE && ics) h += '<a class="ev-mini" href="' + ics + '" download="' + esc((e.i || 'evento') + '.ics') + '">Adicionar à minha agenda</a>';
+      else if (g) h += '<a class="ev-mini" href="' + esc(g) + '" target="_blank" rel="noopener">Adicionar à minha agenda</a>';
     }
     var m = linkMapa(e);
     if (m) h += '<a class="ev-mini" href="' + esc(m) + '" target="_blank" rel="noopener">Como chegar</a>';
@@ -113,13 +125,17 @@
         if (/^https?:/.test(url)) h += '<a class="ev-mini" href="' + esc(url) + '" target="_blank" rel="noopener">Percurso' + (rot ? ' ' + esc(rot) : '') + '</a>';
       });
     }
-    return h ? '<div class="ev-acoes">' + h + '</div>' : '';
+    var end = e.a && !passou ? '<p class="ev-end">' + esc(e.a) + '</p>' : '';
+    return h ? end + '<div class="ev-acoes">' + h + '</div>' : '';
   }
   function maisInfo(e) {
     if (!e.o && !e.k) return '';
     var n = contagemOrg(e), l = '';
     if (e.o) l += '<li><b>Organização:</b> ' + esc(e.o) + (n > 1 ? ' · ' + n + ' eventos aqui no calendário' : '') + '</li>';
-    if (e.k) l += '<li><b>Contato:</b> ' + (/^https?:/.test(e.k) ? '<a href="' + esc(e.k) + '" target="_blank" rel="noopener">' + esc(e.k.replace(/^https?:\/\//, '')) + '</a>' : esc(e.k)) + '</li>';
+    if (e.k) {
+      var kt = /produtor/i.test(e.k) && e.u ? '<a href="' + esc(e.u) + '" target="_blank" rel="noopener">' + esc(e.k) + '</a>' : linkify(esc(e.k));
+      l += '<li><b>Contato:</b> ' + kt + '</li>';
+    }
     return '<details class="ev-mais"><summary>Mais informações</summary><ul>' + l + '</ul></details>';
   }
 
@@ -134,7 +150,7 @@
     return '<article class="cal-card c-' + esc(e.c) + '"' + (e.i ? ' data-evento="' + esc(e.i) + '"' : '') + (e.s ? ' data-serie="' + esc(e.s) + '"' : '') + ((e.w && e.w.length) ? '' : ' data-fim="' + esc(e.e || e.d || '') + '"') + '><div class="cal-card-corpo">' + fotoHtml(e) +
       '<span class="tag cat-' + esc(e.c) + '">' + esc(CATN[e.c] || e.c) + '</span>' + (!(e.w && e.w.length) && (e.e || e.d) < HJ ? ' <span class="tag tag-passou">Já aconteceu</span>' : '') +
       '<h3>' + esc(e.t) + '</h3>' + (meta ? '<ul class="cal-meta">' + meta + '</ul>' : '') +
-      (e.n ? '<p class="cal-nota">' + esc(e.n) + '</p>' : '') + acoes(e) + maisInfo(e) + '</div>' +
+      (e.n ? '<p class="cal-nota">' + linkify(esc(e.n)) + '</p>' : '') + acoes(e) + maisInfo(e) + '</div>' +
       '<div class="cal-card-lado">' + preco + link + '</div></article>';
   }
 
@@ -145,6 +161,8 @@
     if (!e) return;
     var corpo = art.querySelector('.ev-body');
     if (corpo) corpo.insertAdjacentHTML('beforeend', acoes(e) + maisInfo(e));
+    var nota = art.querySelector('.ev-note');
+    if (nota) nota.innerHTML = linkify(esc(nota.textContent));
   });
 
   // ---------------------------------------------------------------- pagina do calendario

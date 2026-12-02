@@ -591,7 +591,7 @@ def eventos_lista():
             if e.get("image_credit"):
                 item["fc"] = e["image_credit"]
         for chave, curta in (("local", "l"), ("bairro", "b"), ("price", "p"), ("link", "u"), ("link_text", "t2"), ("note", "n"),
-                              ("organizacao", "o"), ("contato", "k"), ("percurso", "pc")):
+                              ("organizacao", "o"), ("contato", "k"), ("percurso", "pc"), ("endereco", "a")):
             if e.get(chave):
                 item[chave if False else curta] = e[chave]
         saida.append(item)

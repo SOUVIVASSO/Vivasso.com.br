@@ -4,7 +4,8 @@ date: 2026-12-27
 time: das 16h30 às 18h
 destaque: sim
 category: movimento
-local: Rooftop do Hotel Gran Marquise, Av. Beira Mar, 3980
+local: Rooftop do Hotel Gran Marquise
+endereco: Av. Beira Mar, 3980, Meireles
 bairro: Meireles
 price: R$ 199
 note: Meditações guiadas, prática de yoga acessível e reflexões. O ingresso inclui água de coco, 20% de desconto no SPA e um souvenir.

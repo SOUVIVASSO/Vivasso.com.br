@@ -5,6 +5,7 @@ time: 5h às 9h30
 destaque: sim
 category: movimento
 local: Areia & Mar, Praia do Futuro
+endereco: Av. Clóvis Arrais Maia, 5461, Praia do Futuro
 bairro: Praia do Futuro
 price: A partir de R$ 30
 note: Corrida de 2 km ou 4 km com os pés na areia. O ingresso solidário inclui 1 lata de leite. O organizador diz que mais detalhes sairão em breve.

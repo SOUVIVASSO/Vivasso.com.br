@@ -1506,6 +1506,14 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:non
 .ra-corpo em{font-style:normal;opacity:.7}
 .ra-corpo .ev-price{align-self:flex-start;margin-top:4px;font-size:12px;padding:3px 10px}
 
+/* FOTOS no tamanho original (sem cortar), enderecos e links dentro do evento */
+.ev-foto img,.cal-foto img,.ch-foto img,.ch-card.grande .ch-foto img{aspect-ratio:auto;height:auto;max-height:520px;object-fit:contain}
+.ra-foto{height:auto;background:#efe9f7}
+.ra-foto img{display:block;width:100%;height:auto;max-height:240px;object-fit:contain}
+.ra-foto.ra-sem{height:100px;background:var(--grad)}
+.ev-end{margin:10px 0 0;font-size:14px;opacity:.8}
+.ev-note a,.cal-nota a,.ev-mais a{color:inherit;text-decoration:underline;text-underline-offset:2px;font-weight:600}
+
 /* Topo: slogan menor, 3 atalhos mais longe do texto e mais perto do fim do topo */
 .hero-slogan{width:clamp(150px,18vw,260px)}
 .hero-centro .lead{margin-bottom:68px}

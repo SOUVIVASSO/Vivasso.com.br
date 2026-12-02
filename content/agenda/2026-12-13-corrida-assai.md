@@ -4,6 +4,7 @@ date: 2026-12-13
 time: largada às 5h
 category: movimento
 local: Centro de Eventos do Ceará
+endereco: Av. Washington Soares, 999, Edson Queiroz
 bairro: Edson Queiroz
 price: Esgotado
 note: Percursos de 5 km e 10 km. Inscrições esgotadas segundo a lista de corridas do Viver Fortal.
