@@ -1646,3 +1646,6 @@ h1,h2,h3,.section-title,.blog-head h1,.card h3,.proj h3,.hero-card strong,.tile 
 /* Texto corrido tambem em Helvetica Neue */
 :root{--font-body:'Helvetica Neue',Helvetica,Arial,sans-serif}
 button,input,select,textarea{font-family:inherit}
+
+/* Botao "Saiba mais" da home, menor */
+.sobre-mais .pill{padding:10px 20px;font-size:14px;gap:8px}
