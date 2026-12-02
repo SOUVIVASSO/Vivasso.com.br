@@ -616,23 +616,28 @@ def monta_conta():
 
 
 def monta_forum():
-    corpo = """  <section class="blog-head">
+    corpo = """  <section class="forum-hero">
     <div class="wrap">
       <p class="eyebrow">Comunidade</p>
-      <h1>Fórum da <span class="hl-serif">Vivasso</span></h1>
-      <p>Tire dúvidas, pergunte quem já foi a um evento e converse com quem curte a cidade. As perguntas e as respostas ficam abertas para todo mundo ler.</p>
+      <h1>Fórum <span class="hl-serif">Vivasso</span></h1>
+      <p>Pergunte, tire dúvidas e conte como foi. Tudo fica aberto para quem curte a cidade.</p>
     </div>
   </section>
-  <section class="blog-list">
+  <section class="forum-sec">
     <div class="wrap forum-wrap" id="forum">
       <div id="f-lista-vista">
-        <div class="forum-topo">
-          <button type="button" class="com-btn" id="f-nova-bt">Fazer uma pergunta</button>
-          <select id="f-filtro" aria-label="Filtrar"><option value="todos">Todas as conversas</option><option value="evento">Só as sobre eventos</option><option value="minhas">Só as minhas</option></select>
+        <div class="forum-barra">
+          <input id="f-busca" type="search" placeholder="Buscar nas conversas" aria-label="Buscar nas conversas">
+          <div class="forum-abas" role="tablist" id="f-abas">
+            <button type="button" class="on" data-f="todos">Todas</button>
+            <button type="button" data-f="evento">Sobre eventos</button>
+            <button type="button" data-f="minhas">Minhas</button>
+          </div>
+          <button type="button" class="com-btn" id="f-nova-bt">Nova pergunta</button>
         </div>
         <form class="forum-form" id="f-form" hidden>
           <h2>Nova pergunta</h2>
-          <label for="f-titulo">Sua pergunta (resumo)</label>
+          <label for="f-titulo">Sua pergunta</label>
           <input id="f-titulo" type="text" maxlength="120" placeholder="Ex.: Alguém já foi à Corrida Unifor?">
           <label for="f-evento">É sobre algum evento? (opcional)</label>
           <select id="f-evento"><option value="">Nenhum evento específico</option></select>
@@ -640,9 +645,9 @@ def monta_forum():
           <textarea id="f-texto" rows="5" maxlength="1500" placeholder="Conte mais: o que você quer saber?"></textarea>
           <p class="pub-erro" id="f-erro" role="alert"></p>
           <div class="conta-acoes"><button type="submit" class="com-btn" id="f-enviar">Publicar pergunta</button><button type="button" class="com-link" id="f-cancela">Cancelar</button></div>
-          <p class="pub-nota">Tudo que você escreve aqui é público e aparece com o seu apelido. Seja respeitosa(o): ofensas e spam são apagados.</p>
+          <p class="pub-nota">Tudo que você escreve aqui é público e aparece com o seu apelido. Ofensas e spam são apagados.</p>
         </form>
-        <div id="f-lista" aria-live="polite"><p class="com-carregando">Carregando as conversas...</p></div>
+        <div id="f-lista" class="forum-lista" aria-live="polite"><p class="com-carregando">Carregando as conversas...</p></div>
       </div>
       <div id="f-detalhe" hidden></div>
     </div>

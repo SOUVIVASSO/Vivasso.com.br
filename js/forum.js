@@ -1,5 +1,5 @@
 // Forum da Vivasso: perguntas e respostas publicas.
-import { collection, doc, getDoc, getDocs, addDoc, deleteDoc, query, orderBy, limit, writeBatch, serverTimestamp }
+import { collection, doc, getDoc, getDocs, getCountFromServer, addDoc, deleteDoc, query, orderBy, limit, writeBatch, serverTimestamp }
   from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 const { db, sessao, abrirEntrar, erroTexto } = await import(document.getElementById('conta-nav').dataset.modulo);
 
@@ -9,6 +9,20 @@ function quando(ts) {
   if (!ts || !ts.seconds) return 'agora';
   const d = new Date(ts.seconds * 1000);
   return d.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'America/Fortaleza' });
+}
+
+const CORES = ['#1079aa', '#8e74c8', '#d281aa', '#e59a10', '#2f9e7e'];
+function avatar(nome, grande) {
+  const n = (nome || '?').trim(); let h = 0; for (const ch of n) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const a = el('span', 'forum-av' + (grande ? ' g' : ''), n.charAt(0).toUpperCase()); a.style.background = CORES[h % CORES.length]; a.setAttribute('aria-hidden', 'true'); return a;
+}
+function ha(ts) {
+  if (!ts || !ts.seconds) return 'agora';
+  const s = Math.max(0, Date.now() / 1000 - ts.seconds);
+  if (s < 3600) return 'há ' + Math.max(1, Math.round(s / 60)) + ' min';
+  if (s < 86400) return 'há ' + Math.round(s / 3600) + ' h';
+  if (s < 86400 * 30) return 'há ' + Math.round(s / 86400) + (Math.round(s / 86400) === 1 ? ' dia' : ' dias');
+  return quando(ts);
 }
 
 let eventos = {};
@@ -31,26 +45,46 @@ function chipEvento(id, nome) {
   return a;
 }
 
-let lista = [];
+let lista = [], contagem = {}, filtro = 'todos';
 async function carrega() {
   const caixa = $('#f-lista');
   try {
-    const s = await getDocs(query(collection(db, 'topicos'), orderBy('criadoEm', 'desc'), limit(60)));
+    const s = await getDocs(query(collection(db, 'topicos'), orderBy('criadoEm', 'desc'), limit(40)));
     lista = s.docs.map(d => ({ id: d.id, ...d.data() }));
   } catch (e) { caixa.textContent = ''; caixa.appendChild(el('p', 'com-vazio', 'Não deu para carregar o fórum agora. Tente de novo em instantes.')); return; }
   desenhaLista();
+  lista.forEach(async t => {
+    if (contagem[t.id] != null) return;
+    try { contagem[t.id] = (await getCountFromServer(collection(db, 'topicos', t.id, 'respostas'))).data().count; } catch (e) { return; }
+    const b = document.querySelector('[data-cnt="' + t.id + '"]'); if (b) pintaCnt(b, contagem[t.id]);
+  });
 }
+function pintaCnt(b, n) { b.textContent = ''; b.appendChild(el('strong', null, String(n))); b.appendChild(el('small', null, n === 1 ? 'resposta' : 'respostas')); b.classList.toggle('tem', n > 0); }
 function desenhaLista() {
   const caixa = $('#f-lista'); caixa.textContent = '';
   const { usuario } = sessao();
-  const f = $('#f-filtro').value;
-  const itens = lista.filter(t => f === 'evento' ? !!t.eventoId : f === 'minhas' ? (usuario && t.uid === usuario.uid) : true);
-  if (!itens.length) { caixa.appendChild(el('p', 'com-vazio', f === 'minhas' && !usuario ? 'Entre na sua conta para ver as suas perguntas.' : 'Ainda não há conversas por aqui. Faça a primeira pergunta.')); return; }
+  const q = ($('#f-busca').value || '').toLowerCase().trim();
+  const itens = lista.filter(t => (filtro === 'evento' ? !!t.eventoId : filtro === 'minhas' ? (usuario && t.uid === usuario.uid) : true)
+    && (!q || (t.titulo + ' ' + t.texto + ' ' + (t.eventoNome || '')).toLowerCase().includes(q)));
+  if (!itens.length) {
+    const v = el('div', 'forum-vazio');
+    v.appendChild(el('strong', null, q ? 'Nada encontrado' : filtro === 'minhas' && !usuario ? 'Entre para ver as suas perguntas' : 'Ainda não há conversas por aqui'));
+    v.appendChild(el('p', null, q ? 'Tente outra palavra ou faça você mesma(o) a pergunta.' : 'Que tal começar? Pergunte sobre um evento ou tire uma dúvida.'));
+    caixa.appendChild(v); return;
+  }
   itens.forEach(t => {
-    const c = el('a', 'forum-card'); c.href = '#t=' + t.id;
-    c.appendChild(el('strong', null, t.titulo));
-    if (t.eventoId) c.appendChild(el('span', 'forum-tag', 'Evento: ' + ((eventos[t.eventoId] && eventos[t.eventoId].t) || t.eventoNome || '')));
-    c.appendChild(el('small', null, (t.apelido || 'Alguém') + ' · ' + quando(t.criadoEm)));
+    const c = el('a', 'forum-row'); c.href = '#t=' + t.id;
+    c.appendChild(avatar(t.apelido, true));
+    const m = el('div', 'forum-row-main');
+    m.appendChild(el('strong', 'forum-row-t', t.titulo));
+    if (t.texto) m.appendChild(el('span', 'forum-row-p', t.texto.length > 110 ? t.texto.slice(0, 110) + '…' : t.texto));
+    const l = el('div', 'forum-row-l');
+    if (t.eventoId) l.appendChild(el('span', 'forum-tag', (eventos[t.eventoId] && eventos[t.eventoId].t) || t.eventoNome || 'Evento'));
+    l.appendChild(el('small', null, (t.apelido || 'Alguém') + ' · ' + ha(t.criadoEm)));
+    m.appendChild(l); c.appendChild(m);
+    const b = el('div', 'forum-cnt'); b.dataset.cnt = t.id;
+    if (contagem[t.id] != null) pintaCnt(b, contagem[t.id]); else b.appendChild(el('small', null, '...'));
+    c.appendChild(b);
     caixa.appendChild(c);
   });
 }
@@ -74,24 +108,32 @@ async function abreTopico(id) {
   box.textContent = '';
   box.appendChild(voltar());
   const art = el('article', 'forum-topico');
+  const cab = el('div', 'forum-quem'); cab.appendChild(avatar(t.apelido, true));
+  const nm = el('div'); nm.appendChild(el('strong', null, t.apelido || 'Alguém')); nm.appendChild(el('small', null, quando(t.criadoEm)));
+  cab.appendChild(nm); art.appendChild(cab);
   art.appendChild(el('h2', null, t.titulo));
   if (t.eventoId) art.appendChild(chipEvento(t.eventoId, t.eventoNome));
   art.appendChild(el('p', 'forum-texto', t.texto));
-  const meta = el('div', 'forum-meta'); meta.appendChild(el('small', null, (t.apelido || 'Alguém') + ' · ' + quando(t.criadoEm)));
+  const meta = el('div', 'forum-meta');
   meta.appendChild(acao(t.uid, usuario, 'f:' + t.id, async () => { await deleteDoc(doc(db, 'topicos', t.id)); location.hash = ''; }));
   art.appendChild(meta);
   box.appendChild(art);
 
-  box.appendChild(el('h3', 'forum-sub', rs.length ? rs.length + (rs.length === 1 ? ' resposta' : ' respostas') : 'Ainda sem respostas'));
+  box.appendChild(el('h3', 'forum-sub', rs.length ? rs.length + (rs.length === 1 ? ' resposta' : ' respostas') : 'Ainda sem respostas. Ajude com a primeira.'));
   rs.forEach(r => {
     const it = el('div', 'forum-resp');
-    it.appendChild(el('p', 'forum-texto', r.texto));
-    const m = el('div', 'forum-meta'); m.appendChild(el('small', null, (r.apelido || 'Alguém') + ' · ' + quando(r.criadoEm)));
-    m.appendChild(acao(r.uid, usuario, 'f:' + t.id + '/' + r.id, async () => { await deleteDoc(doc(db, 'topicos', t.id, 'respostas', r.id)); abreTopico(t.id); }, souDono));
-    it.appendChild(m); box.appendChild(it);
+    it.appendChild(avatar(r.apelido, false));
+    const corpo = el('div', 'forum-resp-c');
+    const topo = el('div', 'forum-resp-topo'); topo.appendChild(el('strong', null, r.apelido || 'Alguém'));
+    if (r.uid === t.uid) topo.appendChild(el('span', 'forum-autor', 'autor'));
+    topo.appendChild(el('small', null, ha(r.criadoEm)));
+    corpo.appendChild(topo);
+    corpo.appendChild(el('p', 'forum-texto', r.texto));
+    corpo.appendChild(acao(r.uid, usuario, 'f:' + t.id + '/' + r.id, async () => { await deleteDoc(doc(db, 'topicos', t.id, 'respostas', r.id)); abreTopico(t.id); }, souDono));
+    it.appendChild(corpo); box.appendChild(it);
   });
 
-  const form = el('div', 'forum-form');
+  const form = el('div', 'forum-form forum-responder');
   form.appendChild(el('h3', 'forum-sub', 'Sua resposta'));
   const ta = el('textarea'); ta.rows = 4; ta.maxLength = 1000; ta.placeholder = t.eventoId ? 'Você já foi? Conte como foi ou ajude com o que souber.' : 'Escreva a sua resposta.'; ta.setAttribute('aria-label', 'Sua resposta');
   const erro = el('p', 'pub-erro'); erro.setAttribute('role', 'alert');
@@ -143,7 +185,11 @@ function abreForm(eventoId) {
 }
 $('#f-nova-bt').addEventListener('click', () => abreForm());
 $('#f-cancela').addEventListener('click', () => { $('#f-form').hidden = true; });
-$('#f-filtro').addEventListener('change', desenhaLista);
+$('#f-busca').addEventListener('input', desenhaLista);
+$('#f-abas').addEventListener('click', ev => {
+  const b = ev.target.closest('button'); if (!b) return; filtro = b.dataset.f;
+  document.querySelectorAll('#f-abas button').forEach(x => x.classList.toggle('on', x === b)); desenhaLista();
+});
 $('#f-form').addEventListener('submit', async ev => {
   ev.preventDefault();
   const s = sessao(); const erro = $('#f-erro'); erro.textContent = '';
