@@ -2057,3 +2057,12 @@ body.inner .nav .notif-btn,.nav.scrolled .notif-btn{color:var(--ink)}
 
 #calendario .cal-home-lead{max-width:860px}
 @media (max-width:760px){#calendario .cal-home-lead{max-width:none}}
+
+/* Avaliacoes do Google */
+.depo-grade{align-items:start}
+.depo-card blockquote p{margin:0 0 12px}
+.depo-card blockquote p:last-child{margin-bottom:0}
+.depo-avalie{margin-top:40px;display:flex;align-items:center;gap:18px 26px;flex-wrap:wrap;background:#fff;border:1.5px solid #ece6f4;border-radius:24px;padding:24px 28px;box-shadow:0 14px 36px rgba(22,19,31,.05)}
+.depo-avalie p{flex:1 1 320px;margin:0;font-size:17px;line-height:1.5}
+.depo-todas{font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:4px;color:var(--ink)}
+@media (min-width:901px){.depo-grade{grid-template-columns:1fr 1.25fr;align-items:stretch}.depo-card:nth-child(1){grid-column:1;grid-row:1}.depo-card:nth-child(3){grid-column:1;grid-row:2}.depo-card:nth-child(2){grid-column:2;grid-row:1 / span 2}}
