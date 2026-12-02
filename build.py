@@ -526,7 +526,6 @@ def monta_conta():
             <div class="conta-foto" id="conta-foto"></div>
             <div class="conta-dados">
               <strong id="conta-nome"></strong>
-              <span id="conta-email"></span>
               <span id="conta-jeitos"></span>
               <div class="conta-foto-bt">
                 <label class="com-btn com-btn-claro com-btn-peq">Trocar foto<input type="file" id="conta-arq" accept="image/*" hidden></label>
@@ -534,12 +533,47 @@ def monta_conta():
               </div>
             </div>
           </div>
-          <form class="conta-bloco conta-form" id="conta-form">
-            <h3>Nome</h3>
-            <label for="conta-apelido">Como você quer ser chamada(o)</label>
-            <div class="conta-linha"><input id="conta-apelido" type="text" maxlength="40" autocomplete="nickname"><button type="submit" class="com-btn com-btn-peq">Salvar</button></div>
-            <p class="pub-nota">Aparece nos seus comentários novos. Os antigos mantêm o nome da época.</p>
-          </form>
+
+          <div class="conta-bloco">
+            <div class="conta-item"><div><h3>Nome</h3><p id="conta-nome-txt"></p></div><button type="button" class="com-btn com-btn-claro com-btn-peq" data-abre="f-nome">Alterar</button></div>
+            <form class="conta-f" id="f-nome" hidden>
+              <label for="conta-apelido">Como você quer ser chamada(o)</label>
+              <input id="conta-apelido" type="text" maxlength="40" autocomplete="nickname">
+              <p class="pub-nota">Aparece nos seus comentários novos. Os antigos mantêm o nome da época.</p>
+              <div class="conta-acoes"><button type="submit" class="com-btn com-btn-peq">Salvar</button><button type="button" class="com-link" data-fecha="f-nome">Cancelar</button></div>
+            </form>
+          </div>
+
+          <div class="conta-bloco">
+            <div class="conta-item"><div><h3>E-mail</h3><p id="conta-email"></p></div><button type="button" class="com-btn com-btn-claro com-btn-peq" data-abre="f-email" id="bt-email">Alterar</button></div>
+            <p class="pub-nota" id="nota-email" hidden></p>
+            <form class="conta-f" id="f-email" hidden>
+              <label for="em-novo">Novo e-mail</label>
+              <input id="em-novo" type="email" maxlength="120" autocomplete="email">
+              <label for="em-senha">Sua senha atual</label>
+              <input id="em-senha" type="password" maxlength="60" autocomplete="current-password">
+              <p class="pub-nota">Enviamos um link para o novo e-mail. O endereço só muda depois que você clicar nele.</p>
+              <div class="conta-acoes"><button type="submit" class="com-btn com-btn-peq">Enviar link de confirmação</button><button type="button" class="com-link" data-fecha="f-email">Cancelar</button></div>
+            </form>
+          </div>
+
+          <div class="conta-bloco">
+            <div class="conta-item"><div><h3>Senha</h3><p id="conta-senha-txt"></p></div><button type="button" class="com-btn com-btn-claro com-btn-peq" data-abre="f-senha" id="bt-senha">Alterar</button></div>
+            <p class="pub-nota" id="nota-senha" hidden></p>
+            <form class="conta-f" id="f-senha" hidden>
+              <label for="se-atual">Senha atual</label>
+              <input id="se-atual" type="password" maxlength="60" autocomplete="current-password">
+              <label for="se-nova">Nova senha (mínimo 8 caracteres)</label>
+              <input id="se-nova" type="password" maxlength="60" autocomplete="new-password">
+              <div class="conta-acoes"><button type="submit" class="com-btn com-btn-peq">Salvar nova senha</button><button type="button" class="com-link" data-fecha="f-senha">Cancelar</button></div>
+            </form>
+          </div>
+
+          <div class="conta-bloco">
+            <div class="conta-item"><div><h3>Questionário</h3><p id="conta-quest-txt">Suas respostas ajudam a escolher o que mostramos para você.</p></div><button type="button" class="com-btn com-btn-claro com-btn-peq" data-abre="f-quest" id="bt-quest">Mudar respostas</button></div>
+            <form class="conta-f" id="f-quest" hidden></form>
+          </div>
+
           <div class="conta-bloco">
             <h3>Tipo de conta</h3>
             <div class="com-tipos" id="conta-tipos">
@@ -547,10 +581,9 @@ def monta_conta():
               <label class="com-tipo"><input type="radio" name="conta-tipo" value="organizadora"><span><b>Empresa</b><small>Quero divulgar meus eventos aqui na Vivasso</small></span></label>
             </div>
           </div>
-          <div class="conta-bloco conta-perigo">
-            <h3>Apagar conta</h3>
-            <p>Apaga o seu perfil, os seus "eu vou", o seu passaporte, as suas preferências e os seus comentários. Não tem volta.</p>
-            <button type="button" class="com-btn com-btn-perigo com-btn-peq" id="conta-apagar">Apagar minha conta</button>
+
+          <div class="conta-apagar-area">
+            <button type="button" class="com-link conta-apagar" id="conta-apagar">Apagar minha conta</button>
           </div>
         </section>
 

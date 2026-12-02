@@ -3,7 +3,7 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInWithPopup, GoogleAuthProvider, FacebookAuthProvider, signOut, deleteUser, reauthenticateWithPopup,
   createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, sendEmailVerification, EmailAuthProvider, reauthenticateWithCredential,
-  linkWithPopup, linkWithCredential, unlink }
+  linkWithPopup, linkWithCredential, unlink, updatePassword, verifyBeforeUpdateEmail }
   from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import { getFirestore, doc, getDoc, setDoc, deleteDoc, updateDoc, collection, query, where, getDocs, getCountFromServer,
   serverTimestamp, writeBatch, addDoc, limit }
@@ -67,6 +67,25 @@ export async function salvaPerfil(campos) {
   perfil = { ...perfil, ...campos };
   desenhaConta();
 }
+export function temSenha() { return !!auth.currentUser && auth.currentUser.providerData.some(p => p.providerId === 'password'); }
+export async function trocaSenha(atual, nova) {
+  const u = auth.currentUser;
+  await reauthenticateWithCredential(u, EmailAuthProvider.credential(u.email, atual));
+  await updatePassword(u, nova);
+}
+export async function trocaEmail(senha, novo) {
+  const u = auth.currentUser;
+  await reauthenticateWithCredential(u, EmailAuthProvider.credential(u.email, senha));
+  await verifyBeforeUpdateEmail(u, novo);
+}
+export async function lerGostos() {
+  if (!usuario) return null;
+  try { const s = await getDoc(doc(db, 'gostos', usuario.uid)); return s.exists() ? s.data() : null; } catch (e) { return null; }
+}
+export async function salvaGostos(g) {
+  await setDoc(doc(db, 'gostos', usuario.uid), { ...g, uid: usuario.uid, atualizadoEm: serverTimestamp() });
+}
+export const erroTexto = msgErro;
 export { abreMeusEventos, abreVincular, apagarConta, preencheMeusEventos, montaVincular };
 export const sessao = () => ({ usuario, perfil, pronto });
 function desenhaConta() {
@@ -354,8 +373,9 @@ function montaVincular(caixa, comFechar) {
 }
 
 // ---------------------------------------------------------------- apagar conta
-async function apagarConta() {
-  if (!usuario || !confirm('Apagar sua conta? Seus "eu vou" e seus comentários serão apagados e isso não tem volta.')) return;
+async function apagarConta(opc) {
+  opc = opc || {};
+  if (!usuario || (!opc.confirmado && !confirm('Apagar sua conta? Seus "eu vou" e seus comentários serão apagados e isso não tem volta.'))) return false;
   try {
     for (const col of ['vou', 'fui', 'comentarios']) {
       const s = await getDocs(query(collection(db, col), where('uid', '==', usuario.uid)));
@@ -368,15 +388,20 @@ async function apagarConta() {
       if (e.code === 'auth/requires-recent-login') {
         const u = auth.currentUser;
         if (u.providerData.some(p => p.providerId === 'password')) {
-          const s = prompt('Para apagar a conta, digite sua senha:');
-          if (!s) return;
+          const s = opc.senha || prompt('Para apagar a conta, digite sua senha:');
+          if (!s) return false;
           await reauthenticateWithCredential(u, EmailAuthProvider.credential(u.email, s));
         } else await reauthenticateWithPopup(u, u.providerData.some(p => p.providerId === 'facebook.com') ? new FacebookAuthProvider() : new GoogleAuthProvider());
         await deleteUser(auth.currentUser);
       } else throw e;
     }
-    alert('Pronto. Sua conta e seus dados foram apagados.');
-  } catch (e) { alert(msgErro(e) || 'Não deu para apagar agora. Tente de novo.'); }
+    if (!opc.confirmado) alert('Pronto. Sua conta e seus dados foram apagados.');
+    return true;
+  } catch (e) {
+    if (opc.confirmado) throw e;
+    alert(msgErro(e) || 'Não deu para apagar agora. Tente de novo.');
+    return false;
+  }
 }
 
 // ---------------------------------------------------------------- meus eventos

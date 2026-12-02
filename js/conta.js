@@ -1,7 +1,7 @@
 // Pagina "Minha conta": perfil, foto, nome, atalhos e apagar conta, tudo num lugar so.
 import { doc, getDoc } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 const M = await import(document.getElementById('conta-nav').dataset.modulo);
-const { auth, db, sessao, abrirEntrar, salvaPerfil, sair, apagarConta, preencheMeusEventos, montaVincular } = M;
+const { auth, db, sessao, abrirEntrar, salvaPerfil, sair, apagarConta, preencheMeusEventos, montaVincular, temSenha, trocaSenha, trocaEmail, lerGostos, salvaGostos, erroTexto } = M;
 
 const $ = s => document.querySelector(s);
 const NOMES = { 'google.com': 'Google', 'facebook.com': 'Facebook', password: 'e-mail e senha' };
@@ -22,7 +22,17 @@ function desenha() {
   if (foto) { const i = document.createElement('img'); i.src = foto; i.alt = 'Sua foto'; i.referrerPolicy = 'no-referrer'; caixa.appendChild(i); }
   else caixa.textContent = (perfil.apelido || '?').trim().charAt(0).toUpperCase();
   $('#conta-nome').textContent = perfil.apelido;
+  $('#conta-nome-txt').textContent = perfil.apelido;
   $('#conta-email').textContent = u.email || '';
+  const ts = temSenha();
+  $('#bt-email').hidden = !ts;
+  $('#nota-email').hidden = ts;
+  $('#nota-email').textContent = 'Esse e-mail vem do seu login com Google ou Facebook. Para trocar, mude lá, ou crie uma senha em "Contas vinculadas" para poder alterá-lo aqui.';
+  $('#conta-senha-txt').textContent = ts ? '••••••••' : 'Você entra com Google ou Facebook, sem senha.';
+  $('#bt-senha').textContent = ts ? 'Alterar' : 'Criar senha';
+  $('#bt-senha').dataset.abre = ts ? 'f-senha' : '';
+  $('#bt-senha').dataset.vai = ts ? '' : 'vincular';
+  $('#bt-quest').hidden = false;
   const jeitos = (u.providerData || []).map(p => NOMES[p.providerId]).filter(Boolean);
   $('#conta-jeitos').textContent = jeitos.length ? 'Você entra com: ' + jeitos.join(', ') : '';
   $('#conta-tirafoto').hidden = !perfil.foto;
@@ -77,15 +87,109 @@ desenha();
 $('#conta-login-btn').addEventListener('click', () => abrirEntrar());
 $('#conta-sair').addEventListener('click', async () => { await sair(); });
 $('#conta-sair-mob').addEventListener('click', async () => { await sair(); });
-$('#conta-apagar').addEventListener('click', () => apagarConta());
+$('#conta-apagar').addEventListener('click', () => {
+  const fundo = document.createElement('div'); fundo.className = 'com-modal';
+  const c = document.createElement('div'); c.className = 'com-caixa'; fundo.appendChild(c);
+  const mk = (tag, txt, cls) => { const e = document.createElement(tag); if (txt) e.textContent = txt; if (cls) e.className = cls; return e; };
+  const fecha = () => { fundo.remove(); document.body.classList.remove('com-aberto'); };
+  fundo.addEventListener('click', e => { if (e.target === fundo) fecha(); });
+  const x = mk('button', '×', 'com-x'); x.type = 'button'; x.onclick = fecha; c.appendChild(x);
+  c.appendChild(mk('h3', 'Apagar sua conta?'));
+  c.appendChild(mk('p', 'Isso apaga para sempre, sem como desfazer:'));
+  const ul = mk('ul', '', 'conta-lista'); ['Seu perfil e sua foto', 'Seus "eu vou" e carimbos do passaporte', 'Suas preferências e recomendações', 'Seus comentários'].forEach(s => ul.appendChild(mk('li', s))); c.appendChild(ul);
+  let senha = null;
+  if (temSenha()) { senha = mk('input'); senha.type = 'password'; senha.placeholder = 'Sua senha'; senha.autocomplete = 'current-password'; c.appendChild(senha); }
+  const conf = mk('input'); conf.type = 'text'; conf.placeholder = 'Digite APAGAR para confirmar'; conf.autocomplete = 'off'; c.appendChild(conf);
+  const er = mk('p', '', 'com-erro'); er.setAttribute('role', 'alert');
+  const ac = mk('div', '', 'conta-acoes');
+  const ok = mk('button', 'Apagar para sempre', 'com-btn com-btn-perigo com-btn-peq'); ok.type = 'button'; ok.disabled = true;
+  const nao = mk('button', 'Cancelar', 'com-link'); nao.type = 'button'; nao.onclick = fecha;
+  conf.addEventListener('input', () => { ok.disabled = conf.value.trim().toUpperCase() !== 'APAGAR'; });
+  ok.onclick = async () => {
+    er.textContent = ''; ok.disabled = true;
+    try { await apagarConta({ confirmado: true, senha: senha ? senha.value : '' }); fecha(); location.href = '/?conta=apagada'; }
+    catch (e) { er.textContent = erroTexto(e) || 'Não deu para apagar agora. Tente de novo.'; ok.disabled = false; }
+  };
+  ac.append(ok, nao); c.append(er, ac);
+  document.body.appendChild(fundo); document.body.classList.add('com-aberto');
+});
 
-$('#conta-form').addEventListener('submit', async ev => {
+// ---- abrir e fechar formularios
+document.querySelectorAll('[data-abre]').forEach(b => b.addEventListener('click', () => {
+  if (b.dataset.vai) { history.replaceState(null, '', '#' + b.dataset.vai); mostra(b.dataset.vai); return; }
+  const id = b.dataset.abre; if (!id) return;
+  const f = $('#' + id); f.hidden = !f.hidden; msg('');
+  if (!f.hidden && id === 'f-quest') montaQuest();
+  if (!f.hidden && id === 'f-nome') $('#conta-apelido').value = (sessao().perfil || {}).apelido || '';
+}));
+document.querySelectorAll('[data-fecha]').forEach(b => b.addEventListener('click', () => { $('#' + b.dataset.fecha).hidden = true; msg(''); }));
+
+$('#f-nome').addEventListener('submit', async ev => {
   ev.preventDefault(); msg('');
   const n = $('#conta-apelido').value.trim().replace(/\s+/g, ' ');
   if (n.length < 2 || n.length > 40) { msg('O nome precisa ter de 2 a 40 letras.'); return; }
-  try { await salvaPerfil({ apelido: n }); msg('Nome salvo.', true); desenha(); }
+  try { await salvaPerfil({ apelido: n }); $('#f-nome').hidden = true; msg('Nome salvo.', true); desenha(); }
   catch (e) { msg('Não deu para salvar agora. Tente de novo.'); }
 });
+$('#f-senha').addEventListener('submit', async ev => {
+  ev.preventDefault(); msg('');
+  const a = $('#se-atual').value, n = $('#se-nova').value;
+  if (!a) { msg('Digite a sua senha atual.'); return; }
+  if (n.length < 8) { msg('A nova senha precisa ter pelo menos 8 caracteres.'); return; }
+  try { await trocaSenha(a, n); ev.target.reset(); ev.target.hidden = true; msg('Senha alterada.', true); }
+  catch (e) { msg(erroTexto(e) || 'Não deu para alterar agora.'); }
+});
+$('#f-email').addEventListener('submit', async ev => {
+  ev.preventDefault(); msg('');
+  const m = $('#em-novo').value.trim(), s = $('#em-senha').value;
+  if (!m || !s) { msg('Preencha o novo e-mail e a sua senha atual.'); return; }
+  try { await trocaEmail(s, m); ev.target.reset(); ev.target.hidden = true; msg('Enviamos um link para ' + m + '. Clique nele para confirmar a troca. Olhe também o spam.', true); }
+  catch (e) { msg(erroTexto(e) || 'Não deu para enviar agora.'); }
+});
+
+// ---- questionario (so participantes)
+const CATS = [['movimento', 'Movimento (corrida, treino)'], ['mente', 'Mente e emoção'], ['comer-bem', 'Gastronomia'], ['passeios', 'Palco e música'], ['encontros', 'Feiras e família']];
+const FREQ = [['rara', 'Poucas vezes por ano'], ['mensal', '1 ou 2 por mês'], ['semanal', 'Toda semana'], ['varias', 'Várias por semana']];
+const PRECO = [['gratis', 'Mais gratuitos'], ['qualquer', 'Tanto faz'], ['pago', 'Mais pagos']];
+async function montaQuest() {
+  const f = $('#f-quest'); f.textContent = '';
+  const { perfil } = sessao();
+  if (perfil && perfil.tipo === 'organizadora') {
+    const p = document.createElement('p');
+    p.textContent = 'Os dados da sua empresa foram enviados no cadastro. Para mudar alguma informação, fale com a equipe da Vivasso.';
+    const a = document.createElement('a'); a.className = 'com-btn com-btn-peq'; a.style.display = 'inline-block'; a.style.textDecoration = 'none';
+    a.href = 'https://wa.me/558597712114?text=' + encodeURIComponent('Oi! Quero atualizar os dados da minha empresa no site da Vivasso.'); a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Falar no WhatsApp';
+    f.append(p, a); return;
+  }
+  const g = (await lerGostos()) || {};
+  const grupo = (titulo, nome, itens, tipo, sel) => {
+    const l = document.createElement('label'); l.className = 'com-rot'; l.textContent = titulo; f.appendChild(l);
+    const box = document.createElement('div'); box.className = 'com-chips';
+    itens.forEach(([v, n]) => {
+      const lab = document.createElement('label'); lab.className = 'com-chip';
+      const i = document.createElement('input'); i.type = tipo; i.name = nome; i.value = v; i.checked = sel.includes(v);
+      const s = document.createElement('span'); s.textContent = n; lab.append(i, s); box.appendChild(lab);
+    });
+    f.appendChild(box);
+  };
+  grupo('Que tipo de evento mais chama a sua atenção? (pode marcar vários)', 'q-cats', CATS, 'checkbox', g.cats || []);
+  grupo('Com que frequência você vai a eventos?', 'q-freq', FREQ, 'radio', g.freq ? [g.freq] : []);
+  grupo('Você prefere eventos gratuitos ou pagos?', 'q-preco', PRECO, 'radio', [g.preco || 'qualquer']);
+  const ac = document.createElement('div'); ac.className = 'conta-acoes';
+  const s = document.createElement('button'); s.type = 'submit'; s.className = 'com-btn com-btn-peq'; s.textContent = 'Salvar respostas';
+  const c = document.createElement('button'); c.type = 'button'; c.className = 'com-link'; c.textContent = 'Cancelar'; c.onclick = () => { f.hidden = true; };
+  ac.append(s, c); f.appendChild(ac);
+  f.onsubmit = async ev => {
+    ev.preventDefault(); msg('');
+    const cats = [...f.querySelectorAll('[name=q-cats]:checked')].map(i => i.value);
+    if (!cats.length) { msg('Escolha pelo menos um tipo de evento.'); return; }
+    const fr = f.querySelector('[name=q-freq]:checked'), pr = f.querySelector('[name=q-preco]:checked');
+    const novo = { cats, dias: g.dias || 'tanto', preco: pr ? pr.value : 'qualquer' };
+    if (fr) novo.freq = fr.value;
+    try { await salvaGostos(novo); f.hidden = true; msg('Respostas atualizadas. As recomendações já usam as novas.', true); }
+    catch (e) { msg('Não deu para salvar agora.'); }
+  };
+}
 
 // foto: reduz para 256 px e guarda como texto pequeno no perfil (so voce e a administracao veem)
 function reduz(arquivo) {
