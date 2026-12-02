@@ -178,6 +178,14 @@ function desenha() {
       vistos.add(d.comentarioId);
       const c = comentarios.find(x => x.id === d.comentarioId);
       const n = denuncias.filter(x => x.comentarioId === d.comentarioId).length;
+      if (String(d.comentarioId).startsWith('f:')) {
+        const alvo = d.comentarioId.slice(2).split('/')[0];
+        lista.appendChild(el('div', { class: 'ad-card' }, el('p', { class: 'ad-texto', texto: 'Denúncia no fórum (' + n + '). Abra a conversa para ler e apagar, se precisar.' }),
+          el('div', { class: 'ad-acoes' },
+            el('a', { class: 'ad-btn', href: '/forum/#t=' + alvo, target: '_blank', rel: 'noopener', texto: 'Abrir no fórum' }),
+            el('button', { class: 'ad-btn', type: 'button', texto: 'Limpar denúncia', onclick: agir(async () => { for (const x of denuncias.filter(y => y.comentarioId === d.comentarioId)) await deleteDoc(doc(db, 'denuncias', x.id)); }) }))));
+        return;
+      }
       if (!c) {
         lista.appendChild(el('div', { class: 'ad-card' }, el('p', { class: 'ad-texto', texto: 'Comentário denunciado já foi apagado.' }),
           el('div', { class: 'ad-acoes' }, el('button', { class: 'ad-btn', type: 'button', texto: 'Limpar denúncia', onclick: agir(async () => { for (const x of denuncias.filter(y => y.comentarioId === d.comentarioId)) await deleteDoc(doc(db, 'denuncias', x.id)); }) }))));

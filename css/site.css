@@ -1842,3 +1842,26 @@ button,input,select,textarea{font-family:inherit}
 .tag-rec{background:linear-gradient(135deg,#f3c64a,#d9a21b)!important;color:#3a2800!important;font-weight:700}
 .cal-card.rec,.ev.rec{box-shadow:0 0 0 2px #e0ac26,0 10px 28px rgba(217,162,27,.25)}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Forum */
+.forum-wrap{max-width:760px}
+.forum-topo{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:18px}
+.forum-topo select,.forum-form select,.forum-form input,.forum-form textarea{font:inherit;font-size:15px;padding:10px 12px;border:1.5px solid #d9d2e6;border-radius:12px;background:#fff;width:100%;box-sizing:border-box}
+.forum-topo select{width:auto}
+.forum-form{background:#fff;border:1px solid #e6e0f0;border-radius:18px;padding:20px;margin-bottom:22px;display:flex;flex-direction:column;gap:8px}
+.forum-form[hidden]{display:none}
+.forum-form h2,.forum-sub{margin:0 0 4px;font-size:18px}
+.forum-form label{font-weight:600;font-size:14px;margin-top:6px}
+.forum-card{display:flex;flex-direction:column;gap:6px;background:#fff;border:1px solid #e6e0f0;border-radius:16px;padding:16px 18px;margin-bottom:12px;text-decoration:none;color:inherit}
+.forum-card:hover{border-color:#bfb2dd}
+.forum-card strong{font-size:17px}
+.forum-card small,.forum-meta small{color:#6b6479}
+.forum-tag{align-self:flex-start;font-size:12.5px;background:#f1ecfa;color:#4a3a78;border-radius:999px;padding:3px 10px}
+.forum-voltar{display:inline-block;margin-bottom:14px;color:#4a4458}
+.forum-topico{background:#fff;border:1px solid #e6e0f0;border-radius:18px;padding:22px;margin-bottom:22px}
+.forum-topico h2{margin:0 0 10px}
+.forum-evento{display:inline-block;font-size:13.5px;background:#f1ecfa;color:#4a3a78;border-radius:999px;padding:4px 12px;margin-bottom:10px;text-decoration:none}
+.forum-texto{white-space:pre-wrap;margin:8px 0;line-height:1.55}
+.forum-meta{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.forum-resp{border-left:3px solid #d9d2e6;padding:6px 0 6px 16px;margin:0 0 16px}
+.forum-form .com-btn{align-self:flex-start;margin-top:6px}

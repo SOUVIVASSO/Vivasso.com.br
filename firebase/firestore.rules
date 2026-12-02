@@ -100,6 +100,46 @@ service cloud.firestore {
     }
 
     // Denuncias: qualquer pessoa com conta cria, so a Vivasso le (pelo painel do Firebase).
+    // Forum: perguntas e respostas publicas. Qualquer um le; so quem tem conta escreve (com intervalo de 20 s).
+    match /topicos/{id} {
+      allow read: if true;
+      allow create: if logado()
+        && exists(perfil())
+        && !bloqueado()
+        && request.resource.data.keys().hasOnly(['uid', 'apelido', 'titulo', 'texto', 'eventoId', 'eventoNome', 'criadoEm'])
+        && request.resource.data.keys().hasAll(['uid', 'apelido', 'titulo', 'texto', 'criadoEm'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.apelido == get(perfil()).data.apelido
+        && request.resource.data.titulo is string && request.resource.data.titulo.size() >= 4 && request.resource.data.titulo.size() <= 120
+        && request.resource.data.texto is string && request.resource.data.texto.size() >= 1 && request.resource.data.texto.size() <= 1500
+        && (!('eventoId' in request.resource.data) || eventoValido(request.resource.data.eventoId))
+        && (!('eventoNome' in request.resource.data) || (request.resource.data.eventoNome is string && request.resource.data.eventoNome.size() <= 140))
+        && request.resource.data.criadoEm == request.time
+        && getAfter(perfil()).data.ultimoComentario == request.time
+        && get(perfil()).data.get('ultimoComentario', timestamp.value(0)) < request.time - duration.value(20, 's');
+      allow update: if false;
+      allow delete: if (logado() && resource.data.uid == request.auth.uid) || admin();
+
+      match /respostas/{rid} {
+        allow read: if true;
+        allow create: if logado()
+          && exists(perfil())
+          && !bloqueado()
+          && exists(/databases/$(database)/documents/topicos/$(id))
+          && request.resource.data.keys().hasOnly(['uid', 'apelido', 'texto', 'criadoEm'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.apelido == get(perfil()).data.apelido
+          && request.resource.data.texto is string && request.resource.data.texto.size() >= 1 && request.resource.data.texto.size() <= 1000
+          && request.resource.data.criadoEm == request.time
+          && getAfter(perfil()).data.ultimoComentario == request.time
+          && get(perfil()).data.get('ultimoComentario', timestamp.value(0)) < request.time - duration.value(20, 's');
+        allow update: if false;
+        allow delete: if (logado() && resource.data.uid == request.auth.uid)
+          || (logado() && get(/databases/$(database)/documents/topicos/$(id)).data.uid == request.auth.uid)
+          || admin();
+      }
+    }
+
     match /denuncias/{id} {
       allow create: if logado()
         && request.resource.data.keys().hasOnly(['comentarioId', 'uid', 'motivo', 'criadoEm'])

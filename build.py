@@ -122,6 +122,7 @@ def header(home):
     <a href="{prefixo}#soul">Soul Experience</a>
     {"" if not MENU_COMPLETO else '<a href="/revista/">Revista</a>'}
     <a href="/agenda/">Calendário</a>
+    <a href="/forum/">Fórum</a>
     <a href="/sobre/">Sobre nós</a>
     {"" if not MENU_COMPLETO else '<a href="/jogos/">Jogos</a><a href="/servicos/">Serviços</a>'}
     <span id="conta-nav" class="conta-nav" data-modulo="/js/comunidade.js?v={VERSAO}"><button type="button" class="nav-entrar" id="nav-entrar-estatico">Entrar / Cadastrar-se</button></span><script>try{{if(localStorage.getItem('vivasso_conta')==='1'){{var b=document.getElementById('nav-entrar-estatico');if(b){{var a=document.createElement('a');a.className='nav-entrar';a.href='/conta/';a.textContent='Minha conta';b.parentNode.replaceChild(a,b)}}}}}}catch(e){{}}</script>
@@ -147,6 +148,7 @@ def footer(home):
       <a href="/agenda/">Calendário</a>
       <a href="/sobre/">Sobre nós</a>
       <a href="/publique/">Publique seu evento</a>
+      <a href="/forum/">Fórum</a>
       <a href="/passaporte/">Passaporte Vivasso</a>
       {"" if not MENU_COMPLETO else '<a href="/jogos/">Jogos</a><a href="/servicos/">Serviços</a>'}
       <a href="/#contato">Contato</a>
@@ -611,6 +613,42 @@ def monta_conta():
   <script type="module" src="/js/passaporte.js?v=""" + VERSAO + """"></script>
   <script type="module" src="/js/conta.js?v=""" + VERSAO + """"></script>"""
     return pagina("Minha conta", "Sua conta na Vivasso: perfil, passaporte, eventos e contas vinculadas.", corpo, "/conta/", body_class="inner conta-pag")
+
+
+def monta_forum():
+    corpo = """  <section class="blog-head">
+    <div class="wrap">
+      <p class="eyebrow">Comunidade</p>
+      <h1>Fórum da <span class="hl-serif">Vivasso</span></h1>
+      <p>Tire dúvidas, pergunte quem já foi a um evento e converse com quem curte a cidade. As perguntas e as respostas ficam abertas para todo mundo ler.</p>
+    </div>
+  </section>
+  <section class="blog-list">
+    <div class="wrap forum-wrap" id="forum">
+      <div id="f-lista-vista">
+        <div class="forum-topo">
+          <button type="button" class="com-btn" id="f-nova-bt">Fazer uma pergunta</button>
+          <select id="f-filtro" aria-label="Filtrar"><option value="todos">Todas as conversas</option><option value="evento">Só as sobre eventos</option><option value="minhas">Só as minhas</option></select>
+        </div>
+        <form class="forum-form" id="f-form" hidden>
+          <h2>Nova pergunta</h2>
+          <label for="f-titulo">Sua pergunta (resumo)</label>
+          <input id="f-titulo" type="text" maxlength="120" placeholder="Ex.: Alguém já foi à Corrida Unifor?">
+          <label for="f-evento">É sobre algum evento? (opcional)</label>
+          <select id="f-evento"><option value="">Nenhum evento específico</option></select>
+          <label for="f-texto">Detalhes</label>
+          <textarea id="f-texto" rows="5" maxlength="1500" placeholder="Conte mais: o que você quer saber?"></textarea>
+          <p class="pub-erro" id="f-erro" role="alert"></p>
+          <div class="conta-acoes"><button type="submit" class="com-btn" id="f-enviar">Publicar pergunta</button><button type="button" class="com-link" id="f-cancela">Cancelar</button></div>
+          <p class="pub-nota">Tudo que você escreve aqui é público e aparece com o seu apelido. Seja respeitosa(o): ofensas e spam são apagados.</p>
+        </form>
+        <div id="f-lista" aria-live="polite"><p class="com-carregando">Carregando as conversas...</p></div>
+      </div>
+      <div id="f-detalhe" hidden></div>
+    </div>
+  </section>
+  <script type="module" src="/js/forum.js?v=""" + VERSAO + """"></script>"""
+    return pagina("Fórum", "Fórum da Vivasso: perguntas e respostas sobre os eventos de bem-estar de Fortaleza.", corpo, "/forum/", body_class="inner")
 
 
 def monta_publique():
@@ -1452,6 +1490,7 @@ def main():
     escreve("/agenda/", monta_agenda(carrega_agenda()))
     escreve("/publique/", monta_publique())
     escreve("/passaporte/", monta_passaporte())
+    escreve("/forum/", monta_forum())
     escreve("/conta/", monta_conta())
     escreve("/sobre/", monta_sobre())
     escreve("/cupons/", monta_cupons(carrega_cupons()))
@@ -1462,7 +1501,7 @@ def main():
     (ROOT / "eventos.json").write_text(json.dumps(eventos_lista(), ensure_ascii=False), encoding="utf-8")
     (ROOT / "404.html").write_text(monta_404(), encoding="utf-8")
     print("ok 404.html")
-    urls = ["/", "/agenda/", "/publique/", "/passaporte/", "/sobre/"] + (sorted(PAGINAS_SECUNDARIAS) if MENU_COMPLETO else [])
+    urls = ["/", "/agenda/", "/forum/", "/publique/", "/passaporte/", "/sobre/"] + (sorted(PAGINAS_SECUNDARIAS) if MENU_COMPLETO else [])
     for e in eds:
         escreve(f"/revista/edicao-{e['num']}/", monta_edicao(e))
         if MENU_COMPLETO:

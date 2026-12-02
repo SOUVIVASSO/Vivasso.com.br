@@ -392,7 +392,7 @@ async function apagarConta(opc) {
   opc = opc || {};
   if (!usuario || (!opc.confirmado && !confirm('Apagar sua conta? Seus "eu vou" e seus comentários serão apagados e isso não tem volta.'))) return false;
   try {
-    for (const col of ['vou', 'fui', 'comentarios']) {
+    for (const col of ['vou', 'fui', 'comentarios', 'topicos']) {
       const s = await getDocs(query(collection(db, col), where('uid', '==', usuario.uid)));
       for (const d of s.docs) await deleteDoc(d.ref);
     }
@@ -512,7 +512,7 @@ function hidrata(card) {
   const bVou = el('button', { class: 'com-btn com-vou', type: 'button' }, 'Eu vou ', nVou);
   const bCom = el('button', { class: 'com-btn com-btn-claro', type: 'button', texto: 'Perguntas e comentários' });
   const lista = el('div', { class: 'com-lista', hidden: '' });
-  const bloco = el('div', { class: 'com' }, el('div', { class: 'com-linha' }, bVou, bCom), lista);
+  const bloco = el('div', { class: 'com' }, el('div', { class: 'com-linha' }, bVou, bCom, el('a', { class: 'com-link', href: '/forum/?evento=' + encodeURIComponent(evento), texto: 'Perguntar no fórum' })), lista);
   card.appendChild(bloco);
   if (passou) { bVou.hidden = true; bCom.textContent = 'Deixar um comentário'; }
 
