@@ -142,7 +142,7 @@ def header(home):
 
 
 def footer(home):
-    curva = "" if home else """<svg class="curve curve-top" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+    curva = """<svg class="curve curve-top" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
       <path d="M0,0 L1440,0 L1440,40 C1180,110 820,60 520,90 C300,110 120,70 0,40 Z" fill="var(--paper)"/>
     </svg>"""
     return f"""<footer class="site-footer">
@@ -171,7 +171,7 @@ def footer(home):
       <a href="/cookies/">Política de Cookies</a>
       <button type="button" class="linklike" data-cookie-open>Gerenciar cookies</button>
     </nav>
-    <nav aria-label="Contato">
+    <nav aria-label="Contato" id="contato">
       <h4>Fale com a gente</h4>
       <a href="mailto:{EMAIL}">{EMAIL}</a>
       <a href="{INSTAGRAM}" target="_blank" rel="noopener">@souvivasso</a>

@@ -2172,3 +2172,4 @@ body.inner .nav .notif-btn,.nav.scrolled .notif-btn{color:var(--ink)}
 .hero-logo-h1 + p{margin-top:38px!important}
 .hero-logo-h1:has(+ p){margin-bottom:0!important}
 .soul-logo-h2{display:flow-root}
+body:not(.inner) .site-footer{padding-top:150px}
