@@ -164,7 +164,9 @@ async function abreTopico(id) {
     try {
       const b = writeBatch(db);
       b.update(doc(db, 'usuarios', s.usuario.uid), { apelido: s.perfil.apelido, ultimoComentario: serverTimestamp() });
-      b.set(doc(collection(db, 'topicos', t.id, 'respostas')), { uid: s.usuario.uid, apelido: s.perfil.apelido, texto, criadoEm: serverTimestamp() });
+      const rref = doc(collection(db, 'topicos', t.id, 'respostas'));
+      b.set(rref, { uid: s.usuario.uid, apelido: s.perfil.apelido, texto, criadoEm: serverTimestamp() });
+      if (t.uid !== s.usuario.uid) b.set(doc(db, 'usuarios', t.uid, 'notificacoes', 'r_' + rref.id), { tipo: 'resposta', titulo: s.perfil.apelido + ' respondeu à sua pergunta', texto: texto.slice(0, 150), link: '/forum/#t=' + t.id, de: s.usuario.uid, topicoId: t.id, respId: rref.id, lida: false, criadoEm: serverTimestamp() });
       await b.commit();
       abreTopico(t.id);
     } catch (e) { erro.textContent = erroTexto(e); bt.disabled = false; }

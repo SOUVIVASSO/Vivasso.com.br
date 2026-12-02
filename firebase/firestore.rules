@@ -31,6 +31,32 @@ service cloud.firestore {
         && apelidoValido(request.resource.data.apelido)
         && (!('foto' in request.resource.data) || (request.resource.data.foto is string && request.resource.data.foto.size() <= 60000));
       allow delete: if dono(uid) || admin();
+
+      // Notificacoes (o sininho). So a dona le e marca como lida. Quem responde uma pergunta avisa o autor dela.
+      match /notificacoes/{nid} {
+        allow read, delete: if dono(uid);
+        allow update: if dono(uid)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lida'])
+          && request.resource.data.lida is bool;
+        allow create: if logado() && exists(perfil()) && !bloqueado()
+          && request.resource.data.keys().hasOnly(['tipo', 'titulo', 'texto', 'link', 'lida', 'criadoEm', 'de', 'eventoId', 'topicoId', 'respId', 'foto'])
+          && request.resource.data.keys().hasAll(['tipo', 'titulo', 'texto', 'link', 'lida', 'criadoEm'])
+          && request.resource.data.lida == false
+          && request.resource.data.criadoEm == request.time
+          && request.resource.data.titulo is string && request.resource.data.titulo.size() <= 140
+          && request.resource.data.texto is string && request.resource.data.texto.size() <= 200
+          && request.resource.data.link is string && request.resource.data.link.size() <= 200 && request.resource.data.link.matches('^/[^/].*')
+          && (!('foto' in request.resource.data) || (request.resource.data.foto is string && request.resource.data.foto.size() <= 300))
+          && (
+            (dono(uid) && request.resource.data.tipo in ['recomendacao', 'lembrete'] && nid.matches('^(rec|lem)_.*'))
+            || (!dono(uid) && request.resource.data.tipo == 'resposta'
+                && request.resource.data.de == request.auth.uid
+                && nid == 'r_' + request.resource.data.respId
+                && existsAfter(/databases/$(database)/documents/topicos/$(request.resource.data.topicoId)/respostas/$(request.resource.data.respId))
+                && getAfter(/databases/$(database)/documents/topicos/$(request.resource.data.topicoId)/respostas/$(request.resource.data.respId)).data.uid == request.auth.uid
+                && get(/databases/$(database)/documents/topicos/$(request.resource.data.topicoId)).data.uid == uid)
+          );
+      }
     }
 
     // Perfil publico: so apelido e foto, para aparecer no forum. O e-mail e o resto continuam privados.

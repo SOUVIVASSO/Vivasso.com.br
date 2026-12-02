@@ -415,6 +415,7 @@ async function apagarConta(opc) {
       const s = await getDocs(query(collection(db, col), where('uid', '==', usuario.uid)));
       for (const d of s.docs) await deleteDoc(d.ref);
     }
+    try { const ns = await getDocs(collection(db, 'usuarios', usuario.uid, 'notificacoes')); for (const d of ns.docs) await deleteDoc(d.ref); } catch (e) {}
     try { await deleteDoc(doc(db, 'gostos', usuario.uid)); } catch (e) {}
     try { await deleteDoc(doc(db, 'perfisPublicos', usuario.uid)); } catch (e) {}
     try { localStorage.removeItem('vivasso_perfil'); } catch (e) {}
@@ -688,6 +689,7 @@ const painel = document.getElementById('cal-dia');
 if (painel) new MutationObserver(hidrataTudo).observe(painel, { childList: true });
 let liberaPronto;
 const prontoP = new Promise(r => { liberaPronto = r; });
+import(new URL('./notificacoes.js', import.meta.url).href + new URL(import.meta.url).search).then(m => m.inicia({ db, sessao })).catch(() => {});
 onAuthStateChanged(auth, async u => {
   usuario = u;
   try { if (u) localStorage.setItem('vivasso_conta', '1'); else localStorage.removeItem('vivasso_conta'); } catch (e) {}

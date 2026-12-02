@@ -1,0 +1,150 @@
+// Sininho de notificacoes: respostas no forum, eventos que combinam com a pessoa e lembretes dos "eu vou".
+import { collection, query, orderBy, limit, onSnapshot, doc, updateDoc, getDoc, getDocs, setDoc, where, writeBatch, serverTimestamp }
+  from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+
+let db, sessao, itens = [], uidAtual = null, desliga = null, geradoPara = null, aba = 'todas', aberto = false;
+const ICONES = {
+  resposta: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>',
+  recomendacao: '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>',
+  lembrete: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>',
+};
+const COR = { resposta: '#1079aa', recomendacao: '#e59a10', lembrete: '#8e74c8' };
+const BELL = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>';
+
+function el(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+function ha(ts) {
+  if (!ts || !ts.seconds) return 'agora';
+  const s = Math.max(0, Date.now() / 1000 - ts.seconds);
+  if (s < 3600) return Math.max(1, Math.round(s / 60)) + ' min';
+  if (s < 86400) return Math.round(s / 3600) + ' h';
+  if (s < 86400 * 7) return Math.round(s / 86400) + ' d';
+  if (s < 86400 * 30) return Math.round(s / 604800) + ' sem';
+  return new Date(ts.seconds * 1000).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
+}
+
+const sino = el('div', 'notif');
+const btn = el('button', 'notif-btn'); btn.type = 'button'; btn.innerHTML = BELL; btn.setAttribute('aria-label', 'Notificações'); btn.setAttribute('aria-haspopup', 'true');
+const badge = el('span', 'notif-badge'); badge.hidden = true; btn.appendChild(badge);
+const painel = el('div', 'notif-painel'); painel.hidden = true;
+sino.append(btn, painel);
+btn.addEventListener('click', () => { aberto = !aberto; painel.hidden = !aberto; btn.setAttribute('aria-expanded', String(aberto)); if (aberto) desenhaPainel(); });
+document.addEventListener('click', e => { if (aberto && !e.target.closest('.notif')) { aberto = false; painel.hidden = true; } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && aberto) { aberto = false; painel.hidden = true; } });
+
+function naoLidas() { return itens.filter(n => !n.lida).length; }
+function desenhaBadge() {
+  const n = naoLidas();
+  badge.hidden = n === 0; badge.textContent = n > 9 ? '9+' : String(n);
+  btn.classList.toggle('tem', n > 0);
+  try { localStorage.setItem('vivasso_notif', String(n)); } catch (e) {}
+}
+function desenhaPainel() {
+  painel.textContent = '';
+  const topo = el('div', 'notif-topo'); topo.appendChild(el('h3', null, 'Notificações'));
+  const todas = el('button', 'notif-todas', 'Marcar todas como lidas'); todas.type = 'button'; todas.hidden = naoLidas() === 0;
+  todas.addEventListener('click', marcaTodas); topo.appendChild(todas);
+  painel.appendChild(topo);
+  const abas = el('div', 'notif-abas');
+  [['todas', 'Tudo'], ['nao', 'Não lidas']].forEach(([k, t]) => { const b = el('button', aba === k ? 'on' : '', t); b.type = 'button'; b.addEventListener('click', () => { aba = k; desenhaPainel(); }); abas.appendChild(b); });
+  painel.appendChild(abas);
+  const lista = el('div', 'notif-lista');
+  const mostra = itens.filter(n => aba === 'todas' || !n.lida);
+  if (!mostra.length) lista.appendChild(el('p', 'notif-vazio', aba === 'nao' ? 'Você está em dia.' : 'Nada por aqui ainda. Quando alguém responder uma pergunta sua ou aparecer um evento a sua cara, avisamos aqui.'));
+  mostra.forEach(n => {
+    const a = el('a', 'notif-item' + (n.lida ? '' : ' nova')); a.href = n.link || '/';
+    const av = el('span', 'notif-av'); av.style.background = COR[n.tipo] || '#8e74c8';
+    if (n.foto) { const i = document.createElement('img'); i.src = n.foto; i.alt = ''; av.textContent = ''; av.appendChild(i); } else av.innerHTML = ICONES[n.tipo] || ICONES.recomendacao;
+    const c = el('span', 'notif-corpo');
+    c.appendChild(el('strong', null, n.titulo || ''));
+    if (n.texto) c.appendChild(el('span', 'notif-texto', n.texto));
+    c.appendChild(el('small', null, ha(n.criadoEm)));
+    a.append(av, c); if (!n.lida) a.appendChild(el('i', 'notif-dot'));
+    a.addEventListener('click', () => { if (!n.lida) updateDoc(doc(db, 'usuarios', uidAtual, 'notificacoes', n.id), { lida: true }).catch(() => {}); });
+    lista.appendChild(a);
+  });
+  painel.appendChild(lista);
+}
+async function marcaTodas() {
+  const b = writeBatch(db);
+  itens.filter(n => !n.lida).forEach(n => b.update(doc(db, 'usuarios', uidAtual, 'notificacoes', n.id), { lida: true }));
+  try { await b.commit(); } catch (e) { /* tenta de novo depois */ }
+}
+
+// ---- onde o sino fica: ao lado de "Minha conta" no computador, no topo no celular
+const mq = window.matchMedia('(max-width: 860px)');
+function posiciona() {
+  if (!uidAtual) { sino.remove(); return; }
+  if (mq.matches) {
+    const t = document.getElementById('nav-toggle');
+    if (t && sino.nextSibling !== t) t.parentNode.insertBefore(sino, t);
+  } else {
+    const c = document.getElementById('conta-nav');
+    if (c && sino.parentNode !== c) c.insertBefore(sino, c.firstChild);
+  }
+}
+mq.addEventListener('change', posiciona);
+document.addEventListener('vivasso:conta', () => { confere(); posiciona(); });
+
+function confere() {
+  const { usuario, perfil } = sessao();
+  const uid = usuario && perfil ? usuario.uid : null;
+  if (uid === uidAtual) return;
+  if (desliga) { desliga(); desliga = null; }
+  uidAtual = uid; itens = []; geradoPara = null; aberto = false; painel.hidden = true;
+  desenhaBadge();
+  if (!uid) { sino.remove(); try { localStorage.removeItem('vivasso_notif'); } catch (e) {} return; }
+  desliga = onSnapshot(query(collection(db, 'usuarios', uid, 'notificacoes'), orderBy('criadoEm', 'desc'), limit(30)), s => {
+    itens = s.docs.map(d => ({ id: d.id, ...d.data() }));
+    desenhaBadge(); if (aberto) desenhaPainel();
+    if (geradoPara !== uid) { geradoPara = uid; gera(uid).catch(() => {}); }
+  }, () => {});
+  posiciona();
+}
+
+// ---- notificacoes que a propria pessoa recebe do site (eventos e lembretes)
+const hojeIso = (add = 0) => { const d = new Date(Date.now() + add * 864e5); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const CATN = { movimento: 'bem-estar', mente: 'mente e emoção', 'comer-bem': 'gastronomia', passeios: 'palco e música', encontros: 'feiras e família' };
+const dataBr = iso => { const [, m, d] = iso.split('-'); return d + '/' + m; };
+async function cria(uid, id, dados) {
+  const ref = doc(db, 'usuarios', uid, 'notificacoes', id);
+  try { if ((await getDoc(ref)).exists()) return; } catch (e) { return; }
+  try { await setDoc(ref, { ...dados, lida: false, criadoEm: serverTimestamp() }); } catch (e) { /* sem permissao */ }
+}
+async function gera(uid) {
+  let eventos = [];
+  try { eventos = await (await fetch('/eventos.json')).json(); } catch (e) { return; }
+  const hoje = hojeIso(), amanha = hojeIso(1);
+  // lembretes: eventos em que ela marcou "eu vou", hoje ou amanha
+  try {
+    const s = await getDocs(query(collection(db, 'vou'), where('uid', '==', uid)));
+    const ids = new Set(s.docs.map(d => d.data().eventoId));
+    for (const e of eventos.filter(x => ids.has(x.i) && (x.d === hoje || x.d === amanha)).slice(0, 3)) {
+      await cria(uid, 'lem_' + e.i + '_' + e.d, { tipo: 'lembrete', titulo: (e.d === hoje ? 'Hoje: ' : 'Amanhã: ') + e.t, texto: [e.q, e.l].filter(Boolean).join(' · ').slice(0, 190) || 'Você marcou que vai.', link: '/agenda/?dia=' + e.d, eventoId: e.i, ...(e.f && e.f.length < 300 ? { foto: e.f } : {}) });
+    }
+  } catch (e) { /* sem lembretes */ }
+  // recomendacoes: no maximo uma checagem por dia
+  const chave = 'vivasso_rec_' + uid;
+  try { if (localStorage.getItem(chave) === hoje) return; } catch (e) {}
+  try {
+    const g = await getDoc(doc(db, 'gostos', uid));
+    if (!g.exists()) return;
+    const cats = g.data().cats || [], gratis = g.data().preco === 'gratis';
+    const fim = hojeIso(21);
+    const cand = eventos.filter(e => e.d && e.d >= hoje && e.d <= fim && cats.includes(e.c) && (!gratis || /gr[aá]tis|gratuito/i.test(e.p || '')))
+      .sort((a, b) => a.d.localeCompare(b.d));
+    let n = 0;
+    for (const e of cand) {
+      if (n >= 2) break;
+      if (itens.some(x => x.id === 'rec_' + e.i)) continue;
+      const antes = itens.length; await cria(uid, 'rec_' + e.i, { tipo: 'recomendacao', titulo: 'Evento a sua cara: ' + e.t, texto: dataBr(e.d) + (e.l ? ' · ' + e.l : '') + ' · combina com ' + (CATN[e.c] || 'você'), link: '/agenda/?dia=' + e.d, eventoId: e.i, ...(e.f && e.f.length < 300 ? { foto: e.f } : {}) });
+      n++;
+    }
+    localStorage.setItem(chave, hoje);
+  } catch (e) { /* sem recomendacoes */ }
+}
+
+export function inicia(ctx) {
+  db = ctx.db; sessao = ctx.sessao;
+  try { const c = +localStorage.getItem('vivasso_notif'); if (c) { badge.hidden = false; badge.textContent = c > 9 ? '9+' : String(c); } } catch (e) {}
+  confere(); posiciona();
+}
