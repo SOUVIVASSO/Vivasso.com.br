@@ -1642,3 +1642,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:non
 :root{--font-titulo:'Helvetica Neue',Helvetica,Arial,sans-serif}
 h1,h2,h3,.section-title,.blog-head h1,.card h3,.proj h3,.hero-card strong,.tile b,.about-big,.post-body h3,.post h1,.prose h2{font-family:var(--font-titulo);font-weight:700;letter-spacing:-.015em}
 .hl-serif,.about-big em{font-family:var(--font-serif)}
+
+/* Texto corrido tambem em Helvetica Neue */
+:root{--font-body:'Helvetica Neue',Helvetica,Arial,sans-serif}
+button,input,select,textarea{font-family:inherit}
