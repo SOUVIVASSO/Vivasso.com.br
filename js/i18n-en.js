@@ -125,6 +125,10 @@
     "Aula no terraço, com vagas limitadas. Confirme horário e inscrição no Instagram": "Class on the terrace, limited spots. Confirm the time and sign-up on Instagram", "antes de ir.": "before going.",
     "Adicionar à minha agenda": "Add to my calendar", "Como chegar": "Directions", "Mais informações": "More information", "Organização:": "Organizer:", "Contato:": "Contact:",
     // comunidade
+    "Você pode entrar com o Google, para ser mais rápido, ou usar só o seu e-mail.": "You can sign in with Google, to be quicker, or just use your e-mail.",
+    "ou use seu e-mail": "or use your e-mail", "Criar conta": "Create account", "Já tenho conta": "I already have an account",
+    "Seu e-mail": "Your e-mail", "Senha (mínimo 8 caracteres)": "Password (at least 8 characters)", "Sua senha": "Your password",
+    "Criar minha conta": "Create my account", "Entrar": "Sign in", "Esqueci minha senha": "I forgot my password",
     "Eu vou": "I'm going", "Perguntas e comentários": "Questions and comments", "Deixar um comentário": "Leave a comment", "Fechar": "Close", "Tenho interesse neste evento": "I'm interested in this event", "Interesse marcado ✓": "Interest marked ✓",
     "Enviar": "Send", "Apagar": "Delete", "Seu comentário": "Your comment", "Ninguém comentou ainda. Seja a primeira pessoa.": "No comments yet. Be the first.",
     "Escreva aqui. Vale a pena ir? Que roupa usar? Alguém quer combinar?": "Write here. Is it worth going? What to wear? Anyone want to meet up?",

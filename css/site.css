@@ -1081,7 +1081,7 @@ html,body{overflow-x:clip}
 .com-caixa{position:relative;background:#fff;border-radius:24px;padding:32px 28px 26px;max-width:420px;width:100%;box-shadow:0 30px 80px rgba(0,0,0,.3)}
 .com-caixa h3{font-size:24px;margin-bottom:10px}
 .com-caixa p{font-size:16px;line-height:1.5;color:#4a4458;margin-bottom:12px}
-.com-caixa input[type=text]{width:100%;font:inherit;font-size:17px;border:1.5px solid #d9d2e6;border-radius:12px;padding:12px;box-sizing:border-box;margin:4px 0 12px}
+.com-caixa input[type=text],.com-caixa input[type=email],.com-caixa input[type=password]{width:100%;font:inherit;font-size:17px;border:1.5px solid #d9d2e6;border-radius:12px;padding:12px;box-sizing:border-box;margin:4px 0 12px}
 .com-chk{display:block;font-size:15px;line-height:1.5;margin:8px 0;color:var(--ink)}
 .com-chk a{text-decoration:underline}
 .com-caixa .com-btn{width:100%;margin-top:8px}
@@ -1669,3 +1669,13 @@ button,input,select,textarea{font-family:inherit}
 .mm-grade span{display:flex;align-items:center;justify-content:center;height:56px}
 .mm-grade img{max-width:100%;max-height:100%;object-fit:contain}
 .mm-grade .mm-destaque{outline:2px solid var(--purple,#7b4bd6);outline-offset:6px;border-radius:6px}
+
+/* Entrar com e-mail */
+.com-ou{display:flex;align-items:center;gap:12px;margin:18px 0 12px;font-size:13px;opacity:.7}
+.com-ou::before,.com-ou::after{content:"";flex:1;height:1px;background:currentColor;opacity:.3}
+.com-abas{display:flex;gap:6px;margin-bottom:12px}
+.com-aba{flex:1;padding:9px 10px;border-radius:999px;border:1.5px solid #cfc6e0;background:transparent;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.com-aba.on{background:#241a3d;color:#fff;border-color:#241a3d}
+.com-caixa input[type=email],.com-caixa input[type=password]{margin:4px 0 10px}
+.com-esqueci{display:block;margin:2px 0 12px}
+.com-caixa [hidden]{display:none!important}

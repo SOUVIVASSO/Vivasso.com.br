@@ -1,7 +1,8 @@
 // Comunidade do calendario: entrar com Google, "eu vou" e comentarios por evento.
 // Usa o Firebase (projeto vivasso-site). Carrega so na pagina do calendario.
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
-import { getAuth, onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signOut, deleteUser, reauthenticateWithPopup }
+import { getAuth, onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signOut, deleteUser, reauthenticateWithPopup,
+  createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, sendEmailVerification, EmailAuthProvider, reauthenticateWithCredential }
   from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import { getFirestore, doc, getDoc, setDoc, deleteDoc, updateDoc, collection, query, where, getDocs, getCountFromServer,
   serverTimestamp, writeBatch, addDoc, limit }
@@ -19,7 +20,7 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 
 const ADMIN_EMAIL = 'souvivasso@gmail.com';
-const ehAdmin = () => !!usuario && (usuario.email || '').toLowerCase() === ADMIN_EMAIL;
+const ehAdmin = () => !!usuario && usuario.emailVerified === true && (usuario.email || '').toLowerCase() === ADMIN_EMAIL;
 let usuario = null;   // conta Google
 let perfil = null;    // { apelido } quando a pessoa ja criou o perfil
 let pronto = false;
@@ -43,6 +44,12 @@ function msgErro(e) {
   if (c.includes('popup-closed') || c.includes('cancelled')) return '';
   if (c.includes('popup-blocked')) return 'Seu navegador bloqueou a janela do Google. Libere pop-ups para este site e tente de novo.';
   if (c.includes('network')) return 'Sem conexão. Tente de novo.';
+  if (c.includes('email-already-in-use')) return 'Já existe uma conta com esse e-mail. Use a aba "Já tenho conta" (ou entre com o Google, se foi assim que você se cadastrou).';
+  if (c.includes('invalid-email')) return 'Esse e-mail não parece certo. Confira e tente de novo.';
+  if (c.includes('weak-password')) return 'Escolha uma senha com pelo menos 8 caracteres.';
+  if (c.includes('invalid-credential') || c.includes('wrong-password') || c.includes('user-not-found') || c.includes('invalid-login')) return 'E-mail ou senha incorretos.';
+  if (c.includes('too-many-requests')) return 'Muitas tentativas. Espere alguns minutos e tente de novo.';
+  if (c.includes('operation-not-allowed')) return 'O cadastro por e-mail ainda não está disponível. Use o Google por enquanto.';
   return 'Algo deu errado. Tente de novo em instantes.';
 }
 
@@ -96,7 +103,7 @@ function abreModal(etapa, depois) {
 
   if (etapa === 'entrar') {
     caixa.appendChild(el('h3', { texto: 'Entrar ou criar conta' }));
-    caixa.appendChild(el('p', { texto: 'Entre com sua conta Google. Se for a primeira vez, você cria a sua conta em seguida. Não tem senha para decorar.' }));
+    caixa.appendChild(el('p', { texto: 'Você pode entrar com o Google, para ser mais rápido, ou usar só o seu e-mail.' }));
     caixa.appendChild(el('button', { class: 'com-btn com-btn-google', type: 'button', texto: 'Entrar com Google', onclick: async () => {
       erro.textContent = '';
       try {
@@ -105,6 +112,70 @@ function abreModal(etapa, depois) {
         if (perfil) { fechaModal(); if (depois) depois(); } else abreModal('perfil', depois);
       } catch (e) { erro.textContent = msgErro(e); }
     } }));
+    caixa.appendChild(el('p', { class: 'com-ou', texto: 'ou use seu e-mail' }));
+
+    // abas: criar conta / ja tenho conta
+    let modo = 'criar';
+    const bCriar = el('button', { class: 'com-aba on', type: 'button', texto: 'Criar conta' });
+    const bTenho = el('button', { class: 'com-aba', type: 'button', texto: 'Já tenho conta' });
+    caixa.appendChild(el('div', { class: 'com-abas' }, bCriar, bTenho));
+    const campo = (tipo, ph, auto, max) => el('input', { type: tipo, placeholder: ph, 'aria-label': ph, autocomplete: auto, maxlength: String(max || 120) });
+    const fNome = campo('text', 'Seu apelido', 'nickname', 40);
+    const fMail = campo('email', 'Seu e-mail', 'email', 120);
+    const fSenha = campo('password', 'Senha (mínimo 8 caracteres)', 'new-password', 60);
+    const e18 = el('input', { type: 'checkbox', id: 'com-e18' });
+    const epol = el('input', { type: 'checkbox', id: 'com-epol' });
+    const l18 = el('label', { class: 'com-chk' }, e18, ' Tenho 18 anos ou mais.');
+    const lpol = el('label', { class: 'com-chk' }, epol, ' Li e aceito a ',
+      el('a', { href: '/privacidade/', target: '_blank', rel: 'noopener', texto: 'Política de Privacidade' }), ' e os ',
+      el('a', { href: '/termos/', target: '_blank', rel: 'noopener', texto: 'Termos de Uso' }), '.');
+    const esqueci = el('button', { class: 'com-link com-esqueci', type: 'button', texto: 'Esqueci minha senha', onclick: async () => {
+      erro.textContent = '';
+      const m = fMail.value.trim();
+      if (!m) { erro.textContent = 'Digite seu e-mail acima e toque de novo.'; return; }
+      try { await sendPasswordResetEmail(auth, m); erro.textContent = 'Se esse e-mail tiver conta, enviamos um link para criar uma nova senha. Olhe também o spam.'; }
+      catch (e) { erro.textContent = msgErro(e); }
+    } });
+    const enviar = el('button', { class: 'com-btn', type: 'button', texto: 'Criar minha conta' });
+    function ajusta() {
+      const criar = modo === 'criar';
+      bCriar.classList.toggle('on', criar); bTenho.classList.toggle('on', !criar);
+      fNome.hidden = !criar; l18.hidden = !criar; lpol.hidden = !criar; esqueci.hidden = criar;
+      fSenha.setAttribute('autocomplete', criar ? 'new-password' : 'current-password');
+      fSenha.setAttribute('placeholder', criar ? 'Senha (mínimo 8 caracteres)' : 'Sua senha');
+      enviar.textContent = criar ? 'Criar minha conta' : 'Entrar';
+      erro.textContent = '';
+    }
+    bCriar.onclick = () => { modo = 'criar'; ajusta(); };
+    bTenho.onclick = () => { modo = 'entrar'; ajusta(); };
+    [fNome, fMail, fSenha, l18, lpol, esqueci, enviar].forEach(x => caixa.appendChild(x));
+    enviar.addEventListener('click', async () => {
+      erro.textContent = '';
+      const mail = fMail.value.trim(), senha = fSenha.value;
+      if (!mail || !senha) { erro.textContent = 'Preencha o e-mail e a senha.'; return; }
+      enviar.disabled = true;
+      try {
+        if (modo === 'entrar') {
+          await signInWithEmailAndPassword(auth, mail, senha);
+          await carregaPerfil();
+          if (perfil) { fechaModal(); if (depois) depois(); } else abreModal('perfil', depois);
+          return;
+        }
+        const nome = fNome.value.trim().replace(/\s+/g, ' ');
+        if (nome.length < 2 || nome.length > 40) { erro.textContent = 'O apelido precisa ter de 2 a 40 letras.'; return; }
+        if (senha.length < 8) { erro.textContent = 'Escolha uma senha com pelo menos 8 caracteres.'; return; }
+        if (!e18.checked || !epol.checked) { erro.textContent = 'Marque as duas caixas para continuar.'; return; }
+        const cred = await createUserWithEmailAndPassword(auth, mail, senha);
+        usuario = cred.user;
+        await setDoc(doc(db, 'usuarios', cred.user.uid), { apelido: nome, email: cred.user.email, maior18: true, consentiuEm: serverTimestamp(), criadoEm: serverTimestamp() });
+        try { await sendEmailVerification(cred.user); } catch (e) { /* sem problema */ }
+        await carregaPerfil();
+        atualizaTudo(); fechaModal(); if (depois) depois();
+        alert('Conta criada! Enviamos um e-mail para confirmar o seu endereço. Olhe também o spam.');
+      } catch (e) { erro.textContent = msgErro(e); }
+      finally { enviar.disabled = false; }
+    });
+    ajusta();
     caixa.appendChild(erro);
   } else {
     const sugestao = ((usuario && usuario.displayName) || '').split(' ')[0].slice(0, 40);
@@ -157,7 +228,17 @@ async function apagarConta() {
     try { await deleteDoc(doc(db, 'gostos', usuario.uid)); } catch (e) {}
     await deleteDoc(doc(db, 'usuarios', usuario.uid));
     try { await deleteUser(auth.currentUser); }
-    catch (e) { if (e.code === 'auth/requires-recent-login') { await reauthenticateWithPopup(auth.currentUser, new GoogleAuthProvider()); await deleteUser(auth.currentUser); } else throw e; }
+    catch (e) {
+      if (e.code === 'auth/requires-recent-login') {
+        const u = auth.currentUser;
+        if (u.providerData.some(p => p.providerId === 'password')) {
+          const s = prompt('Para apagar a conta, digite sua senha:');
+          if (!s) return;
+          await reauthenticateWithCredential(u, EmailAuthProvider.credential(u.email, s));
+        } else await reauthenticateWithPopup(u, new GoogleAuthProvider());
+        await deleteUser(auth.currentUser);
+      } else throw e;
+    }
     alert('Pronto. Sua conta e seus dados foram apagados.');
   } catch (e) { alert(msgErro(e) || 'Não deu para apagar agora. Tente de novo.'); }
 }
