@@ -1044,7 +1044,7 @@ html,body{overflow-x:clip}
 /* CALMA V9: site simples, sem movimento de enfeite */
 .js .rv,.js [data-palavras] .pal{opacity:1!important;transform:none!important;transition:none!important}
 .blob,.forma,.letrao,.faixa{display:none!important}
-*:hover,*:focus-visible{transform:none!important}
+*:not(.sp-marcas-trilho):hover,*:not(.sp-marcas-trilho):focus-visible{transform:none!important}
 .depo-card,.depo-card:nth-child(n),.serv,.serv:nth-child(n){transform:none!important}
 .marcas-grade{display:flex;flex-wrap:wrap;justify-content:center;gap:26px 44px;padding:18px 0 4px}
 .marcas-grade span{display:flex;align-items:center}
@@ -2050,3 +2050,7 @@ body.inner .nav .notif-btn,.nav.scrolled .notif-btn{color:var(--ink)}
 .feed-k-c{background:#f6f3fa}
 .feed-mais{margin-top:16px}
 .feed .forum-vazio{background:none;border:0}
+
+/* Instagram do Soul embaixo das edicoes */
+.soul-proxima{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:40px;font-size:18px}
+.soul-proxima .pill{padding:12px 24px;font-size:15px}
