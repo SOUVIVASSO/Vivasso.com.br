@@ -1686,3 +1686,8 @@ button,input,select,textarea{font-family:inherit}
 .com-vinc span{flex:1;font-weight:600}
 .com-vinc em{font-style:normal;color:#1f7a4d;font-size:14px}
 .com-btn-peq{padding:8px 18px!important;font-size:14px!important;margin:0!important}
+
+/* Janela de entrar: sempre com margem em cima e embaixo; se for alta, rola por dentro */
+.com-modal{padding:48px 20px;box-sizing:border-box}
+.com-caixa{max-height:calc(100vh - 96px);max-height:calc(100dvh - 96px);overflow-y:auto;-webkit-overflow-scrolling:touch}
+@media (max-width:600px){.com-modal{padding:28px 14px}.com-caixa{max-height:calc(100dvh - 56px);padding:28px 22px 22px}}
