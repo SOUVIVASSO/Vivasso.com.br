@@ -503,7 +503,7 @@ def monta_conta():
           <div class="conta-foto-peq" id="conta-foto-peq"></div>
           <div><strong id="conta-lado-nome"></strong><small id="conta-lado-email"></small></div>
         </div>
-        <nav class="conta-menu" id="conta-menu">
+        <nav class="conta-nl" id="conta-menu">
           <button type="button" data-p="perfil"><i>&#9786;</i><span>Meu perfil</span></button>
           <button type="button" data-p="passaporte"><i>&#10022;</i><span>Meu passaporte</span></button>
           <button type="button" data-p="recomendacoes"><i>&#9733;</i><span>Recomendações</span></button>
