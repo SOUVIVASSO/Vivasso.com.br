@@ -4,6 +4,8 @@
 (function () {
   "use strict";
   var D = {
+    // pagina Sobre nos (blocos novos)
+    "Produzimos eventos próprios, como o Soul Experience.": "We produce our own events, such as Soul Experience.", "Levamos marcas para dentro deles, com ativações feitas para serem vividas, não só vistas.": "We bring brands into them, with activations made to be lived, not just seen.", "Mantemos o calendário de bem-estar de Fortaleza.": "We keep Fortaleza's wellness calendar.", "Cuidamos de patrocínio, criadores e divulgação.": "We handle sponsorship, creators and promotion.", "O evento é a nossa vitrine: nele a marca encontra o público de verdade.": "The event is our showcase: it's where a brand meets real people.", "Juntamos no mesmo lugar quem faz e quem vive o wellness.": "We bring together, in one place, those who make wellness and those who live it.", "Experiência premium e ao alcance de mais gente.": "A premium experience within reach of more people.", "Abrimos espaço para qualquer organizador publicar o seu evento.": "We open space for any organizer to publish their event.", "Idealizador, diretor e CEO. Idealizou a Vivasso e o Soul Experience.": "Founder, director and CEO. He created Vivasso and Soul Experience.", "Vamos viver junto?": "Shall we live it together?", "Conhecer o Soul Experience": "Meet Soul Experience", "Ver o calendário": "See the calendar",
     // filtros do calendario
     "Categoria": "Category", "Bairro": "Neighborhood", "Quando": "When", "Qualquer data": "Any date", "Todas": "All", "Limpar": "Clear",
     // textos novos (calendario, avaliacoes do Google, feed)
