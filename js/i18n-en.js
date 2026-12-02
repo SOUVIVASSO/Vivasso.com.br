@@ -59,7 +59,10 @@
     "Nenhum evento neste dia. Toque em outro dia para ver o que está rolando.": "No events on this day. Tap another day to see what is happening.",
     "Nada por aqui com esses filtros. Tente outro dia ou outro assunto.": "Nothing here with these filters. Try another day or another topic.",
     "Datas, horários e preços podem mudar. Confira sempre no link de cada evento antes de se programar.": "Dates, times and prices may change. Always check each event's link before making plans.",
-    "Toda semana": "Every week", "toda semana": "every week",
+    "Toda semana": "Every week", "toda semana": "every week", "Atalhos": "Shortcuts", "Qua e Sáb": "Wed and Sat", "Idioma": "Language",
+    "Blue, de frente para o mar": "Blue, facing the sea", "Rooftop do Hotel Gran Marquise, Av. Beira Mar, 3980": "Gran Marquise Hotel rooftop, Av. Beira Mar, 3980",
+    "Informação de abril de 2026. Confirme o horário e o endereço no Instagram": "Information from April 2026. Confirm the time and address on Instagram",
+    "Aula no terraço, com vagas limitadas. Confirme horário e inscrição no Instagram": "Class on the terrace, limited spots. Confirm the time and sign-up on Instagram", "antes de ir.": "before going.",
     "Adicionar à minha agenda": "Add to my calendar", "Como chegar": "Directions", "Mais informações": "More information", "Organização:": "Organizer:", "Contato:": "Contact:",
     // comunidade
     "Eu vou": "I'm going", "Conversar": "Chat", "Deixar um comentário": "Leave a comment", "Fechar conversa": "Close chat", "Tenho interesse neste evento": "I'm interested in this event", "Interesse marcado ✓": "Interest marked ✓",
