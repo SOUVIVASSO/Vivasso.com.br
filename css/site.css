@@ -1598,24 +1598,20 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:non
 .barra-agenda + .blog-head{padding-top:120px}
 @media (max-width:860px){.barra-agenda + .blog-head{padding-top:100px}}
 
-/* Sobre a Vivasso (versao mais leve) */
-.sobre{padding:110px 0 120px}
-.sobre-topo{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:end;margin-bottom:44px}
-.sobre .section-title{font-size:clamp(26px,3vw,38px);line-height:1.15;max-width:none;margin-bottom:0}
-.sobre-lead{font-size:clamp(16px,1.25vw,18px);line-height:1.7;margin-bottom:0;max-width:none}
-.sobre-grade{gap:20px}
-.sobre-item{background:#fff;border:1px solid rgba(27,21,48,.1);border-radius:20px;padding:24px 22px;box-shadow:0 10px 30px -22px rgba(27,21,48,.35)}
-.sobre-item h3{font-size:19px}
-.sobre-item p{font-size:15px}
-.fundador{display:grid;grid-template-columns:280px 1fr;gap:44px;align-items:center;margin-top:64px;padding:32px;border-radius:28px;background:linear-gradient(135deg,#f3ebff,#e9f4fb)}
-.fundador-foto{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:center top;border-radius:22px;box-shadow:0 18px 40px -20px rgba(27,21,48,.45)}
-.fundador-texto h3{font-size:clamp(24px,2.4vw,32px);font-weight:600;margin:2px 0 4px;color:#1b1530}
-.fundador-cargo{font-weight:600;color:#6a3fb5;margin:0 0 14px}
-.fundador-texto p{font-size:16px;line-height:1.7;color:#3a3347;margin-bottom:12px}
-.fundador-texto .link{display:inline-block;margin-top:6px}
-@media (max-width:860px){
-  .sobre{padding:80px 0 90px}
-  .sobre-topo{grid-template-columns:1fr;gap:16px;margin-bottom:28px}
-  .fundador{grid-template-columns:1fr;gap:22px;padding:22px;margin-top:44px}
-  .fundador-foto{max-width:260px;margin:0 auto}
-}
+/* Sobre a Vivasso: texto da marca */
+.sobre{padding:100px 0 110px}
+.sobre-wrap{max-width:860px}
+.sobre .section-title{font-size:clamp(28px,3.2vw,40px);line-height:1.15;margin-bottom:18px}
+.sobre-lead{font-size:clamp(16px,1.3vw,18px);line-height:1.7;max-width:none;margin-bottom:34px}
+.manifesto{margin:0 0 40px;padding:6px 0 6px 22px;border-left:3px solid #8e74c8}
+.manifesto p{font-family:'Source Serif 4',Georgia,serif;font-style:italic;font-size:clamp(18px,1.7vw,22px);line-height:1.5;color:#1b1530;margin:0 0 10px}
+.sobre-duas{display:grid;grid-template-columns:1fr 1fr;gap:28px 40px;margin-bottom:30px}
+.sobre-duas h3{font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#6a3fb5;margin:0 0 6px}
+.sobre-duas p{font-size:15.5px;line-height:1.65;color:#4a4359;margin:0}
+.sobre-valores{font-size:15.5px;color:#4a4359;margin:0 0 44px;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
+.sobre-valores strong{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#6a3fb5;margin-right:6px}
+.sobre-valores span{padding:5px 13px;border-radius:999px;background:#f3ebff;color:#2b1a4d;font-size:14px}
+.fundador{display:flex;align-items:center;gap:16px;padding-top:26px;border-top:1px solid rgba(27,21,48,.14)}
+.fundador-foto{width:76px;height:76px;flex:none;border-radius:50%;object-fit:cover;object-position:center 20%}
+.fundador p{margin:0;font-size:15.5px;line-height:1.55;color:#3a3347}
+@media (max-width:860px){.sobre{padding:80px 0 90px}.sobre-duas{grid-template-columns:1fr;gap:22px}.fundador-foto{width:68px;height:68px}}
