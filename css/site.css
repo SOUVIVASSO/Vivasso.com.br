@@ -2164,3 +2164,11 @@ body.inner .nav .notif-btn,.nav.scrolled .notif-btn{color:var(--ink)}
 /* barra do filtro encostada no menu, sem fresta: entra 2px por baixo dele */
 .barra-agenda{top:calc(var(--nav-h,64px) - 2px);padding-top:12px;background:rgba(255,250,243,1)}
 .barra-agenda .filtros-barra{padding-top:0}
+
+/* DISTANCIA PADRAO ENTRE TITULO E SUBTITULO (texto logo abaixo): 18px em todo o site */
+:root{--g-titulo:18px}
+.section-title:has(+ p),.blog-head h1:has(+ p),.depo-titulo:has(+ p),.soul-logo-h2:has(+ p),.contact-inner h2:has(+ p),.post h1:has(+ p),.prose h1:has(+ p),main h1:has(+ p){margin-bottom:0!important}
+.section-title + p,.blog-head h1 + p,.depo-titulo + p,.soul-logo-h2 + p,.contact-inner h2 + p,.post h1 + p,.prose h1 + p,main h1 + p{margin-top:var(--g-titulo)!important}
+.hero-logo-h1 + p{margin-top:38px!important}
+.hero-logo-h1:has(+ p){margin-bottom:0!important}
+.soul-logo-h2{display:flow-root}
