@@ -13,4 +13,6 @@ price: Grátis
 note: Aula no terraço, com vagas limitadas. Confirme horário e inscrição no Instagram @dharmayogapro antes de ir.
 link: https://instagram.com/dharmayogapro
 link_text: Ver no Instagram
+image: /assets/eventos/semanal-yoga-na-blue.webp
+image_credit: Divulgação, via Instagram @orbitabluebar
 ---
