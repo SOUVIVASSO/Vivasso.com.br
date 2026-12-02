@@ -1754,7 +1754,7 @@ button,input,select,textarea{font-family:inherit}
 .conta-perigo{border-color:#f0cfcb;background:#fffafa}
 .com-btn-perigo{background:#b3261e!important;color:#fff!important;border-color:#b3261e!important}
 .conta-painel .meus{background:#fff;border:1px solid #e9e3f3;border-radius:18px;padding:18px 22px}
-.conta-painel .gostos,.conta-painel .pass-nivel{background:#fff;border:1px solid #e9e3f3;border-radius:18px;padding:20px 22px;margin-bottom:16px}
+.conta-painel .gostos{background:#fff;border:1px solid #e9e3f3;border-radius:18px;padding:20px 22px;margin-bottom:16px}
 @media (max-width:860px){
   .conta-layout{grid-template-columns:1fr}
   .conta-lado{position:sticky;top:var(--nav-h,64px);height:auto;z-index:30;flex-direction:row;align-items:center;padding:8px 10px;border-right:0;border-bottom:1px solid #e9e3f3;overflow-x:auto;gap:6px}
