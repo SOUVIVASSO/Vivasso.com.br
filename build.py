@@ -993,41 +993,44 @@ def monta_agenda(itens):
         f'<button type="button" class="chip" data-filter="{s}">{esc(n)}</button>' for s, n in cats)
     bairros = sorted({e.get("bairro", "") for e in itens if e.get("bairro")})
     if bairros:
-        opcoes = '<option value="">Todos os bairros</option>' + "".join(f"<option>{esc(b)}</option>" for b in bairros)
+        opcoes = '<option value="">Todos</option>' + "".join(f"<option>{esc(b)}</option>" for b in bairros)
         filtro_bairro = f'<select id="f-bairro" aria-label="Bairro">{opcoes}</select>'
     else:
         filtro_bairro = '<select id="f-bairro" aria-label="Bairro" hidden><option value=""></option></select>'
     aviso = ""
     if any(e.get("demo") for e in itens):
         aviso = '<p class="demo-note">Os eventos marcados como Exemplo são só para testar o visual.</p>'
+    opcoes_cat = '<option value="todos">Todas</option>' + "".join(f'<option value="{s_}">{esc(n_)}</option>' for s_, n_ in cats)
     corpo = f"""  <div class="barra-agenda" id="barra-agenda">
     <div class="wrap">
-        <div class="atalhos" id="atalhos" role="group" aria-label="Atalhos">
-          <button type="button" class="atalho" data-q="hoje">Hoje</button>
-          <button type="button" class="atalho" data-q="amanha">Amanhã</button>
-          <button type="button" class="atalho" data-q="fimsemana">Este fim de semana</button>
-          <button type="button" class="atalho" data-q="destaque">Em destaque</button>
-          <button type="button" class="atalho" data-q="gratis">Grátis</button>
-          <button type="button" class="atalho atalho-filtros" id="btn-filtros" aria-expanded="false" aria-controls="filtros-painel">Filtros</button>
-        </div>
+      <div class="filtros-barra">
+        <button type="button" class="btn-filtros" id="btn-filtros" aria-expanded="false" aria-controls="filtros-painel">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
+          <span>Filtros</span><b class="filtros-n" id="filtros-n" hidden></b>
+        </button>
         <div class="filtros-painel" id="filtros-painel" hidden>
-          <div class="chips" id="chips">{chips}</div>
-          <div class="agenda-filters">
-            {filtro_bairro}
+          <div class="chips" id="chips" hidden>{chips}</div>
+          <label class="f-campo"><span>Categoria</span><select id="f-cat" aria-label="Categoria">{opcoes_cat}</select></label>
+          <label class="f-campo"><span>Bairro</span>{filtro_bairro}</label>
+          <label class="f-campo"><span>Quando</span>
             <select id="f-quando" aria-label="Quando">
-              <option value="">Todos, inclusive os que já passaram</option>
-              <option value="proximos">Só os próximos</option>
-              <option value="passados">Já aconteceram</option>
+              <option value="">Qualquer data</option>
               <option value="hoje">Hoje</option>
               <option value="amanha">Amanhã</option>
               <option value="fimsemana">Este fim de semana</option>
               <option value="semana">Próximos 7 dias</option>
               <option value="mes">Próximos 30 dias</option>
+              <option value="proximos">Só os próximos</option>
+              <option value="passados">Já aconteceram</option>
             </select>
-            <label class="chk"><input type="checkbox" id="f-gratis"> Só grátis</label>
-            <label class="chk"><input type="checkbox" id="f-destaque"> Só em destaque</label>
+          </label>
+          <div class="f-extra">
+            <label class="f-toggle"><input type="checkbox" id="f-gratis"><i aria-hidden="true"></i><span>Só grátis</span></label>
+            <label class="f-toggle"><input type="checkbox" id="f-destaque"><i aria-hidden="true"></i><span>Só em destaque</span></label>
           </div>
+          <button type="button" class="f-limpar" id="f-limpar" hidden>Limpar</button>
         </div>
+      </div>
     </div>
   </div>
   <section class="blog-head">

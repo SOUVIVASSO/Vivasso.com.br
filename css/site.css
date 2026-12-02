@@ -2110,3 +2110,32 @@ body.inner .nav .notif-btn,.nav.scrolled .notif-btn{color:var(--ink)}
 .ch-preco b{font-size:22px;font-weight:700;color:var(--ink);letter-spacing:-.01em}
 .ch-preco.gratis b{font-size:15px;color:#1b7a4a;background:#e3f5ea;padding:7px 16px;border-radius:999px}
 .ch-preco.fora b{font-size:14px;color:#8d869b;font-weight:600}
+
+/* FILTROS DO CALENDARIO: um botao a esquerda; ao clicar, as escolhas abrem ao lado */
+.filtros-barra{display:flex;align-items:flex-start;gap:14px}
+.btn-filtros{display:inline-flex;align-items:center;gap:9px;flex:none;font:inherit;font-weight:600;font-size:15px;padding:10px 20px;border-radius:999px;border:1.5px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}
+.btn-filtros:hover{background:#f3eefa}
+.btn-filtros[aria-expanded="true"]{background:var(--ink);color:#fff}
+.filtros-n{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#c771d4;color:#fff;font-size:12px;font-weight:700}
+.filtros-n[hidden]{display:none}
+.barra-agenda .filtros-painel{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 16px;margin:0;padding:0;background:none;border:0;border-radius:0;max-height:none;overflow:visible;flex:1}
+.barra-agenda .filtros-painel[hidden]{display:none}
+.f-campo{display:flex;flex-direction:column;gap:3px}
+.f-campo>span{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#6b6478;padding-left:16px}
+.f-campo select{appearance:none;-webkit-appearance:none;font:inherit;font-size:14.5px;font-weight:500;color:var(--ink);min-width:160px;padding:10px 44px 10px 18px;border-radius:999px;border:1.5px solid rgba(22,19,31,.25);cursor:pointer;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2316131f' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 18px center/12px 8px}
+.f-campo select:hover,.f-campo select:focus{border-color:var(--ink);outline:none}
+.f-toggle{display:inline-flex;align-items:center;gap:10px;padding:10px 2px;font-size:14.5px;font-weight:500;cursor:pointer;user-select:none}
+.f-toggle input{position:absolute;opacity:0;width:0;height:0}
+.f-toggle i{position:relative;flex:none;width:40px;height:23px;border-radius:12px;background:#d9d3e3;transition:background .2s}
+.f-toggle i::after{content:"";position:absolute;top:3px;left:3px;width:17px;height:17px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(22,19,31,.3);transition:left .2s}
+.f-toggle input:checked + i{background:#8e74c8}
+.f-toggle input:checked + i::after{left:20px}
+.f-toggle input:focus-visible + i{outline:2px solid var(--ink);outline-offset:2px}
+.f-limpar{font:inherit;font-size:14px;font-weight:600;background:none;border:0;color:#6b6478;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:10px 4px}
+.f-limpar[hidden]{display:none}
+@media (max-width:860px){.filtros-barra{flex-wrap:wrap}.barra-agenda .filtros-painel{flex:1 1 100%;gap:10px 12px}.f-campo{flex:1 1 150px}.f-campo select{width:100%;min-width:0}}
+.chips[hidden]{display:none!important}
+.f-extra{display:flex;flex-direction:column;gap:0}
+.f-extra .f-toggle{padding:5px 2px}
+.f-campo select{min-width:150px}
+.f-limpar{align-self:center}

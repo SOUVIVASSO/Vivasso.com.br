@@ -194,6 +194,32 @@
       var alvo = document.getElementById('lista-sec'); if (alvo && alvo.scrollIntoView) alvo.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   });
+  // filtros novos: categoria (lista), contador no botao, limpar e ir para a lista quando algo e escolhido
+  var selCat = document.getElementById('f-cat'), limpar = document.getElementById('f-limpar'), contador = document.getElementById('filtros-n');
+  function atualizaContador() {
+    var n = 0;
+    if (cat !== 'todos') n++;
+    if (bairro && bairro.value) n++;
+    if (quando && quando.value) n++;
+    if (gratis && gratis.checked) n++;
+    if (destaque && destaque.checked) n++;
+    if (contador) { contador.hidden = !n; contador.textContent = n; }
+    if (limpar) limpar.hidden = !n;
+  }
+  function vaiParaLista() { var l = document.querySelector('.cal-vistas [data-v="lista"]'); if (l) l.click(); }
+  if (selCat) {
+    selCat.addEventListener('change', function () { var c = document.querySelector('#chips .chip[data-filter="' + selCat.value + '"]'); if (c) c.click(); });
+    chips.forEach(function (c) { c.addEventListener('click', function () { selCat.value = c.dataset.filter; atualizaContador(); }); });
+  }
+  [bairro, quando, gratis, destaque].forEach(function (el) {
+    if (el) el.addEventListener('change', function () { atualizaContador(); vaiParaLista(); });
+  });
+  if (limpar) limpar.addEventListener('click', function () {
+    if (bairro) bairro.value = ''; if (quando) quando.value = ''; if (gratis) gratis.checked = false; if (destaque) destaque.checked = false;
+    var todos = document.querySelector('#chips .chip[data-filter="todos"]'); if (todos) todos.click();
+    atualizaContador(); aplica();
+  });
+  atualizaContador();
   var pc = new URLSearchParams(location.search).get('categoria');
   if (pc) { var chip = document.querySelector('#chips .chip[data-filter="' + pc + '"]'); if (chip) chip.click(); }
   // marca os que ja aconteceram e leva para a conversa do evento

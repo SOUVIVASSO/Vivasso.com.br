@@ -4,6 +4,8 @@
 (function () {
   "use strict";
   var D = {
+    // filtros do calendario
+    "Categoria": "Category", "Bairro": "Neighborhood", "Quando": "When", "Qualquer data": "Any date", "Todas": "All", "Limpar": "Clear",
     // textos novos (calendario, avaliacoes do Google, feed)
     "este mês": "this month",
     "Corridas, aulas, feiras e experiências de bem-estar em Fortaleza, num só lugar.": "Runs, classes, fairs and wellness experiences in Fortaleza, all in one place.",
