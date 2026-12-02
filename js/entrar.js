@@ -3,7 +3,7 @@
 (function () {
   var caixa = document.getElementById('conta-nav');
   var botao = document.getElementById('nav-entrar-estatico');
-  if (!caixa || !botao) return;
+  if (!caixa) return;
   var url = caixa.getAttribute('data-modulo');
   var carregando = null;
   function carrega() {
@@ -11,12 +11,10 @@
     return carregando;
   }
   try {
-    if (localStorage.getItem('vivasso_conta') === '1') {
-      botao.style.visibility = 'hidden';
-      setTimeout(function () { botao.style.visibility = ''; }, 4000);
-      carrega();
-    }
+    // quem ja entrou neste aparelho: o menu ja mostra "Minha conta" (sem piscar) e o login carrega por baixo
+    if (localStorage.getItem('vivasso_conta') === '1') carrega();
   } catch (e) {}
+  if (!botao) return;
   botao.addEventListener('click', function () {
     botao.disabled = true;
     carrega().then(function (m) { botao.disabled = false; m.abrirEntrar(); })

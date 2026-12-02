@@ -124,7 +124,7 @@ def header(home):
     <a href="/agenda/">Calendário</a>
     <a href="/sobre/">Sobre nós</a>
     {"" if not MENU_COMPLETO else '<a href="/jogos/">Jogos</a><a href="/servicos/">Serviços</a>'}
-    <span id="conta-nav" class="conta-nav" data-modulo="/js/comunidade.js?v={VERSAO}"><button type="button" class="nav-entrar" id="nav-entrar-estatico">Entrar / Cadastrar-se</button></span>
+    <span id="conta-nav" class="conta-nav" data-modulo="/js/comunidade.js?v={VERSAO}"><button type="button" class="nav-entrar" id="nav-entrar-estatico">Entrar / Cadastrar-se</button></span><script>try{if(localStorage.getItem('vivasso_conta')==='1'){var b=document.getElementById('nav-entrar-estatico');if(b){var a=document.createElement('a');a.className='nav-entrar';a.href='/conta/';a.textContent='Minha conta';b.parentNode.replaceChild(a,b)}}}catch(e){}</script>
   </nav>
 </header>"""
 
