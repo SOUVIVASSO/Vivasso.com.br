@@ -121,7 +121,6 @@ async function abreTopico(id) {
   } catch (e) { box.textContent = ''; box.appendChild(voltar()); box.appendChild(el('p', 'com-vazio', 'Não deu para abrir agora. Tente de novo.')); return; }
   document.title = t.titulo + ' | Fórum Vivasso';
   const { usuario, perfil } = sessao();
-  const souDono = usuario && t.uid === usuario.uid;
   box.textContent = '';
   box.appendChild(voltar());
   const art = el('article', 'forum-topico');
@@ -132,7 +131,7 @@ async function abreTopico(id) {
   if (t.eventoId) art.appendChild(chipEvento(t.eventoId, t.eventoNome));
   art.appendChild(el('p', 'forum-texto', t.texto));
   const meta = el('div', 'forum-meta');
-  meta.appendChild(acao(t.uid, usuario, 'f:' + t.id, async () => { await deleteDoc(doc(db, 'topicos', t.id)); location.hash = ''; }));
+  meta.appendChild(acao(t.uid, usuario, 'f:' + t.id, async () => { await deleteDoc(doc(db, 'topicos', t.id)); location.hash = ''; }, t.apelido));
   art.appendChild(meta);
   box.appendChild(art);
 
@@ -146,7 +145,7 @@ async function abreTopico(id) {
     topo.appendChild(el('small', null, ha(r.criadoEm)));
     corpo.appendChild(topo);
     corpo.appendChild(el('p', 'forum-texto', r.texto));
-    corpo.appendChild(acao(r.uid, usuario, 'f:' + t.id + '/' + r.id, async () => { await deleteDoc(doc(db, 'topicos', t.id, 'respostas', r.id)); abreTopico(t.id); }, souDono));
+    corpo.appendChild(acao(r.uid, usuario, 'f:' + t.id + '/' + r.id, async () => { await deleteDoc(doc(db, 'topicos', t.id, 'respostas', r.id)); abreTopico(t.id); }, r.apelido));
     it.appendChild(corpo); box.appendChild(it);
   });
 
@@ -179,20 +178,29 @@ async function abreTopico(id) {
 function voltar() {
   const a = el('a', 'forum-voltar', '← Todas as conversas'); a.href = '#'; return a;
 }
-function acao(uidAutor, usuario, alvo, apagar, donoTopico) {
+function acao(uidAutor, usuario, alvo, apagar, apelido) {
   const meu = usuario && uidAutor === usuario.uid;
-  if (meu || donoTopico) {
+  if (meu) {
     const b = el('button', 'com-link', 'Apagar'); b.type = 'button';
     b.addEventListener('click', async () => { if (!confirm('Apagar isto? Não dá para desfazer.')) return; try { await apagar(); } catch (e) { alert(erroTexto(e)); } });
     return b;
   }
+  const grupo = el('span', 'forum-acoes');
+  const msg = el('button', 'com-link forum-msg', 'Enviar mensagem'); msg.type = 'button';
+  msg.addEventListener('click', async () => {
+    const s = sessao();
+    if (!s.usuario || !s.perfil) return abrirEntrar();
+    const { abrirMensagem } = await import(new URL('./mensagens.js', import.meta.url).href + new URL(import.meta.url).search);
+    abrirMensagem(uidAutor, apelido);
+  });
   const b = el('button', 'com-link', 'Denunciar'); b.type = 'button';
   b.addEventListener('click', async () => {
     const s = sessao();
     if (!s.usuario || !s.perfil) return abrirEntrar();
     try { await addDoc(collection(db, 'denuncias'), { comentarioId: alvo, uid: s.usuario.uid, motivo: '', criadoEm: serverTimestamp() }); alert('Obrigado. A equipe da Vivasso vai olhar.'); } catch (e) { alert(erroTexto(e)); }
   });
-  return b;
+  grupo.append(msg, b);
+  return grupo;
 }
 
 // ---- nova pergunta

@@ -1,0 +1,3 @@
+Anton-400-normal-latin.woff2
+SourceSerif4-400-italic-latin.woff2
+SourceSerif4-600-italic-latin.woff2

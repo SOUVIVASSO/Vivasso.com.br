@@ -3,7 +3,7 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signOut }
   from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-import { getFirestore, doc, setDoc, updateDoc, deleteDoc, collection, query, where, getDocs, limit, serverTimestamp }
+import { getFirestore, doc, setDoc, updateDoc, deleteDoc, collection, query, where, getDocs, limit, orderBy, serverTimestamp }
   from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 
 const ADMIN_EMAIL = 'souvivasso@gmail.com';
@@ -44,11 +44,12 @@ async function carrega() {
   try { const r = await fetch('/eventos.json'); (await r.json()).forEach(e => { eventos[e.i] = e; }); } catch (e) {}
   const pega = async (nome, extra) => (await getDocs(extra ? query(collection(db, nome), limit(500)) : collection(db, nome))).docs.map(d => ({ id: d.id, ...d.data() }));
   try {
+    const convDen = await pega('denunciasConversas').catch(() => []);
     const [usuarios, comentarios, denuncias, bloqueados, enviados, orgs] = await Promise.all([pega('usuarios'), pega('comentarios', true), pega('denuncias'), pega('bloqueados'), pega('eventos_enviados').catch(() => []), pega('organizadores').catch(() => [])]);
     enviados.sort((a, b) => ((b.criadoEm && b.criadoEm.seconds) || 0) - ((a.criadoEm && a.criadoEm.seconds) || 0));
     comentarios.sort((a, b) => ((b.criadoEm && b.criadoEm.seconds) || 0) - ((a.criadoEm && a.criadoEm.seconds) || 0));
     denuncias.sort((a, b) => ((b.criadoEm && b.criadoEm.seconds) || 0) - ((a.criadoEm && a.criadoEm.seconds) || 0));
-    dados = { usuarios, comentarios, denuncias, bloqueados, eventos, enviados, orgs };
+    dados = { usuarios, comentarios, denuncias, bloqueados, eventos, enviados, orgs, convDen };
   } catch (e) {
     raiz.textContent = '';
     raiz.appendChild(el('p', { class: 'ad-erro', texto: 'Não deu para carregar. Confira se você entrou com a conta da Vivasso. Detalhe: ' + (e.code || e.message) }));
@@ -140,12 +141,12 @@ function cartaoEnviado(x) {
 }
 
 function desenha() {
-  const { usuarios, comentarios, denuncias, bloqueados, enviados, orgs } = dados;
+  const { usuarios, comentarios, denuncias, bloqueados, enviados, orgs, convDen } = dados;
   const mapaUsuarios = porUid();
   raiz.textContent = '';
   const novos = enviados.filter(x => x.status === 'novo').length;
   const pend = orgs.filter(o => o.status === 'pendente').length;
-  const abas = [['orgs', 'Organizadoras (' + pend + ' a aprovar)'], ['enviados', 'Eventos enviados (' + novos + ' novo' + (novos === 1 ? '' : 's') + ')'], ['denuncias', 'Denúncias (' + denuncias.length + ')'], ['comentarios', 'Comentários (' + comentarios.length + ')'], ['pessoas', 'Pessoas (' + usuarios.length + ')'], ['bloqueados', 'Bloqueadas (' + bloqueados.length + ')']];
+  const abas = [['orgs', 'Organizadoras (' + pend + ' a aprovar)'], ['enviados', 'Eventos enviados (' + novos + ' novo' + (novos === 1 ? '' : 's') + ')'], ['denuncias', 'Denúncias (' + denuncias.length + ')'], ['conversas', 'Conversas denunciadas (' + convDen.length + ')'], ['comentarios', 'Comentários (' + comentarios.length + ')'], ['pessoas', 'Pessoas (' + usuarios.length + ')'], ['bloqueados', 'Bloqueadas (' + bloqueados.length + ')']];
   raiz.appendChild(el('div', { class: 'ad-abas' }, ...abas.map(([k, t]) => el('button', { class: 'ad-aba' + (aba === k ? ' on' : ''), type: 'button', texto: t, onclick: () => { aba = k; desenha(); } })),
     el('button', { class: 'ad-aba ad-sair', type: 'button', texto: 'Atualizar', onclick: carrega })));
   const lista = el('div', { class: 'ad-lista' });
@@ -193,6 +194,25 @@ function desenha() {
       }
       const card = cartaoComentario(c, mapaUsuarios, n);
       card.querySelector('.ad-acoes').appendChild(el('button', { class: 'ad-btn', type: 'button', texto: 'Ignorar denúncia', onclick: agir(async () => { for (const x of denuncias.filter(y => y.comentarioId === d.comentarioId)) await deleteDoc(doc(db, 'denuncias', x.id)); }) }));
+      lista.appendChild(card);
+    });
+  } else if (aba === 'conversas') {
+    if (!convDen.length) lista.appendChild(el('p', { class: 'ad-msg', texto: 'Nenhuma conversa denunciada. As conversas privadas só podem ser lidas depois de uma denúncia.' }));
+    convDen.forEach(d => {
+      const ids = d.id.split('_');
+      const nomes = ids.map(u => (mapaUsuarios[u] && mapaUsuarios[u].apelido) || u.slice(0, 6)).join(' e ');
+      const msgs = el('div', { class: 'ad-texto' });
+      const card = el('div', { class: 'ad-card' }, el('p', { class: 'ad-texto', texto: 'Conversa entre ' + nomes + '. Denunciada por ' + ((mapaUsuarios[d.uid] && mapaUsuarios[d.uid].apelido) || d.uid) + ' em ' + quando(d.criadoEm) + '.' }), msgs,
+        el('div', { class: 'ad-acoes' },
+          el('button', { class: 'ad-btn', type: 'button', texto: 'Ler mensagens', onclick: async ev => {
+            ev.target.disabled = true; msgs.textContent = '';
+            try {
+              const s = await getDocs(query(collection(db, 'conversas', d.id, 'mensagens'), orderBy('criadoEm', 'asc'), limit(300)));
+              s.docs.forEach(m => { const x = m.data(); msgs.appendChild(el('p', { texto: ((mapaUsuarios[x.uid] && mapaUsuarios[x.uid].apelido) || x.uid) + ': ' + x.texto })); });
+              if (!s.docs.length) msgs.textContent = 'Sem mensagens.';
+            } catch (e) { msgs.textContent = 'Não deu para ler: ' + (e.code || e.message); }
+          } }),
+          el('button', { class: 'ad-btn', type: 'button', texto: 'Limpar denúncia', onclick: agir(async () => { await deleteDoc(doc(db, 'denunciasConversas', d.id)); }) })));
       lista.appendChild(card);
     });
   } else if (aba === 'comentarios') {

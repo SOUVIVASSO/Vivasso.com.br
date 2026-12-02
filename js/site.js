@@ -457,7 +457,20 @@
     lang = localStorage.getItem(CHAVE) === 'en' ? 'en' : 'pt';
   } catch (e) {}
   var header = document.getElementById('nav');
-  if (header && !header.querySelector('.lang-sw')) {
+  var pronto = header && header.querySelector('.lang-sw');
+  if (pronto) {
+    // o seletor ja vem no HTML (para nao aparecer de repente); aqui so ajustamos o idioma marcado e o clique
+    pronto.setAttribute('aria-label', lang === 'en' ? 'Language' : 'Idioma');
+    Array.prototype.forEach.call(pronto.querySelectorAll('.lang-btn'), function (b) {
+      var on = b.getAttribute('data-l') === lang; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
+    });
+    pronto.addEventListener('click', function (e) {
+      var b = e.target.closest('.lang-btn'); if (!b || b.getAttribute('data-l') === lang) return;
+      try { localStorage.setItem(CHAVE, b.getAttribute('data-l')); } catch (er) {}
+      var u = new URL(location.href); u.searchParams.delete('lang'); location.href = u.toString();
+    });
+  }
+  if (header && !pronto) {
     var br = '<svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" fill="#009b3a"/><path d="M14 2.6 25 10 14 17.4 3 10z" fill="#ffdf00"/><circle cx="14" cy="10" r="4.2" fill="#002776"/></svg>';
     var us = '<svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" fill="#fff"/>';
     for (var i = 0; i < 7; i++) us += '<rect y="' + (i * 3.077).toFixed(2) + '" width="28" height="1.54" fill="#b22234"/>';

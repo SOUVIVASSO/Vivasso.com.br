@@ -68,7 +68,7 @@ function desenha() {
   $('#conta-tag').textContent = org ? 'Conta de empresa' : 'Conta de participante';
   mostra(painelAtual(), true);
 }
-const PAINEIS = ['perfil', 'passaporte', 'recomendacoes', 'eventos', 'vincular', 'organizar'];
+const PAINEIS = ['perfil', 'passaporte', 'recomendacoes', 'eventos', 'mensagens', 'vincular', 'organizar'];
 function painelAtual() { const h = (location.hash || '').slice(1); return PAINEIS.includes(h) ? h : 'perfil'; }
 let ultimoPainel = '';
 async function mostra(p, soAtualiza) {
@@ -78,6 +78,7 @@ async function mostra(p, soAtualiza) {
   if (soAtualiza && ultimoPainel === p) return;
   ultimoPainel = p;
   if (p === 'eventos') preencheMeusEventos($('#conta-meus'));
+  if (p === 'mensagens' && sessao().perfil) { const { montaMensagens } = await import(new URL('./mensagens.js', import.meta.url).href + new URL(import.meta.url).search); montaMensagens($('#msg-raiz')); }
   if (p === 'vincular') montaVincular($('#conta-vinc'), false);
   if (p === 'organizar') organizar();
 }

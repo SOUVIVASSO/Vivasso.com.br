@@ -109,6 +109,16 @@ def markdown(texto):
 
 # ---------- layout comum ----------
 
+# Fontes hospedadas no proprio site (sem piscar ao carregar): o texto so aparece quando a fonte ja esta pronta.
+_FD = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "fonts")
+FONTES_HEAD = "".join('<link rel="preload" href="/assets/fonts/%s" as="font" type="font/woff2" crossorigin>\n' % n for n in open(os.path.join(_FD, "preload.txt")).read().split()) + "<style>" + open(os.path.join(_FD, "fonts.css.txt"), encoding="utf-8").read() + "</style>"
+
+BANDEIRA_BR = '<svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" fill="#009b3a"/><path d="M14 2.6 25 10 14 17.4 3 10z" fill="#ffdf00"/><circle cx="14" cy="10" r="4.2" fill="#002776"/></svg>'
+BANDEIRA_US = '<svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" fill="#fff"/>' + "".join('<rect y="%.2f" width="28" height="1.54" fill="#b22234"/>' % (i * 3.077) for i in range(7)) + '<rect width="12" height="10.8" fill="#3c3b6e"/></svg>'
+LANG_SW = ('<div class="lang-sw" role="group" aria-label="Idioma"><button type="button" class="lang-btn on" data-l="pt" aria-label="Português" title="Português" aria-pressed="true">' + BANDEIRA_BR
+           + '</button><button type="button" class="lang-btn" data-l="en" aria-label="English" title="English" aria-pressed="false">' + BANDEIRA_US + '</button></div>')
+
+
 def header(home):
     prefixo = "" if home else "/"
     return f"""<header class="nav" id="nav">
@@ -127,6 +137,7 @@ def header(home):
     {"" if not MENU_COMPLETO else '<a href="/jogos/">Jogos</a><a href="/servicos/">Serviços</a>'}
     <span id="conta-nav" class="conta-nav" data-modulo="/js/comunidade.js?v={VERSAO}"><button type="button" class="nav-entrar" id="nav-entrar-estatico">Entrar / Cadastrar-se</button></span><script>try{{if(localStorage.getItem('vivasso_conta')==='1'){{var b=document.getElementById('nav-entrar-estatico');if(b){{var a=document.createElement('a');a.className='nav-entrar';a.href='/conta/';a.textContent='Minha conta';b.parentNode.replaceChild(a,b);var n=+localStorage.getItem('vivasso_notif')||0,s=document.createElement('div');s.className='notif';s.id='notif-sino';s.innerHTML='<button type="button" class="notif-btn" aria-label="Notificações" aria-haspopup="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="notif-badge"'+(n?'':' hidden')+'>'+(n>9?'9+':n)+'</span></button><div class="notif-painel" hidden></div>';if(window.innerWidth<=860){{var t=document.getElementById('nav-toggle');t.parentNode.insertBefore(s,t)}}else{{a.parentNode.insertBefore(s,a)}}}}}}}}catch(e){{}}</script>
   </nav>
+  {LANG_SW}
 </header>"""
 
 
@@ -211,11 +222,9 @@ def pagina(titulo, descricao, corpo, caminho, home=False, extra_head="", body_cl
 <meta property="og:locale" content="pt_BR">
 <meta property="og:image" content="{SITE_URL}/assets/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@400;500;600;700&family=Source+Serif+4:ital,wght@1,400;1,600&display=swap" rel="stylesheet">
+{FONTES_HEAD}
 <script>document.documentElement.classList.add('js');
-try{{var n=performance.getEntriesByType('navigation')[0];if(n&&n.type==='reload'&&!location.hash&&'scrollRestoration' in history){{history.scrollRestoration='manual';addEventListener('load',function(){{scrollTo({{top:0,behavior:'instant'}})}});scrollTo({{top:0,behavior:'instant'}});}}}}catch(e){{}}</script>
+try{{var n=performance.getEntriesByType('navigation')[0];if(n&&n.type==='reload')document.documentElement.classList.add('recarga');if(n&&n.type==='reload'&&!location.hash&&'scrollRestoration' in history){{history.scrollRestoration='manual';addEventListener('load',function(){{scrollTo({{top:0,behavior:'instant'}})}});scrollTo({{top:0,behavior:'instant'}});}}}}catch(e){{}}</script>
 <link rel="stylesheet" href="/css/site.css?v={VERSAO}">
 {extra_head}
 </head>
@@ -509,6 +518,7 @@ def monta_conta():
           <button type="button" data-p="passaporte"><span>Meu passaporte</span></button>
           <button type="button" data-p="recomendacoes"><span>Recomendações</span></button>
           <button type="button" data-p="eventos"><span>Meus eventos</span></button>
+          <button type="button" data-p="mensagens"><span>Mensagens</span></button>
           <button type="button" data-p="vincular"><span>Contas vinculadas</span></button>
           <button type="button" data-p="organizar" id="menu-organizar" hidden><span>Para organizadoras</span></button>
         </nav>
@@ -598,6 +608,11 @@ def monta_conta():
           <div class="meus" id="conta-meus"></div>
         </section>
 
+        <section class="conta-painel" id="p-mensagens" hidden>
+          <h2>Mensagens</h2>
+          <p class="conta-sub">Converse em particular com quem você conheceu no Fórum. A primeira mensagem vira um pedido, e a conversa só continua se a outra pessoa aceitar.</p>
+          <div id="msg-raiz"></div>
+        </section>
         <section class="conta-painel" id="p-vincular" hidden>
           <h2>Contas vinculadas</h2>
           <div class="conta-bloco" id="conta-vinc"></div>

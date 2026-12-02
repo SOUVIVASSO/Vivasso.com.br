@@ -39,7 +39,7 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lida'])
           && request.resource.data.lida is bool;
         allow create: if logado() && exists(perfil()) && !bloqueado()
-          && request.resource.data.keys().hasOnly(['tipo', 'titulo', 'texto', 'link', 'lida', 'criadoEm', 'de', 'eventoId', 'topicoId', 'respId', 'foto'])
+          && request.resource.data.keys().hasOnly(['tipo', 'titulo', 'texto', 'link', 'lida', 'criadoEm', 'de', 'eventoId', 'topicoId', 'respId', 'conversaId', 'foto'])
           && request.resource.data.keys().hasAll(['tipo', 'titulo', 'texto', 'link', 'lida', 'criadoEm'])
           && request.resource.data.lida == false
           && request.resource.data.criadoEm == request.time
@@ -55,6 +55,13 @@ service cloud.firestore {
                 && existsAfter(/databases/$(database)/documents/topicos/$(request.resource.data.topicoId)/respostas/$(request.resource.data.respId))
                 && getAfter(/databases/$(database)/documents/topicos/$(request.resource.data.topicoId)/respostas/$(request.resource.data.respId)).data.uid == request.auth.uid
                 && get(/databases/$(database)/documents/topicos/$(request.resource.data.topicoId)).data.uid == uid)
+            || (!dono(uid) && request.resource.data.tipo == 'mensagem'
+                && request.resource.data.de == request.auth.uid
+                && request.resource.data.conversaId is string
+                && nid == 'm_' + request.resource.data.respId
+                && existsAfter(/databases/$(database)/documents/conversas/$(request.resource.data.conversaId)/mensagens/$(request.resource.data.respId))
+                && getAfter(/databases/$(database)/documents/conversas/$(request.resource.data.conversaId)/mensagens/$(request.resource.data.respId)).data.uid == request.auth.uid
+                && uid in getAfter(/databases/$(database)/documents/conversas/$(request.resource.data.conversaId)).data.membros)
           );
       }
     }
@@ -170,10 +177,74 @@ service cloud.firestore {
           && getAfter(perfil()).data.ultimoComentario == request.time
           && get(perfil()).data.get('ultimoComentario', timestamp.value(0)) < request.time - duration.value(20, 's');
         allow update: if false;
-        allow delete: if (logado() && resource.data.uid == request.auth.uid)
-          || (logado() && get(/databases/$(database)/documents/topicos/$(id)).data.uid == request.auth.uid)
-          || admin();
+        allow delete: if (logado() && resource.data.uid == request.auth.uid) || admin();
       }
+    }
+
+    // Mensagens privadas. A primeira vai como pedido; so depois que a outra pessoa aceita a conversa continua.
+    // A administracao so le uma conversa depois que alguem a denuncia.
+    match /conversas/{cid} {
+      allow get: if logado() && (resource == null || request.auth.uid in resource.data.membros
+        || (admin() && exists(/databases/$(database)/documents/denunciasConversas/$(cid))));
+      allow list: if logado() && request.auth.uid in resource.data.membros;
+      allow create: if logado() && exists(perfil()) && !bloqueado()
+        && request.resource.data.keys().hasOnly(['membros', 'iniciadaPor', 'status', 'ultimaEm', 'ultimoTexto', 'ultimoDe', 'bloqueadoPor'])
+        && request.resource.data.keys().hasAll(['membros', 'iniciadaPor', 'status', 'ultimaEm', 'ultimoTexto', 'ultimoDe'])
+        && request.resource.data.membros is list && request.resource.data.membros.size() == 2
+        && request.auth.uid in request.resource.data.membros
+        && request.resource.data.membros[0] < request.resource.data.membros[1]
+        && cid == request.resource.data.membros[0] + '_' + request.resource.data.membros[1]
+        && exists(/databases/$(database)/documents/usuarios/$(request.resource.data.membros[0] == request.auth.uid ? request.resource.data.membros[1] : request.resource.data.membros[0]))
+        && request.resource.data.iniciadaPor == request.auth.uid
+        && request.resource.data.status == 'pendente'
+        && request.resource.data.ultimaEm == request.time
+        && request.resource.data.ultimoDe == request.auth.uid
+        && request.resource.data.ultimoTexto is string && request.resource.data.ultimoTexto.size() <= 80
+        && existsAfter(/databases/$(database)/documents/conversas/$(cid)/mensagens/primeira)
+        && getAfter(perfil()).data.ultimoComentario == request.time
+        && get(perfil()).data.get('ultimoComentario', timestamp.value(0)) < request.time - duration.value(20, 's');
+      allow update: if logado() && request.auth.uid in resource.data.membros && (
+        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'bloqueadoPor'])
+          && ((resource.data.status == 'pendente' && resource.data.iniciadaPor != request.auth.uid
+                && request.resource.data.status in ['aceita', 'recusada', 'bloqueada'])
+              || (resource.data.status == 'aceita' && request.resource.data.status == 'bloqueada'))
+          && (request.resource.data.status != 'bloqueada' || request.resource.data.bloqueadoPor == request.auth.uid))
+        || (resource.data.status == 'aceita'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ultimaEm', 'ultimoTexto', 'ultimoDe'])
+          && request.resource.data.ultimoDe == request.auth.uid
+          && request.resource.data.ultimaEm == request.time
+          && request.resource.data.ultimoTexto is string && request.resource.data.ultimoTexto.size() <= 80)
+      );
+      allow delete: if false;
+
+      match /mensagens/{mid} {
+        allow read: if logado() && (request.auth.uid in get(/databases/$(database)/documents/conversas/$(cid)).data.membros
+          || (admin() && exists(/databases/$(database)/documents/denunciasConversas/$(cid))));
+        allow create: if logado() && exists(perfil()) && !bloqueado()
+          && request.resource.data.keys().hasOnly(['uid', 'texto', 'criadoEm'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.texto is string && request.resource.data.texto.size() >= 1 && request.resource.data.texto.size() <= 1000
+          && request.resource.data.criadoEm == request.time
+          && request.auth.uid in getAfter(/databases/$(database)/documents/conversas/$(cid)).data.membros
+          && (getAfter(/databases/$(database)/documents/conversas/$(cid)).data.status == 'aceita'
+              || (mid == 'primeira'
+                  && getAfter(/databases/$(database)/documents/conversas/$(cid)).data.status == 'pendente'
+                  && getAfter(/databases/$(database)/documents/conversas/$(cid)).data.iniciadaPor == request.auth.uid))
+          && getAfter(perfil()).data.ultimoComentario == request.time
+          && get(perfil()).data.get('ultimoComentario', timestamp.value(0)) < request.time - duration.value(20, 's');
+        allow update, delete: if false;
+      }
+    }
+
+    match /denunciasConversas/{cid} {
+      allow create: if logado()
+        && request.auth.uid in get(/databases/$(database)/documents/conversas/$(cid)).data.membros
+        && request.resource.data.keys().hasOnly(['uid', 'motivo', 'criadoEm'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.motivo is string && request.resource.data.motivo.size() <= 200
+        && request.resource.data.criadoEm == request.time;
+      allow read, delete: if admin();
+      allow update: if false;
     }
 
     match /denuncias/{id} {
