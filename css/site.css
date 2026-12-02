@@ -1044,7 +1044,7 @@ html,body{overflow-x:clip}
 /* CALMA V9: site simples, sem movimento de enfeite */
 .js .rv,.js [data-palavras] .pal{opacity:1!important;transform:none!important;transition:none!important}
 .blob,.forma,.letrao,.faixa{display:none!important}
-*:not(.sp-marcas-trilho):hover,*:not(.sp-marcas-trilho):focus-visible{transform:none!important}
+.serv:hover,.serv:focus-visible,.leque-capa:hover,.leque-capa:focus-visible,.contato-opcoes a:hover,.rec-card:hover{transform:none!important}
 .depo-card,.depo-card:nth-child(n),.serv,.serv:nth-child(n){transform:none!important}
 .marcas-grade{display:flex;flex-wrap:wrap;justify-content:center;gap:26px 44px;padding:18px 0 4px}
 .marcas-grade span{display:flex;align-items:center}

@@ -401,43 +401,6 @@
         '<span class="prox-txt"><strong>' + esc(e.t) + '</strong><small>' + esc([e.l, e.b].filter(Boolean).join(' · ')) + '</small></span></a>';
     });
     lista += '</div>';
-    // faixa "Rolando agora": Hoje, Amanha, Fim de semana, Proximos; cartoes pequenos que rolam para o lado
-    var amanha = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + 1), dw = hoje.getDay();
-    var fsA = dw >= 1 && dw <= 4 ? new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + (5 - dw)) : hoje;
-    var fsB = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + ((7 - dw) % 7));
-    var acontece = function (e, a, b) {
-      var A = ymd(a), B = ymd(b);
-      if (sem(e)) { for (var t = new Date(a); ymd(t) <= B; t = new Date(t.getFullYear(), t.getMonth(), t.getDate() + 1)) { if (e.w.indexOf(t.getDay()) > -1) return true; } return false; }
-      return e.d <= B && dataFim(e) >= A;
-    };
-    var abas = [
-      ['hoje', 'Hoje', EV.filter(function (e) { return acontece(e, hoje, hoje); })],
-      ['amanha', 'Amanhã', EV.filter(function (e) { return acontece(e, amanha, amanha); })],
-      ['fim', 'Fim de semana', EV.filter(function (e) { return acontece(e, fsA, fsB); })],
-      ['prox', 'Próximos', EV.filter(function (e) { return !sem(e) && e.d >= HJ; }).sort(porData).slice(0, 12)]
-    ];
-    var abaInicial = 0;
-    for (var ai = 0; ai < abas.length; ai++) { if (abas[ai][2].length) { abaInicial = ai; break; } }
-    var miniCard = function (e) {
-      var d0 = sem(e) ? hoje : parse(e.d < HJ ? HJ : e.d), cls = /^gr/i.test(e.p || '') ? ' free' : '';
-      return '<a class="ra-card c-' + esc(e.c) + '" href="/agenda/?dia=' + ymd(d0) + '">' +
-        (e.f ? '<span class="ra-foto"><img src="' + esc(e.f) + '" alt="" loading="lazy"></span>' : '<span class="ra-foto ra-sem"></span>') +
-        '<span class="ra-corpo"><small>' + esc(dataRot(e)) + (e.q && !sem(e) ? ' · ' + esc(e.q) : '') + '</small><strong>' + esc(e.t) + '</strong>' +
-        (e.l ? '<em>' + esc(e.l) + '</em>' : '') + (e.p && !/veja/i.test(e.p) && !(!sem(e) && dataFim(e) < HJ) ? '<span class="ev-price' + cls + '">' + esc(e.p) + '</span>' : '') + '</span></a>';
-    };
-    var faixa = '<div class="ch-bloco ra" id="ra"><h3 class="ch-titulo">Rolando em Fortaleza</h3><div class="ra-abas" role="tablist">' +
-      abas.map(function (a, i) { return '<button type="button" class="ra-aba' + (i === abaInicial ? ' on' : '') + '" data-i="' + i + '">' + a[1] + (a[2].length ? ' <b>' + a[2].length + '</b>' : '') + '</button>'; }).join('') +
-      '</div><div class="ra-trilho" id="ra-trilho"></div></div>';
-    var desenhaFaixa = function (i) {
-      var lista = abas[i][2];
-      document.getElementById('ra-trilho').innerHTML = lista.length ? lista.map(miniCard).join('') : '<p class="cal-vazio-msg">Nada marcado para este período. Veja os próximos eventos.</p>';
-    };
     home.innerHTML = dh;
-    desenhaFaixa(abaInicial);
-    document.getElementById('ra').addEventListener('click', function (ev) {
-      var b = ev.target.closest('.ra-aba'); if (!b) return;
-      Array.prototype.forEach.call(document.querySelectorAll('.ra-aba'), function (x) { x.classList.toggle('on', x === b); });
-      desenhaFaixa(+b.getAttribute('data-i'));
-    });
   }
 })();

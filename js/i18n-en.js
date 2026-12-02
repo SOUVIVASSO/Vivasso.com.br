@@ -4,6 +4,20 @@
 (function () {
   "use strict";
   var D = {
+    // textos novos (calendario, avaliacoes do Google, feed)
+    "este mês": "this month",
+    "Corridas, aulas, feiras e experiências de bem-estar em Fortaleza, num só lugar.": "Runs, classes, fairs and wellness experiences in Fortaleza, all in one place.",
+    "Veja os destaques do mês aqui.": "See this month's highlights here.",
+    "Já viveu a experiência com a Vivasso?": "Have you lived the Vivasso experience?",
+    "Conte pra gente como foi.": "Tell us how it went.",
+    "Avaliar a Vivasso no Google": "Rate Vivasso on Google",
+    "Ler o comentário completo": "Read the full review",
+    "Local Guide · 23 avaliações · 17 fotos": "Local Guide · 23 reviews · 17 photos",
+    "Local Guide · 13 avaliações · 19 fotos": "Local Guide · 13 reviews · 19 photos",
+    "6 avaliações · 8 fotos": "6 reviews · 8 photos",
+    "um mês atrás": "a month ago", "Editado um mês atrás": "Edited a month ago",
+    "Foi a algum evento? Deixe um recado para a cidade: o que achou, o que ficou legal e o que pode melhorar.": "Been to an event? Leave a note for the city: what you thought, what was great and what could be better.",
+    "Foi a algum evento? Entre para contar como foi": "Been to an event? Sign in to tell us how it went",
     // menu, topo e rodape
     "Cadastro de organizadora": "Organizer sign-up", "Pedir aprovação": "Request approval",
     "Cadastro em análise": "Sign-up under review", "Cadastro não aprovado": "Sign-up not approved",
