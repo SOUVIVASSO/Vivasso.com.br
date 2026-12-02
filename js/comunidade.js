@@ -308,15 +308,27 @@ function guardaCache() {
     if (!usuario || !perfil) { localStorage.removeItem('vivasso_perfil'); return; }
     const foto = perfil.foto || usuario.photoURL || '';
     const novo = JSON.stringify({ uid: usuario.uid, apelido: perfil.apelido, foto, email: usuario.email || '', tipo: perfil.tipo });
-    const antigo = localStorage.getItem('vivasso_perfil');
     if (foto.length <= 200000) localStorage.setItem('vivasso_perfil', novo);
-    if (antigo !== novo) publicaPerfil(foto);
+    publicaPerfil(foto);
   } catch (e) { /* sem cache */ }
 }
-function publicaPerfil(foto) {
+// Mantem o perfil publico (apelido e foto, que o forum mostra) igual ao perfil: confere uma vez por visita e corrige se faltar ou estiver diferente.
+const jaConferiu = {};
+async function publicaPerfil(foto) {
   if (!usuario || !perfil) return;
   const f = (foto || '').length <= 60000 ? (foto || '') : '';
-  setDoc(doc(db, 'perfisPublicos', usuario.uid), { apelido: perfil.apelido, foto: f, atualizadoEm: serverTimestamp() }).catch(() => {});
+  const chave = usuario.uid + '|' + perfil.apelido + '|' + f.length;
+  if (jaConferiu[chave]) return; jaConferiu[chave] = true;
+  const ref = doc(db, 'perfisPublicos', usuario.uid);
+  try {
+    const s = await getDoc(ref);
+    if (s.exists() && s.data().apelido === perfil.apelido && (s.data().foto || '') === f) return;
+  } catch (e) { /* tenta gravar mesmo assim */ }
+  try { await setDoc(ref, { apelido: perfil.apelido, foto: f, atualizadoEm: serverTimestamp() }); }
+  catch (e) {
+    console.warn('perfil publico (com foto):', e && e.code);
+    try { await setDoc(ref, { apelido: perfil.apelido, foto: '', atualizadoEm: serverTimestamp() }); } catch (e2) { console.warn('perfil publico:', e2 && e2.code); }
+  }
 }
 
 async function carregaPerfil() {
