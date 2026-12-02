@@ -6,8 +6,11 @@ category: movimento
 local: Centro de Eventos do Ceará
 endereco: Av. Washington Soares, 999, Edson Queiroz
 bairro: Edson Queiroz
-price: Esgotado
-note: Percursos de 5 km e 10 km. Inscrições esgotadas segundo a lista de corridas do Viver Fortal.
-link: https://www.viverfortal.com.br/post/corridas-de-dezembro-de-2026-em-fortaleza-veja-datas
-link_text: Ver a lista de corridas
+price: R$ 129 (kit do atleta)
+note: Caminhada, 5 km e 10 km, e corrida infantil no dia. Traçado ainda será divulgado pela organização. Confira no site oficial se ainda há vagas, pois uma lista de corridas de novembro dava as inscrições como esgotadas.
+link: https://www.corridaassai.com.br/fortaleza.html
+link_text: Ver e se inscrever
+image: /assets/eventos/2026-12-13-corrida-assai.webp
+image_credit: Divulgação, via corridaassai.com.br
+organizacao: Soul Mais Esportes
 ---
