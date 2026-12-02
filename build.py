@@ -132,7 +132,7 @@ def header(home):
     <a href="{prefixo}#soul">Soul Experience</a>
     {"" if not MENU_COMPLETO else '<a href="/revista/">Revista</a>'}
     <a href="/agenda/">Calendário</a>
-    <a href="/forum/">Fórum</a>
+    <a href="/feed/">Feed</a>
     <a href="/sobre/">Sobre nós</a>
     {"" if not MENU_COMPLETO else '<a href="/jogos/">Jogos</a><a href="/servicos/">Serviços</a>'}
     <span id="conta-nav" class="conta-nav" data-modulo="/js/comunidade.js?v={VERSAO}"><button type="button" class="nav-entrar" id="nav-entrar-estatico">Entrar / Cadastrar-se</button></span><script>try{{if(localStorage.getItem('vivasso_conta')==='1'){{var b=document.getElementById('nav-entrar-estatico');if(b){{var a=document.createElement('a');a.className='nav-entrar';a.href='/conta/';a.textContent='Minha conta';b.parentNode.replaceChild(a,b);var n=+localStorage.getItem('vivasso_notif')||0,s=document.createElement('div');s.className='notif';s.id='notif-sino';s.innerHTML='<button type="button" class="notif-btn" aria-label="Notificações" aria-haspopup="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="notif-badge"'+(n?'':' hidden')+'>'+(n>9?'9+':n)+'</span></button><div class="notif-painel" hidden></div>';if(window.innerWidth<=860){{var t=document.getElementById('nav-toggle');t.parentNode.insertBefore(s,t)}}else{{a.parentNode.insertBefore(s,a)}}}}}}}}catch(e){{}}</script>
@@ -159,7 +159,7 @@ def footer(home):
       <a href="/agenda/">Calendário</a>
       <a href="/sobre/">Sobre nós</a>
       <a href="/publique/">Publique seu evento</a>
-      <a href="/forum/">Fórum</a>
+      <a href="/feed/">Feed</a>
       <a href="/passaporte/">Passaporte Vivasso</a>
       {"" if not MENU_COMPLETO else '<a href="/jogos/">Jogos</a><a href="/servicos/">Serviços</a>'}
       <a href="/#contato">Contato</a>
@@ -611,7 +611,7 @@ def monta_conta():
 
         <section class="conta-painel" id="p-mensagens" hidden>
           <h2>Mensagens</h2>
-          <p class="conta-sub">Converse em particular com quem você conheceu no Fórum. A primeira mensagem vira um pedido, e a conversa só continua se a outra pessoa aceitar.</p>
+          <p class="conta-sub">Converse em particular com quem você conheceu no Feed. A primeira mensagem vira um pedido, e a conversa só continua se a outra pessoa aceitar.</p>
           <div id="msg-raiz"></div>
         </section>
         <section class="conta-painel" id="p-vincular" hidden>
@@ -631,50 +631,30 @@ def monta_conta():
     return pagina("Minha conta", "Sua conta na Vivasso: perfil, passaporte, eventos e contas vinculadas.", corpo, "/conta/", body_class="inner conta-pag")
 
 
-def monta_forum():
+def monta_feed():
     corpo = """  <section class="forum-hero">
     <div class="wrap">
-      <h1 class="forum-titulo">Fórum <img class="forum-logo" src="/assets/marca-preto.png" alt="Vivasso" width="1121" height="217"></h1>
-      <p>No feed, conte o que achou dos eventos. Nas perguntas, tire dúvidas. Tudo fica aberto para quem curte a cidade.</p>
+      <h1 class="forum-titulo">Feed <img class="forum-logo" src="/assets/marca-preto.png" alt="Vivasso" width="1121" height="217"></h1>
+      <p>No feed, conte o que achou dos eventos, faça perguntas ou ajude outras pessoas com as dúvidas sobre os eventos. Tudo fica aberto para quem curte a cidade.</p>
     </div>
   </section>
   <section class="forum-sec">
-    <div class="wrap forum-wrap" id="forum">
-      <div class="forum-modos" role="tablist" aria-label="Seção do fórum">
-        <button type="button" class="on" id="modo-feed" data-modo="feed">Feed</button>
-        <button type="button" id="modo-perguntas" data-modo="perguntas">Perguntas</button>
-      </div>
-      <div id="feed-raiz" class="feed"></div>
-      <div id="f-lista-vista" hidden>
-        <div class="forum-barra">
-          <input id="f-busca" type="search" placeholder="Buscar nas conversas" aria-label="Buscar nas conversas">
-          <div class="forum-abas" role="tablist" id="f-abas">
-            <button type="button" class="on" data-f="todos">Todas</button>
-            <button type="button" data-f="evento">Sobre eventos</button>
-            <button type="button" data-f="minhas">Minhas</button>
-          </div>
-          <button type="button" class="com-btn" id="f-nova-bt">Nova pergunta</button>
-        </div>
-        <form class="forum-form" id="f-form" hidden>
-          <h2>Nova pergunta</h2>
-          <label for="f-titulo">Sua pergunta</label>
-          <input id="f-titulo" type="text" maxlength="120" placeholder="Ex.: Alguém já foi à Corrida Unifor?">
-          <label for="f-evento">É sobre algum evento? (opcional)</label>
-          <select id="f-evento"><option value="">Nenhum evento específico</option></select>
-          <label for="f-texto">Detalhes</label>
-          <textarea id="f-texto" rows="5" maxlength="1500" placeholder="Conte mais: o que você quer saber?"></textarea>
-          <p class="pub-erro" id="f-erro" role="alert"></p>
-          <div class="conta-acoes"><button type="submit" class="com-btn" id="f-enviar">Publicar pergunta</button><button type="button" class="com-link" id="f-cancela">Cancelar</button></div>
-          <p class="pub-nota">Tudo que você escreve aqui é público e aparece com o seu apelido. Ofensas e spam são apagados.</p>
-        </form>
-        <div id="f-lista" class="forum-lista" aria-live="polite"><p class="com-carregando">Carregando as conversas...</p></div>
-      </div>
-      <div id="f-detalhe" hidden></div>
+    <div class="wrap forum-wrap" id="feed">
+      <div id="feed-raiz" class="feed" data-limite="15"></div>
     </div>
   </section>
-  <script type="module" src="/js/forum.js?v=""" + VERSAO + """"></script>
   <script type="module" src="/js/feed.js?v=""" + VERSAO + """"></script>"""
-    return pagina("Fórum", "Fórum da Vivasso: perguntas e respostas sobre os eventos de bem-estar de Fortaleza.", corpo, "/forum/", body_class="inner")
+    return pagina("Feed", "Feed da Vivasso: conte o que achou dos eventos de bem-estar de Fortaleza, faça perguntas e ajude outras pessoas.", corpo, "/feed/", body_class="inner")
+
+
+def monta_redireciona_forum():
+    """Pagina antiga /forum/: leva para o Feed e guarda o que vem depois do endereco."""
+    return """<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Feed | Vivasso</title>
+<meta name="robots" content="noindex"><link rel="canonical" href="https://vivasso.com.br/feed/">
+<meta http-equiv="refresh" content="0; url=/feed/">
+<script>location.replace('/feed/' + location.search + location.hash.replace(/^#feed$/, ''));</script>
+</head><body><p>O Fórum agora se chama Feed. <a href="/feed/">Abrir o Feed</a></p></body></html>"""
 
 
 def monta_publique():
@@ -1518,7 +1498,8 @@ def main():
     escreve("/agenda/", monta_agenda(carrega_agenda()))
     escreve("/publique/", monta_publique())
     escreve("/passaporte/", monta_passaporte())
-    escreve("/forum/", monta_forum())
+    escreve("/feed/", monta_feed())
+    escreve("/forum/", monta_redireciona_forum())
     escreve("/conta/", monta_conta())
     escreve("/sobre/", monta_sobre())
     escreve("/cupons/", monta_cupons(carrega_cupons()))
@@ -1529,7 +1510,7 @@ def main():
     (ROOT / "eventos.json").write_text(json.dumps(eventos_lista(), ensure_ascii=False), encoding="utf-8")
     (ROOT / "404.html").write_text(monta_404(), encoding="utf-8")
     print("ok 404.html")
-    urls = ["/", "/agenda/", "/forum/", "/publique/", "/passaporte/", "/sobre/"] + (sorted(PAGINAS_SECUNDARIAS) if MENU_COMPLETO else [])
+    urls = ["/", "/agenda/", "/feed/", "/publique/", "/passaporte/", "/sobre/"] + (sorted(PAGINAS_SECUNDARIAS) if MENU_COMPLETO else [])
     for e in eds:
         escreve(f"/revista/edicao-{e['num']}/", monta_edicao(e))
         if MENU_COMPLETO:

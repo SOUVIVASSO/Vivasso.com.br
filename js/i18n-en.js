@@ -4,6 +4,13 @@
 (function () {
   "use strict";
   var D = {
+    "Conte como foi, faça uma pergunta ou ajude outras pessoas com as dúvidas sobre os eventos.": "Tell us how it went, ask a question or help others with their questions about the events.",
+    // feed unico (antigo forum)
+    "No feed, conte o que achou dos eventos, faça perguntas ou ajude outras pessoas com as dúvidas sobre os eventos. Tudo fica aberto para quem curte a cidade.": "In the feed, tell us what you thought of the events, ask questions or help others with their questions about the events. Everything is open to people who love the city.",
+    "Entre para contar como foi, perguntar ou ajudar": "Sign in to tell us how it went, ask or help",
+    "Conte como foi, faça uma pergunta ou ajude alguém": "Tell us how it went, ask a question or help someone",
+    "Sobre qual evento? (opcional)": "About which event? (optional)", "Enviar mensagem": "Send message", "Responda ou comente": "Reply or comment",
+    "Ainda não há publicações": "No posts yet", "Foi a algum evento ou tem uma dúvida? Seja a primeira pessoa a publicar.": "Been to an event or have a question? Be the first to post.",
     "A 3ª edição vem aí.": "The 3rd edition is coming.", "Entre na lista de espera e seja avisado primeiro.": "Join the waitlist and be the first to know.", "Entrar na lista de espera": "Join the waitlist",
     "Com a sua conta você marca “eu vou” nos eventos, comenta e tira dúvidas, guarda os seus eventos e junta carimbos no passaporte.": "With your account you can mark “I'm going” on events, comment and ask questions, save your events and collect stamps in your passport.",
     "Quem somos": "Who we", "nós": "are",
@@ -157,8 +164,8 @@
     "Onde eu vou, o que me interessa e meus comentários": "Where I'm going, what interests me and my comments", "Google, Facebook e e-mail na mesma conta": "Google, Facebook and e-mail in the same account",
     "Para quem organiza eventos": "For event organizers", "Administração": "Administration", "Só para a equipe da Vivasso": "Vivasso team only",
     "Sair": "Sign out", "Apagar minha conta": "Delete my account",
-    "Fórum": "Forum",
-  "Perguntar no fórum": "Ask in the forum",
+    "Fórum": "Forum", "Feed": "Feed",
+  "Perguntar no feed": "Ask in the feed",
   "Fórum da Vivasso": "Vivasso Forum",
   "Fazer uma pergunta": "Ask a question",
   "Todas as conversas": "All conversations",

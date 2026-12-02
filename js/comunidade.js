@@ -549,7 +549,7 @@ function hidrata(card) {
   const bVou = el('button', { class: 'com-btn com-vou', type: 'button' }, 'Eu vou ', nVou);
   const bCom = el('button', { class: 'com-btn com-btn-claro', type: 'button', texto: 'Perguntas e comentários' });
   const lista = el('div', { class: 'com-lista', hidden: '' });
-  const bloco = el('div', { class: 'com' }, el('div', { class: 'com-linha' }, bVou, bCom, el('a', { class: 'com-link', href: '/forum/?evento=' + encodeURIComponent(evento), texto: 'Perguntar no fórum' })), lista);
+  const bloco = el('div', { class: 'com' }, el('div', { class: 'com-linha' }, bVou, bCom, el('a', { class: 'com-link', href: '/feed/?evento=' + encodeURIComponent(evento), texto: 'Perguntar no feed' })), lista);
   card.appendChild(bloco);
   if (passou) { bVou.hidden = true; bCom.textContent = 'Deixar um comentário'; }
 

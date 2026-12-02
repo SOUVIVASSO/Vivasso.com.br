@@ -52,14 +52,14 @@ function montaFeed(raiz) {
     compoe.textContent = '';
     const s = sessao();
     if (!s.usuario || !s.perfil) {
-      const c = el('button', 'feed-convite', s.usuario ? 'Termine seu cadastro para publicar' : 'Foi a algum evento? Entre para contar como foi'); c.type = 'button';
+      const c = el('button', 'feed-convite', s.usuario ? 'Termine seu cadastro para publicar' : 'Entre para contar como foi, perguntar ou ajudar'); c.type = 'button';
       c.addEventListener('click', () => abrirEntrar()); compoe.appendChild(c); return;
     }
     const linha = el('div', 'feed-c-linha'); linha.appendChild(avatar(s.perfil.apelido, s.usuario.uid, true));
-    const ta = el('textarea'); ta.rows = 2; ta.maxLength = 400; ta.placeholder = 'O que você achou do evento?'; ta.setAttribute('aria-label', 'Seu recado');
+    const ta = el('textarea'); ta.rows = 2; ta.maxLength = 400; ta.placeholder = 'Conte como foi, faça uma pergunta ou ajude alguém'; ta.setAttribute('aria-label', 'Seu recado');
     linha.appendChild(ta); compoe.appendChild(linha);
     const sel = el('select'); sel.setAttribute('aria-label', 'Qual evento?');
-    sel.appendChild(Object.assign(el('option', null, 'Marcar um evento (opcional)'), { value: '' }));
+    sel.appendChild(Object.assign(el('option', null, 'Sobre qual evento? (opcional)'), { value: '' }));
     const de = isoDia(-90), ate = isoDia(7);
     Object.values(eventos).filter(e => e.d && e.d >= de && e.d <= ate).sort((a, b) => b.d.localeCompare(a.d)).forEach(e => { const o = el('option', null, dataCurta(e) + ' · ' + e.t); o.value = e.i; sel.appendChild(o); });
     const rod = el('div', 'feed-c-rod');
@@ -77,6 +77,12 @@ function montaFeed(raiz) {
         recarrega();
       } catch (e) { erro.textContent = erroTexto(e); bt.disabled = false; }
     });
+    const pre = new URLSearchParams(location.search).get('evento');
+    if (pre && eventos[pre]) {
+      if (![...sel.options].some(o => o.value === pre)) { const o = el('option', null, dataCurta(eventos[pre]) + ' · ' + eventos[pre].t); o.value = pre; sel.appendChild(o); }
+      sel.value = pre; ta.placeholder = 'Sua pergunta ou comentário sobre ' + eventos[pre].t;
+      setTimeout(() => { ta.focus(); compoe.scrollIntoView({ block: 'center' }); }, 400);
+    }
     rod.append(sel, cont, bt); compoe.append(rod, erro);
   }
 
@@ -108,6 +114,14 @@ function montaFeed(raiz) {
       ap.addEventListener('click', async () => { menu.hidden = true; if (!confirm('Apagar este recado? Não dá para desfazer.')) return; try { await deleteDoc(doc(db, 'posts', p.id)); c.remove(); } catch (e) { alert(erroTexto(e)); } });
       menu.appendChild(ap);
     } else {
+      const mp = el('button', null, 'Enviar mensagem'); mp.type = 'button';
+      mp.addEventListener('click', async () => {
+        menu.hidden = true;
+        const s2 = sessao(); if (!s2.usuario || !s2.perfil) return abrirEntrar();
+        const { abrirMensagem } = await import(new URL('./mensagens.js', import.meta.url).href + new URL(import.meta.url).search);
+        abrirMensagem(p.uid, p.apelido);
+      });
+      menu.appendChild(mp);
       const dn = el('button', null, 'Denunciar'); dn.type = 'button';
       dn.addEventListener('click', async () => {
         menu.hidden = true;
@@ -151,6 +165,13 @@ function montaFeed(raiz) {
           ap.addEventListener('click', async () => { if (!confirm('Apagar este comentário?')) return; try { await deleteDoc(doc(db, 'posts', p.id, 'comentarios', k.id)); desenhaComentarios(); } catch (e) { alert(erroTexto(e)); } });
           cc.appendChild(ap);
         } else {
+          const mk = el('button', 'com-link', 'Enviar mensagem'); mk.type = 'button';
+          mk.addEventListener('click', async () => {
+            if (!s2.usuario || !s2.perfil) return abrirEntrar();
+            const { abrirMensagem } = await import(new URL('./mensagens.js', import.meta.url).href + new URL(import.meta.url).search);
+            abrirMensagem(k.uid, k.apelido);
+          });
+          cc.appendChild(mk);
           const dn = el('button', 'com-link', 'Denunciar'); dn.type = 'button';
           dn.addEventListener('click', async () => { if (!s2.usuario || !s2.perfil) return abrirEntrar(); try { await addDoc(collection(db, 'denuncias'), { comentarioId: 'p:' + p.id + '/' + k.id, uid: s2.usuario.uid, motivo: '', criadoEm: serverTimestamp() }); alert('Obrigado. A equipe da Vivasso vai olhar.'); } catch (e) { alert(erroTexto(e)); } });
           cc.appendChild(dn);
@@ -158,7 +179,7 @@ function montaFeed(raiz) {
         it.appendChild(cc); caixa.appendChild(it);
       });
       pintaFotos(); carregaFotos(docs.map(k => k.uid));
-      const f = el('div', 'feed-k-form'); const ta = el('input'); ta.type = 'text'; ta.maxLength = 400; ta.placeholder = 'Escreva um comentário'; ta.setAttribute('aria-label', 'Comentário');
+      const f = el('div', 'feed-k-form'); const ta = el('input'); ta.type = 'text'; ta.maxLength = 400; ta.placeholder = 'Responda ou comente'; ta.setAttribute('aria-label', 'Comentário');
       const bt = el('button', 'com-btn', 'Enviar'); bt.type = 'button'; const erro = el('p', 'pub-erro'); erro.setAttribute('role', 'alert');
       const envia = async () => {
         const texto = ta.value.trim(); if (!texto) return;
@@ -168,7 +189,7 @@ function montaFeed(raiz) {
           const b = writeBatch(db); const ref = doc(collection(db, 'posts', p.id, 'comentarios'));
           b.update(doc(db, 'usuarios', s2.usuario.uid), { apelido: s2.perfil.apelido, ultimoComentario: serverTimestamp() });
           b.set(ref, { uid: s2.usuario.uid, apelido: s2.perfil.apelido, texto, criadoEm: serverTimestamp() });
-          if (p.uid !== s2.usuario.uid) b.set(doc(db, 'usuarios', p.uid, 'notificacoes', 'k_' + ref.id), { tipo: 'comentario', titulo: s2.perfil.apelido + ' comentou o seu recado', texto: texto.slice(0, 150), link: '/forum/#feed', de: s2.usuario.uid, topicoId: p.id, respId: ref.id, lida: false, criadoEm: serverTimestamp() });
+          if (p.uid !== s2.usuario.uid) b.set(doc(db, 'usuarios', p.uid, 'notificacoes', 'k_' + ref.id), { tipo: 'comentario', titulo: s2.perfil.apelido + ' comentou o seu recado', texto: texto.slice(0, 150), link: '/feed/', de: s2.usuario.uid, topicoId: p.id, respId: ref.id, lida: false, criadoEm: serverTimestamp() });
           await b.commit(); desenhaComentarios();
         } catch (e) { erro.textContent = erroTexto(e); }
         bt.disabled = false;
@@ -190,7 +211,7 @@ function montaFeed(raiz) {
       s.docs.forEach(d => lista.appendChild(cartao({ id: d.id, ...d.data() })));
       if (s.docs.length) ultimo = s.docs[s.docs.length - 1];
       if (s.docs.length < lim) acabou = true;
-      if (!lista.children.length) { const v = el('div', 'forum-vazio'); v.appendChild(el('strong', null, 'Ainda não há recados')); v.appendChild(el('p', null, 'Foi a algum evento? Seja a primeira pessoa a contar como foi.')); lista.appendChild(v); }
+      if (!lista.children.length) { const v = el('div', 'forum-vazio'); v.appendChild(el('strong', null, 'Ainda não há publicações')); v.appendChild(el('p', null, 'Foi a algum evento ou tem uma dúvida? Seja a primeira pessoa a publicar.')); lista.appendChild(v); }
       carregaFotos(s.docs.map(d => d.data().uid));
     } catch (e) { if (!ultimo) { lista.textContent = ''; lista.appendChild(el('p', 'com-vazio', 'Não deu para carregar o feed agora. Tente de novo em instantes.')); } }
     carregando = false;

@@ -70,7 +70,7 @@ export async function abrirMensagem(outroUid, outroNome) {
     return aviso('Não é possível enviar mensagem para essa pessoa.');
   }
   corpo.appendChild(el('p', null, 'Você pode mandar uma primeira mensagem. Se ' + nome + ' aceitar, vocês continuam conversando. Até lá, só dá para enviar essa.'));
-  const ta = el('textarea'); ta.rows = 5; ta.maxLength = 1000; ta.placeholder = 'Oi! Vi sua resposta no fórum e queria perguntar...'; ta.setAttribute('aria-label', 'Sua mensagem');
+  const ta = el('textarea'); ta.rows = 5; ta.maxLength = 1000; ta.placeholder = 'Oi! Vi seu comentário no feed e queria perguntar...'; ta.setAttribute('aria-label', 'Sua mensagem');
   ta.className = 'msg-ta'; corpo.appendChild(ta);
   corpo.appendChild(el('p', 'pub-nota', 'Por segurança, não passe telefone, endereço ou dinheiro logo de cara. Combine encontros em lugares públicos.'));
   const erro = el('p', 'com-erro'); erro.setAttribute('role', 'alert'); corpo.appendChild(erro);
@@ -129,7 +129,7 @@ export function montaMensagens(raiz) {
   function desenhaLado() {
     lado.textContent = '';
     wrap.classList.toggle('com-fio', !!atual);
-    if (!convs.length) { lado.appendChild(el('p', 'msg-vazio', 'Você ainda não tem mensagens. Para começar, abra uma conversa no Fórum e use "Enviar mensagem" em quem respondeu.')); return; }
+    if (!convs.length) { lado.appendChild(el('p', 'msg-vazio', 'Você ainda não tem mensagens. Para começar, abra o Feed e use "Enviar mensagem" em quem comentou.')); return; }
     secao('Pedidos para você', convs.filter(c => c.status === 'pendente' && c.iniciadaPor !== eu));
     secao('Conversas', convs.filter(c => c.status === 'aceita'));
     secao('Enviados, aguardando', convs.filter(c => c.status === 'pendente' && c.iniciadaPor === eu));
