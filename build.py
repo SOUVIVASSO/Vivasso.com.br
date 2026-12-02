@@ -178,7 +178,7 @@ def footer(home):
     </nav>
   </div>
   <div class="wrap footer-bottom">
-    <small>© {date.today().year} Vivasso. Todos os direitos reservados.</small>
+    <small>© {date.today().year} Vivasso. CNPJ 67.631.274/0001-50. Todos os direitos reservados.</small>
     <small>Marcas e imagens de terceiros pertencem aos seus respectivos titulares.</small>
   </div>
 </footer>"""

@@ -99,7 +99,7 @@
     "E-mail": "Email", "Chamar agora": "Chat now", "Agência e produtora de eventos de wellness. Bem-estar para o corpo, a mente e a cidade.": "Wellness agency and event producer. Well-being for the body, the mind and the city.",
     "Navegue": "Navigate", "Contato": "Contact", "Legal": "Legal", "Política de Privacidade": "Privacy Policy (in Portuguese)", "Termos de Uso": "Terms of Use (in Portuguese)",
     "Política de Cookies": "Cookie Policy (in Portuguese)", "Gerenciar cookies": "Manage cookies", "Fale com a gente": "Talk to us",
-    "© 2026 Vivasso. Todos os direitos reservados.": "© 2026 Vivasso. All rights reserved.", "Marcas e imagens de terceiros pertencem aos seus respectivos titulares.": "Third-party brands and images belong to their respective owners.",
+    "© 2026 Vivasso. CNPJ 67.631.274/0001-50. Todos os direitos reservados.": "© 2026 Vivasso. CNPJ 67.631.274/0001-50. All rights reserved.", "Marcas e imagens de terceiros pertencem aos seus respectivos titulares.": "Third-party brands and images belong to their respective owners.",
     "Cookies, rapidinho.": "Cookies, quickly.", "Usamos cookies essenciais para o site funcionar e, se você deixar, cookies de estatísticas para melhorar o conteúdo. Saiba mais na": "We use essential cookies to make the site work and, if you allow it, statistics cookies to improve the content. Learn more in the",
     "Aceitar tudo": "Accept all", "Só os essenciais": "Essential only",
     // atributos e rotulos
