@@ -45,7 +45,7 @@ function desenha() {
   $('#conta-lado-email').textContent = u.email || '';
   const org = perfil.tipo === 'organizadora';
   $('#menu-organizar').hidden = !org;
-  document.querySelectorAll('input[name=conta-tipo]').forEach(r => { r.checked = r.value === (org ? 'organizadora' : 'pessoa'); });
+  $('#conta-tag').textContent = org ? 'Conta de empresa' : 'Conta de participante';
   mostra(painelAtual(), true);
 }
 const PAINEIS = ['perfil', 'passaporte', 'recomendacoes', 'eventos', 'vincular', 'organizar'];
@@ -77,10 +77,7 @@ async function organizar() {
 }
 document.querySelectorAll('#conta-menu button').forEach(b => b.addEventListener('click', () => { history.replaceState(null, '', '#' + b.dataset.p); mostra(b.dataset.p); window.scrollTo({ top: 0 }); }));
 window.addEventListener('hashchange', () => mostra(painelAtual()));
-document.querySelectorAll('input[name=conta-tipo]').forEach(r => r.addEventListener('change', async () => {
-  msg('');
-  try { await salvaPerfil({ tipo: r.value }); msg('Tipo de conta atualizado.', true); desenha(); } catch (e) { msg('Não deu para salvar agora.'); }
-}));
+document.querySelectorAll('[data-ir]').forEach(a => a.addEventListener('click', ev => { ev.preventDefault(); history.replaceState(null, '', '#' + a.dataset.ir); mostra(a.dataset.ir); window.scrollTo({ top: 0 }); }));
 document.addEventListener('vivasso:conta', desenha);
 desenha();
 

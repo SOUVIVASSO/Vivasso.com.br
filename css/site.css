@@ -1805,3 +1805,23 @@ button,input,select,textarea{font-family:inherit}
 .conta-lista{margin:0 0 14px;padding-left:20px;line-height:1.7}
 .com-caixa input[type=text]:not(.x),.com-caixa input[type=password]{margin-bottom:10px}
 @media (max-width:520px){.conta-item{flex-direction:column;align-items:flex-start}}
+
+.conta-tag{display:inline-block;align-self:flex-start;background:#f1ecf7;color:#3a2a6b;font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:99px}
+.conta-sub{margin:-8px 0 20px;opacity:.75}
+/* Recomendacoes: cartoes com foto */
+.rec-grade{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.rec-card{display:flex;flex-direction:column;background:#fff;border:1px solid #e9e3f3;border-radius:20px;overflow:hidden;text-decoration:none;color:inherit;transition:transform .15s,box-shadow .15s}
+.rec-card:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(36,26,61,.14)}
+.rec-foto{position:relative;aspect-ratio:16/10;background:#241a3d;overflow:hidden}
+.rec-foto img{width:100%;height:100%;object-fit:cover;display:block}
+.rec-foto.sem{background:linear-gradient(135deg,#2b1a4d,#6a3fb5)}
+.rec-cat{position:absolute;left:12px;top:12px;background:rgba(255,255,255,.95);color:#241a3d;font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px}
+.rec-data{position:absolute;right:12px;top:12px;background:#241a3d;color:#fff;font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;text-transform:uppercase;letter-spacing:.04em}
+.rec-corpo{display:flex;flex-direction:column;gap:6px;padding:14px 16px 16px;flex:1}
+.rec-corpo strong{font-size:16px;line-height:1.25}
+.rec-onde{opacity:.65}
+.rec-linha{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
+.rec-preco{background:#f1ecf7;color:#3a2a6b;font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px}
+.rec-preco.gratis{background:#e3f5ea;color:#1f7a4d}
+.rec-hora{font-size:13px;opacity:.7;padding:3px 0}
+.rec-pq{margin-top:auto;padding-top:6px;color:#6a3fb5;font-weight:600}

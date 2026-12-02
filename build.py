@@ -526,6 +526,7 @@ def monta_conta():
             <div class="conta-foto" id="conta-foto"></div>
             <div class="conta-dados">
               <strong id="conta-nome"></strong>
+              <span class="conta-tag" id="conta-tag"></span>
               <span id="conta-jeitos"></span>
               <div class="conta-foto-bt">
                 <label class="com-btn com-btn-claro com-btn-peq">Trocar foto<input type="file" id="conta-arq" accept="image/*" hidden></label>
@@ -574,14 +575,6 @@ def monta_conta():
             <form class="conta-f" id="f-quest" hidden></form>
           </div>
 
-          <div class="conta-bloco">
-            <h3>Tipo de conta</h3>
-            <div class="com-tipos" id="conta-tipos">
-              <label class="com-tipo"><input type="radio" name="conta-tipo" value="pessoa"><span><b>Participante</b><small>Quero acompanhar os eventos que estão rolando na cidade</small></span></label>
-              <label class="com-tipo"><input type="radio" name="conta-tipo" value="organizadora"><span><b>Empresa</b><small>Quero divulgar meus eventos aqui na Vivasso</small></span></label>
-            </div>
-          </div>
-
           <div class="conta-apagar-area">
             <button type="button" class="com-link conta-apagar" id="conta-apagar">Apagar minha conta</button>
           </div>
@@ -599,28 +592,8 @@ def monta_conta():
 
         <section class="conta-painel" id="p-recomendacoes" hidden>
           <h2>Recomendações para mim</h2>
-          <div class="gostos" id="gostos">
-            <h2>Para você</h2>
-            <p class="pub-nota" id="gostos-intro">Conte o que você curte e a gente separa os próximos eventos de Fortaleza para o seu jeito. Só você vê as suas respostas.</p>
-            <div class="gostos-sugestoes" id="gostos-sug" hidden></div>
-            <button type="button" class="com-btn com-btn-claro" id="gostos-editar">Responder 3 perguntas rápidas</button>
-            <form class="gostos-form" id="gostos-form" hidden>
-              <fieldset><legend>O que você curte?</legend>
-                <div class="gosto-grade"><label class="gosto-op"><input type="checkbox" name="gcat" value="movimento"> Bem-estar</label><label class="gosto-op"><input type="checkbox" name="gcat" value="mente"> Mente e emoção</label><label class="gosto-op"><input type="checkbox" name="gcat" value="comer-bem"> Gastronomia</label><label class="gosto-op"><input type="checkbox" name="gcat" value="passeios"> Palco e Música</label><label class="gosto-op"><input type="checkbox" name="gcat" value="encontros"> Feiras e Família</label></div>
-              </fieldset>
-              <fieldset><legend>Quando você costuma sair?</legend>
-                <label class="gosto-op"><input type="radio" name="gdias" value="semana"> Durante a semana</label>
-                <label class="gosto-op"><input type="radio" name="gdias" value="fimsemana"> Fim de semana</label>
-                <label class="gosto-op"><input type="radio" name="gdias" value="tanto" checked> Tanto faz</label>
-              </fieldset>
-              <fieldset><legend>Quanto quer gastar?</legend>
-                <label class="gosto-op"><input type="radio" name="gpreco" value="gratis"> Só eventos grátis</label>
-                <label class="gosto-op"><input type="radio" name="gpreco" value="qualquer" checked> Qualquer valor</label>
-              </fieldset>
-              <p class="pub-erro" id="gostos-erro" role="alert"></p>
-              <button type="submit" class="com-btn" id="gostos-salvar">Salvar e ver sugestões</button>
-            </form>
-          </div>
+          <p class="conta-sub">Eventos que combinam com o que você curte e com os lugares onde você já foi. Para mudar os seus gostos, vá em <a href="#perfil" data-ir="perfil">Meu perfil</a>.</p>
+          <div class="gostos-sugestoes" id="gostos-sug"></div>
         </section>
 
         <section class="conta-painel" id="p-eventos" hidden>

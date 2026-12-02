@@ -83,7 +83,12 @@ function pontua(e, g, minhasCats) {
 }
 async function desenhaSugestoes(carimbos) {
   const caixa = $('#gostos-sug'); caixa.textContent = '';
-  if (!gostos) { caixa.hidden = true; return; }
+  if (!gostos) {
+    if ($('#gostos-editar')) { caixa.hidden = true; return; }
+    caixa.hidden = false;
+    const p = el('p', 'pub-nota', 'Responda o questionário no seu perfil para receber sugestões de eventos. '); const a = el('a', null, 'Ir para o meu perfil'); a.href = '/conta/#perfil';
+    p.appendChild(a); caixa.appendChild(p); return;
+  }
   const mapa = await carregaEventos();
   const hoje = iso(new Date());
   const minhasCats = {}; carimbos.forEach(e => { if (e.c) minhasCats[e.c] = 1; });
@@ -94,22 +99,36 @@ async function desenhaSugestoes(carimbos) {
     .sort((a, b) => b.p - a.p || a.e.d.localeCompare(b.e.d)).slice(0, 6);
   caixa.hidden = false;
   if (!lista.length) { caixa.appendChild(el('p', 'pub-nota', 'Ainda não temos eventos que combinem com o seu jeito. Volte em breve: o Calendário cresce toda semana.')); return; }
+  caixa.classList.add('rec-grade');
   lista.forEach(({ e, motivo }) => {
-    const [a, m, d] = e.d.split('-');
-    const c = el('a', 'pass-carimbo gosto-card'); c.href = '/agenda/?dia=' + e.d;
-    c.appendChild(el('span', 'pass-dia', d + ' ' + MES[+m - 1]));
-    c.appendChild(el('strong', null, e.t));
-    c.appendChild(el('small', null, [CATN[e.c], e.b].filter(Boolean).join(' · ')));
-    if (motivo.length) c.appendChild(el('small', 'gosto-pq', 'Porque ' + motivo.slice(0, 2).join(' e ')));
+    const [, m, d] = e.d.split('-');
+    const c = el('a', 'rec-card'); c.href = '/agenda/?dia=' + e.d;
+    const foto = el('div', 'rec-foto');
+    if (e.f) { const im = el('img'); im.src = e.f; im.alt = ''; im.loading = 'lazy'; foto.appendChild(im); }
+    else foto.classList.add('sem');
+    foto.appendChild(el('span', 'rec-cat', CATN[e.c] || 'Evento'));
+    foto.appendChild(el('span', 'rec-data', d + ' ' + MES[+m - 1]));
+    c.appendChild(foto);
+    const corpo = el('div', 'rec-corpo');
+    corpo.appendChild(el('strong', null, e.t));
+    const onde = [e.l, e.b].filter(Boolean).join(' · ');
+    if (onde) corpo.appendChild(el('small', 'rec-onde', onde));
+    const linha = el('div', 'rec-linha');
+    const preco = e.p ? e.p : (ehGratis(e) ? 'Grátis' : 'Valor no site');
+    linha.appendChild(el('span', 'rec-preco' + (ehGratis(e) ? ' gratis' : ''), preco));
+    if (e.q) linha.appendChild(el('span', 'rec-hora', e.q));
+    corpo.appendChild(linha);
+    if (motivo.length) corpo.appendChild(el('small', 'rec-pq', 'Porque ' + motivo.slice(0, 2).join(' e ')));
+    c.appendChild(corpo);
     caixa.appendChild(c);
   });
 }
 async function carregaGostos(usuario) {
   try { const s = await getDoc(doc(db, 'gostos', usuario.uid)); gostos = s.exists() ? s.data() : null; } catch (e) { gostos = null; }
-  $('#gostos-editar').textContent = gostos ? 'Mudar minhas respostas' : 'Responder 3 perguntas rápidas';
-  if (gostos) $('#gostos-intro').textContent = 'Eventos que combinam com você, pelos seus gostos e pelos carimbos que você já tem.';
+  if ($('#gostos-editar')) $('#gostos-editar').textContent = gostos ? 'Mudar minhas respostas' : 'Responder 3 perguntas rápidas';
+  if (gostos && $('#gostos-intro')) $('#gostos-intro').textContent = 'Eventos que combinam com você, pelos seus gostos e pelos carimbos que você já tem.';
 }
-$('#gostos-editar').addEventListener('click', () => {
+if ($('#gostos-editar')) $('#gostos-editar').addEventListener('click', () => {
   const f = $('#gostos-form'); f.hidden = !f.hidden;
   if (!f.hidden && gostos) {
     f.querySelectorAll('[name=gcat]').forEach(i => { i.checked = gostos.cats.includes(i.value); });
@@ -117,7 +136,7 @@ $('#gostos-editar').addEventListener('click', () => {
     f.querySelectorAll('[name=gpreco]').forEach(i => { i.checked = i.value === gostos.preco; });
   }
 });
-$('#gostos-form').addEventListener('submit', async ev => {
+if ($('#gostos-form')) $('#gostos-form').addEventListener('submit', async ev => {
   ev.preventDefault();
   const { usuario } = sessao(); const erro = $('#gostos-erro'); erro.textContent = '';
   const f = ev.target;
@@ -125,8 +144,8 @@ $('#gostos-form').addEventListener('submit', async ev => {
   if (!g.cats.length) { erro.textContent = 'Escolha pelo menos um tipo de evento.'; return; }
   try {
     await setDoc(doc(db, 'gostos', usuario.uid), { ...g, ...(gostos && gostos.freq ? { freq: gostos.freq } : {}), uid: usuario.uid, atualizadoEm: serverTimestamp() });
-    gostos = g; f.hidden = true; $('#gostos-editar').textContent = 'Mudar minhas respostas';
-    $('#gostos-intro').textContent = 'Eventos que combinam com você, pelos seus gostos e pelos carimbos que você já tem.';
+    gostos = g; f.hidden = true; if ($('#gostos-editar')) $('#gostos-editar').textContent = 'Mudar minhas respostas';
+    if ($('#gostos-intro')) $('#gostos-intro').textContent = 'Eventos que combinam com você, pelos seus gostos e pelos carimbos que você já tem.';
     desenhaSugestoes(meusCarimbos);
   } catch (e) { erro.textContent = 'Não deu para salvar agora. Tente de novo.'; }
 });
