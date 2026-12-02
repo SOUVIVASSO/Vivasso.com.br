@@ -491,55 +491,125 @@ def monta_passaporte():
 
 
 def monta_conta():
-    corpo = """  <section class="blog-head">
-    <div class="wrap">
-      <p class="eyebrow">Seu espaço</p>
-      <h1>Minha <span class="hl-serif">conta</span></h1>
-      <p>Seus dados, seus eventos e o seu passaporte, tudo num lugar só.</p>
+    corpo = """  <section class="conta-app">
+    <div class="conta-entrar" id="conta-login" hidden>
+      <h1>Minha conta</h1>
+      <p>Entre para ver o seu perfil, o seu passaporte e os seus eventos.</p>
+      <button type="button" class="com-btn" id="conta-login-btn">Entrar</button>
     </div>
-  </section>
-  <section class="blog-list">
-    <div class="wrap pub-wrap conta-wrap">
-      <div class="pub-login" id="conta-login">
-        <h2>Entre para ver a sua conta</h2>
-        <p>Entre com o Google, o Facebook ou o seu e-mail.</p>
-        <button type="button" class="com-btn" id="conta-login-btn">Entrar</button>
-      </div>
-      <div id="conta-corpo" hidden>
-        <div class="conta-perfil">
-          <div class="conta-foto" id="conta-foto"></div>
-          <div class="conta-dados">
-            <strong id="conta-nome"></strong>
-            <span id="conta-email"></span>
-            <span id="conta-jeitos"></span>
-            <div class="conta-foto-bt">
-              <label class="com-btn com-btn-claro com-btn-peq">Trocar foto<input type="file" id="conta-arq" accept="image/*" hidden></label>
-              <button type="button" class="com-link" id="conta-tirafoto" hidden>Remover foto</button>
+    <div class="conta-layout" id="conta-corpo" hidden>
+      <aside class="conta-lado" aria-label="Menu da conta">
+        <div class="conta-quem">
+          <div class="conta-foto-peq" id="conta-foto-peq"></div>
+          <div><strong id="conta-lado-nome"></strong><small id="conta-lado-email"></small></div>
+        </div>
+        <nav class="conta-menu" id="conta-menu">
+          <button type="button" data-p="perfil"><i>&#9786;</i><span>Meu perfil</span></button>
+          <button type="button" data-p="passaporte"><i>&#10022;</i><span>Meu passaporte</span></button>
+          <button type="button" data-p="recomendacoes"><i>&#9733;</i><span>Recomendações</span></button>
+          <button type="button" data-p="eventos"><i>&#9776;</i><span>Meus eventos</span></button>
+          <button type="button" data-p="vincular"><i>&#8734;</i><span>Contas vinculadas</span></button>
+          <button type="button" data-p="organizar" id="menu-organizar" hidden><i>&#9873;</i><span>Para organizadoras</span></button>
+          <button type="button" class="conta-sair-mob" id="conta-sair-mob"><span>Sair</span></button>
+        </nav>
+        <div class="conta-lado-fim">
+          <a href="/agenda/"><i>&#8592;</i><span>Voltar ao Calendário</span></a>
+          <button type="button" id="conta-sair"><i>&#8594;</i><span>Sair</span></button>
+        </div>
+      </aside>
+      <div class="conta-conteudo">
+        <p class="pub-erro" id="conta-msg" role="status"></p>
+
+        <section class="conta-painel" id="p-perfil">
+          <h2>Meu perfil</h2>
+          <div class="conta-bloco conta-perfil">
+            <div class="conta-foto" id="conta-foto"></div>
+            <div class="conta-dados">
+              <strong id="conta-nome"></strong>
+              <span id="conta-email"></span>
+              <span id="conta-jeitos"></span>
+              <div class="conta-foto-bt">
+                <label class="com-btn com-btn-claro com-btn-peq">Trocar foto<input type="file" id="conta-arq" accept="image/*" hidden></label>
+                <button type="button" class="com-link" id="conta-tirafoto" hidden>Remover foto</button>
+              </div>
             </div>
           </div>
-        </div>
-        <form class="conta-form" id="conta-form">
-          <label for="conta-apelido">Como você quer ser chamada(o)</label>
-          <div class="conta-linha"><input id="conta-apelido" type="text" maxlength="40" autocomplete="nickname"><button type="submit" class="com-btn com-btn-peq">Salvar nome</button></div>
-          <p class="pub-nota">Esse é o nome que aparece nos seus comentários novos. Comentários antigos continuam com o nome da época.</p>
-        </form>
-        <p class="pub-erro" id="conta-msg" role="status"></p>
-        <div class="conta-grade">
-          <a class="conta-card" href="/passaporte/"><b>Meu passaporte</b><span>Carimbos, nível e sugestões para você</span></a>
-          <button class="conta-card" type="button" id="conta-eventos"><b>Meus eventos</b><span>Onde eu vou, o que me interessa e meus comentários</span></button>
-          <button class="conta-card" type="button" id="conta-vincular"><b>Vincular contas</b><span>Google, Facebook e e-mail na mesma conta</span></button>
-          <a class="conta-card" href="/publique/"><b>Publique seu evento</b><span>Para quem organiza eventos</span></a>
-          <a class="conta-card" id="conta-admin" href="/admin/" hidden><b>Administração</b><span>Só para a equipe da Vivasso</span></a>
-        </div>
-        <div class="conta-fim">
-          <button type="button" class="com-btn com-btn-claro" id="conta-sair">Sair</button>
-          <button type="button" class="com-link conta-apagar" id="conta-apagar">Apagar minha conta</button>
-        </div>
+          <form class="conta-bloco conta-form" id="conta-form">
+            <h3>Nome</h3>
+            <label for="conta-apelido">Como você quer ser chamada(o)</label>
+            <div class="conta-linha"><input id="conta-apelido" type="text" maxlength="40" autocomplete="nickname"><button type="submit" class="com-btn com-btn-peq">Salvar</button></div>
+            <p class="pub-nota">Aparece nos seus comentários novos. Os antigos mantêm o nome da época.</p>
+          </form>
+          <div class="conta-bloco">
+            <h3>Tipo de conta</h3>
+            <div class="com-tipos" id="conta-tipos">
+              <label class="com-tipo"><input type="radio" name="conta-tipo" value="pessoa"><span><b>Pessoa</b><small>Curto eventos e quero saber o que rola</small></span></label>
+              <label class="com-tipo"><input type="radio" name="conta-tipo" value="organizadora"><span><b>Empresa ou organizadora</b><small>Quero divulgar os meus eventos</small></span></label>
+            </div>
+          </div>
+          <div class="conta-bloco conta-perigo">
+            <h3>Apagar conta</h3>
+            <p>Apaga o seu perfil, os seus "eu vou", o seu passaporte, as suas preferências e os seus comentários. Não tem volta.</p>
+            <button type="button" class="com-btn com-btn-perigo com-btn-peq" id="conta-apagar">Apagar minha conta</button>
+          </div>
+        </section>
+
+        <section class="conta-painel" id="p-passaporte" hidden>
+          <h2>Meu passaporte</h2>
+          <div class="pass-nivel" id="pass-nivel"></div>
+          <h3 class="pass-tit">Meus carimbos</h3>
+          <div class="pass-grade" id="pass-grade"></div>
+          <p class="pub-nota" id="pass-vazio" hidden>Seu passaporte ainda está em branco. Abra o Calendário, ache um evento que você foi e toque em "Eu fui".</p>
+          <p><a class="com-btn com-btn-peq" href="/agenda/" style="display:inline-block;text-decoration:none">Ver o Calendário</a></p>
+          <p class="pub-nota">O carimbo funciona na confiança: marque só os eventos em que você esteve de verdade. Só você vê o seu passaporte.</p>
+        </section>
+
+        <section class="conta-painel" id="p-recomendacoes" hidden>
+          <h2>Recomendações para mim</h2>
+          <div class="gostos" id="gostos">
+            <h2>Para você</h2>
+            <p class="pub-nota" id="gostos-intro">Conte o que você curte e a gente separa os próximos eventos de Fortaleza para o seu jeito. Só você vê as suas respostas.</p>
+            <div class="gostos-sugestoes" id="gostos-sug" hidden></div>
+            <button type="button" class="com-btn com-btn-claro" id="gostos-editar">Responder 3 perguntas rápidas</button>
+            <form class="gostos-form" id="gostos-form" hidden>
+              <fieldset><legend>O que você curte?</legend>
+                <div class="gosto-grade"><label class="gosto-op"><input type="checkbox" name="gcat" value="movimento"> Bem-estar</label><label class="gosto-op"><input type="checkbox" name="gcat" value="mente"> Mente e emoção</label><label class="gosto-op"><input type="checkbox" name="gcat" value="comer-bem"> Gastronomia</label><label class="gosto-op"><input type="checkbox" name="gcat" value="passeios"> Palco e Música</label><label class="gosto-op"><input type="checkbox" name="gcat" value="encontros"> Feiras e Família</label></div>
+              </fieldset>
+              <fieldset><legend>Quando você costuma sair?</legend>
+                <label class="gosto-op"><input type="radio" name="gdias" value="semana"> Durante a semana</label>
+                <label class="gosto-op"><input type="radio" name="gdias" value="fimsemana"> Fim de semana</label>
+                <label class="gosto-op"><input type="radio" name="gdias" value="tanto" checked> Tanto faz</label>
+              </fieldset>
+              <fieldset><legend>Quanto quer gastar?</legend>
+                <label class="gosto-op"><input type="radio" name="gpreco" value="gratis"> Só eventos grátis</label>
+                <label class="gosto-op"><input type="radio" name="gpreco" value="qualquer" checked> Qualquer valor</label>
+              </fieldset>
+              <p class="pub-erro" id="gostos-erro" role="alert"></p>
+              <button type="submit" class="com-btn" id="gostos-salvar">Salvar e ver sugestões</button>
+            </form>
+          </div>
+        </section>
+
+        <section class="conta-painel" id="p-eventos" hidden>
+          <h2>Meus eventos</h2>
+          <div class="meus" id="conta-meus"></div>
+        </section>
+
+        <section class="conta-painel" id="p-vincular" hidden>
+          <h2>Contas vinculadas</h2>
+          <div class="conta-bloco" id="conta-vinc"></div>
+        </section>
+
+        <section class="conta-painel" id="p-organizar" hidden>
+          <h2>Para organizadoras</h2>
+          <div class="conta-bloco" id="conta-org"></div>
+        </section>
       </div>
     </div>
   </section>
+  <script type="module" src="/js/passaporte.js?v=""" + VERSAO + """"></script>
   <script type="module" src="/js/conta.js?v=""" + VERSAO + """"></script>"""
-    return pagina("Minha conta", "Sua conta na Vivasso: perfil, passaporte, eventos e contas vinculadas.", corpo, "/conta/", body_class="inner")
+    return pagina("Minha conta", "Sua conta na Vivasso: perfil, passaporte, eventos e contas vinculadas.", corpo, "/conta/", body_class="inner conta-pag")
 
 
 def monta_publique():

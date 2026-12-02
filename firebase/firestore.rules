@@ -17,7 +17,8 @@ service cloud.firestore {
     match /usuarios/{uid} {
       allow read: if dono(uid) || admin();
       allow create: if dono(uid)
-        && request.resource.data.keys().hasOnly(['apelido', 'email', 'maior18', 'consentiuEm', 'criadoEm'])
+        && request.resource.data.keys().hasOnly(['apelido', 'email', 'maior18', 'consentiuEm', 'criadoEm', 'tipo'])
+        && (!('tipo' in request.resource.data) || request.resource.data.tipo in ['pessoa', 'organizadora'])
         && request.resource.data.email == request.auth.token.email
         && !bloqueado()
         && apelidoValido(request.resource.data.apelido)
@@ -25,7 +26,8 @@ service cloud.firestore {
         && request.resource.data.consentiuEm == request.time
         && request.resource.data.criadoEm == request.time;
       allow update: if dono(uid)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['apelido', 'ultimoComentario', 'foto'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['apelido', 'ultimoComentario', 'foto', 'tipo'])
+        && (!('tipo' in request.resource.data) || request.resource.data.tipo in ['pessoa', 'organizadora'])
         && apelidoValido(request.resource.data.apelido)
         && (!('foto' in request.resource.data) || (request.resource.data.foto is string && request.resource.data.foto.size() <= 60000));
       allow delete: if dono(uid) || admin();

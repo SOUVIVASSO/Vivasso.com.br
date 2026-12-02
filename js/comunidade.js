@@ -67,7 +67,7 @@ export async function salvaPerfil(campos) {
   perfil = { ...perfil, ...campos };
   desenhaConta();
 }
-export { abreMeusEventos, abreVincular, apagarConta };
+export { abreMeusEventos, abreVincular, apagarConta, preencheMeusEventos, montaVincular };
 export const sessao = () => ({ usuario, perfil, pronto });
 function desenhaConta() {
   setTimeout(() => document.dispatchEvent(new Event('vivasso:conta')), 0);
@@ -126,15 +126,9 @@ function abreModal(etapa, depois) {
     const bTenho = el('button', { class: 'com-aba', type: 'button', texto: 'Já tenho conta' });
     caixa.appendChild(el('div', { class: 'com-abas' }, bCriar, bTenho));
     const campo = (tipo, ph, auto, max) => el('input', { type: tipo, placeholder: ph, 'aria-label': ph, autocomplete: auto, maxlength: String(max || 120) });
-    const fNome = campo('text', 'Seu apelido', 'nickname', 40);
     const fMail = campo('email', 'Seu e-mail', 'email', 120);
     const fSenha = campo('password', 'Senha (mínimo 8 caracteres)', 'new-password', 60);
-    const e18 = el('input', { type: 'checkbox', id: 'com-e18' });
-    const epol = el('input', { type: 'checkbox', id: 'com-epol' });
-    const l18 = el('label', { class: 'com-chk' }, e18, ' Tenho 18 anos ou mais.');
-    const lpol = el('label', { class: 'com-chk' }, epol, ' Li e aceito a ',
-      el('a', { href: '/privacidade/', target: '_blank', rel: 'noopener', texto: 'Política de Privacidade' }), ' e os ',
-      el('a', { href: '/termos/', target: '_blank', rel: 'noopener', texto: 'Termos de Uso' }), '.');
+    const nota = el('p', { class: 'com-nota', texto: 'No próximo passo você escolhe o apelido e conta o que curte.' });
     const esqueci = el('button', { class: 'com-link com-esqueci', type: 'button', texto: 'Esqueci minha senha', onclick: async () => {
       erro.textContent = '';
       const m = fMail.value.trim();
@@ -142,19 +136,19 @@ function abreModal(etapa, depois) {
       try { await sendPasswordResetEmail(auth, m); erro.textContent = 'Se esse e-mail tiver conta, enviamos um link para criar uma nova senha. Olhe também o spam.'; }
       catch (e) { erro.textContent = msgErro(e); }
     } });
-    const enviar = el('button', { class: 'com-btn', type: 'button', texto: 'Criar minha conta' });
+    const enviar = el('button', { class: 'com-btn', type: 'button', texto: 'Continuar' });
     function ajusta() {
       const criar = modo === 'criar';
       bCriar.classList.toggle('on', criar); bTenho.classList.toggle('on', !criar);
-      fNome.hidden = !criar; l18.hidden = !criar; lpol.hidden = !criar; esqueci.hidden = criar;
+      nota.hidden = !criar; esqueci.hidden = criar;
       fSenha.setAttribute('autocomplete', criar ? 'new-password' : 'current-password');
       fSenha.setAttribute('placeholder', criar ? 'Senha (mínimo 8 caracteres)' : 'Sua senha');
-      enviar.textContent = criar ? 'Criar minha conta' : 'Entrar';
+      enviar.textContent = criar ? 'Continuar' : 'Entrar';
       erro.textContent = '';
     }
     bCriar.onclick = () => { modo = 'criar'; ajusta(); };
     bTenho.onclick = () => { modo = 'entrar'; ajusta(); };
-    [fNome, fMail, fSenha, l18, lpol, esqueci, enviar].forEach(x => caixa.appendChild(x));
+    [fMail, fSenha, nota, esqueci, enviar].forEach(x => caixa.appendChild(x));
     enviar.addEventListener('click', async () => {
       erro.textContent = '';
       const mail = fMail.value.trim(), senha = fSenha.value;
@@ -167,17 +161,10 @@ function abreModal(etapa, depois) {
           if (perfil) { fechaModal(); if (depois) depois(); } else abreModal('perfil', depois);
           return;
         }
-        const nome = fNome.value.trim().replace(/\s+/g, ' ');
-        if (nome.length < 2 || nome.length > 40) { erro.textContent = 'O apelido precisa ter de 2 a 40 letras.'; return; }
         if (senha.length < 8) { erro.textContent = 'Escolha uma senha com pelo menos 8 caracteres.'; return; }
-        if (!e18.checked || !epol.checked) { erro.textContent = 'Marque as duas caixas para continuar.'; return; }
         const cred = await createUserWithEmailAndPassword(auth, mail, senha);
         usuario = cred.user;
-        await setDoc(doc(db, 'usuarios', cred.user.uid), { apelido: nome, email: cred.user.email, maior18: true, consentiuEm: serverTimestamp(), criadoEm: serverTimestamp() });
-        try { await sendEmailVerification(cred.user); } catch (e) { /* sem problema */ }
-        await carregaPerfil();
-        atualizaTudo(); fechaModal(); if (depois) depois();
-        alert('Conta criada! Enviamos um e-mail para confirmar o seu endereço. Olhe também o spam.');
+        abreModal('perfil', depois);
       } catch (e) { erro.textContent = msgErro(e); }
       finally { enviar.disabled = false; }
     });
@@ -188,9 +175,22 @@ function abreModal(etapa, depois) {
     const ap = el('input', { type: 'text', maxlength: '40', value: sugestao, 'aria-label': 'Apelido', placeholder: 'Seu apelido' });
     const c18 = el('input', { type: 'checkbox', id: 'com-18' });
     const cpol = el('input', { type: 'checkbox', id: 'com-pol' });
+    caixa.classList.add('com-passo');
     caixa.appendChild(el('h3', { texto: 'Falta só um passo' }));
-    caixa.appendChild(el('p', { texto: 'Escolha o apelido que as outras pessoas vão ver nos seus comentários.' }));
+    caixa.appendChild(el('p', { texto: 'Conte um pouco sobre você. Assim a gente já mostra o que combina.' }));
+    caixa.appendChild(el('label', { class: 'com-rot', texto: 'Apelido (aparece nos seus comentários)' }));
     caixa.appendChild(ap);
+    caixa.appendChild(el('label', { class: 'com-rot', texto: 'Você é' }));
+    const rP = el('input', { type: 'radio', name: 'com-tipo', value: 'pessoa', checked: '' });
+    const rO = el('input', { type: 'radio', name: 'com-tipo', value: 'organizadora' });
+    caixa.appendChild(el('div', { class: 'com-tipos' },
+      el('label', { class: 'com-tipo' }, rP, el('span', null, el('b', { texto: 'Pessoa' }), el('small', { texto: 'Curto eventos e quero saber o que rola' }))),
+      el('label', { class: 'com-tipo' }, rO, el('span', null, el('b', { texto: 'Empresa ou organizadora' }), el('small', { texto: 'Quero divulgar os meus eventos' })))));
+    caixa.appendChild(el('label', { class: 'com-rot', texto: 'O que você curte? (pode marcar vários)' }));
+    const CATS = [['movimento', 'Bem-estar'], ['mente', 'Mente e emoção'], ['comer-bem', 'Gastronomia'], ['passeios', 'Palco e Música'], ['encontros', 'Feiras e Família']];
+    const chips = el('div', { class: 'com-chips' });
+    const caixas = CATS.map(([v, n]) => { const c = el('input', { type: 'checkbox', value: v }); chips.appendChild(el('label', { class: 'com-chip' }, c, el('span', { texto: n }))); return c; });
+    caixa.appendChild(chips);
     caixa.appendChild(el('label', { class: 'com-chk' }, c18, ' Tenho 18 anos ou mais.'));
     const pol = el('label', { class: 'com-chk' }, cpol, ' Li e aceito a ',
       el('a', { href: '/privacidade/', target: '_blank', rel: 'noopener', texto: 'Política de Privacidade' }), ' e os ',
@@ -201,10 +201,16 @@ function abreModal(etapa, depois) {
       const nome = ap.value.trim().replace(/\s+/g, ' ');
       if (nome.length < 2 || nome.length > 40) { erro.textContent = 'O apelido precisa ter de 2 a 40 letras.'; return; }
       if (!c18.checked || !cpol.checked) { erro.textContent = 'Marque as duas caixas para continuar.'; return; }
+      const tipo = rO.checked ? 'organizadora' : 'pessoa';
+      const cats = caixas.filter(c => c.checked).map(c => c.value);
       try {
-        await setDoc(doc(db, 'usuarios', usuario.uid), { apelido: nome, email: usuario.email, maior18: true, consentiuEm: serverTimestamp(), criadoEm: serverTimestamp() });
-        perfil = { apelido: nome };
-        desenhaConta(); fechaModal(); atualizaTudo(); if (depois) depois();
+        await setDoc(doc(db, 'usuarios', usuario.uid), { apelido: nome, email: usuario.email, maior18: true, tipo, consentiuEm: serverTimestamp(), criadoEm: serverTimestamp() });
+        perfil = { apelido: nome, foto: '', tipo };
+        if (cats.length) { try { await setDoc(doc(db, 'gostos', usuario.uid), { cats, dias: 'tanto', preco: 'qualquer', uid: usuario.uid, atualizadoEm: serverTimestamp() }); } catch (e) { /* segue sem os gostos */ } }
+        try { if (!usuario.emailVerified && (usuario.providerData || []).some(p => p.providerId === 'password')) await sendEmailVerification(usuario); } catch (e) {}
+        desenhaConta(); fechaModal(); atualizaTudo();
+        if (tipo === 'organizadora' && !depois) { location.href = '/conta/#organizar'; return; }
+        if (depois) depois();
       } catch (e) { erro.textContent = msgErro(e); }
     } }));
     caixa.appendChild(erro);
@@ -218,7 +224,7 @@ async function carregaPerfil() {
   if (!usuario) return;
   try {
     const s = await getDoc(doc(db, 'usuarios', usuario.uid));
-    if (s.exists()) perfil = { apelido: s.data().apelido, foto: s.data().foto || '' };
+    if (s.exists()) perfil = { apelido: s.data().apelido, foto: s.data().foto || '', tipo: s.data().tipo || 'pessoa' };
   } catch (e) { /* sem perfil ainda */ }
   desenhaConta();
 }
@@ -230,11 +236,16 @@ function abreVincular() {
   const caixa = el('div', { class: 'com-caixa', role: 'dialog', 'aria-modal': 'true' });
   const fundo = el('div', { class: 'com-modal' }, caixa);
   fundo.addEventListener('click', e => { if (e.target === fundo) fechaModal(); });
+  montaVincular(caixa, true);
+  document.body.appendChild(fundo);
+  document.body.classList.add('com-aberto');
+}
+function montaVincular(caixa, comFechar) {
   const aviso = el('p', { class: 'com-erro', role: 'alert' });
   function desenha() {
     caixa.textContent = '';
-    caixa.appendChild(el('button', { class: 'com-x', type: 'button', 'aria-label': 'Fechar', texto: '×', onclick: fechaModal }));
-    caixa.appendChild(el('h3', { texto: 'Vincular contas' }));
+    if (comFechar) caixa.appendChild(el('button', { class: 'com-x', type: 'button', 'aria-label': 'Fechar', texto: '×', onclick: fechaModal }));
+    if (comFechar) caixa.appendChild(el('h3', { texto: 'Vincular contas' }));
     caixa.appendChild(el('p', { texto: 'Vincule outros jeitos de entrar à sua conta. Assim, se um dia você entrar por outro botão, o site sabe que é você, com os mesmos "eu vou", Passaporte e comentários.' }));
     const ligados = (auth.currentUser.providerData || []).map(p => p.providerId);
     const itens = [
@@ -290,8 +301,6 @@ function abreVincular() {
     caixa.appendChild(aviso);
   }
   desenha();
-  document.body.appendChild(fundo);
-  document.body.classList.add('com-aberto');
 }
 
 // ---------------------------------------------------------------- apagar conta
@@ -333,7 +342,11 @@ async function abreMeusEventos() {
   caixa.appendChild(corpo);
   document.body.appendChild(fundo);
   document.body.classList.add('com-aberto');
-
+  preencheMeusEventos(corpo);
+}
+async function preencheMeusEventos(corpo) {
+  corpo.textContent = '';
+  corpo.appendChild(el('p', { class: 'com-carregando', texto: 'Carregando...' }));
   const mapa = {};
   let todos = [];
   try { const r = await fetch('/eventos.json'); todos = await r.json(); todos.forEach(e => { mapa[e.i] = e; }); } catch (e) { /* sem nomes, mostra o codigo */ }

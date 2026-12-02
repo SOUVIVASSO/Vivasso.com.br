@@ -28,9 +28,9 @@ let meusCarimbos = [];
 async function atualiza() {
   const { usuario, perfil } = sessao();
   const logada = !!(usuario && perfil);
-  $('#pass-login').hidden = logada;
-  $('#pass-corpo').hidden = !logada;
-  $('#pass-login-btn').textContent = !usuario ? 'Entrar' : 'Terminar cadastro';
+  if ($('#pass-login')) $('#pass-login').hidden = logada;
+  if ($('#pass-corpo')) $('#pass-corpo').hidden = !logada;
+  if ($('#pass-login-btn')) $('#pass-login-btn').textContent = !usuario ? 'Entrar' : 'Terminar cadastro';
   if (!logada || ultimo === usuario.uid) return;
   ultimo = usuario.uid;
   const mapa = await carregaEventos();
@@ -132,5 +132,5 @@ $('#gostos-form').addEventListener('submit', async ev => {
 });
 
 document.addEventListener('vivasso:conta', atualiza);
-$('#pass-login-btn').addEventListener('click', () => abrirEntrar());
+if ($('#pass-login-btn')) $('#pass-login-btn').addEventListener('click', () => abrirEntrar());
 atualiza();
