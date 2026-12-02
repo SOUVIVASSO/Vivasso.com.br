@@ -504,12 +504,12 @@ def monta_conta():
           <div><strong id="conta-lado-nome"></strong><small id="conta-lado-email"></small></div>
         </div>
         <nav class="conta-nl" id="conta-menu">
-          <button type="button" data-p="perfil"><i>&#9786;</i><span>Meu perfil</span></button>
-          <button type="button" data-p="passaporte"><i>&#10022;</i><span>Meu passaporte</span></button>
-          <button type="button" data-p="recomendacoes"><i>&#9733;</i><span>Recomendações</span></button>
-          <button type="button" data-p="eventos"><i>&#9776;</i><span>Meus eventos</span></button>
-          <button type="button" data-p="vincular"><i>&#8734;</i><span>Contas vinculadas</span></button>
-          <button type="button" data-p="organizar" id="menu-organizar" hidden><i>&#9873;</i><span>Para organizadoras</span></button>
+          <button type="button" data-p="perfil"><span>Meu perfil</span></button>
+          <button type="button" data-p="passaporte"><span>Meu passaporte</span></button>
+          <button type="button" data-p="recomendacoes"><span>Recomendações</span></button>
+          <button type="button" data-p="eventos"><span>Meus eventos</span></button>
+          <button type="button" data-p="vincular"><span>Contas vinculadas</span></button>
+          <button type="button" data-p="organizar" id="menu-organizar" hidden><span>Para organizadoras</span></button>
         </nav>
       </aside>
       <div class="conta-conteudo">
