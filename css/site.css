@@ -1468,3 +1468,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:non
 .hero-centro .hero-logo{width:clamp(250px,31vw,420px);margin:0 auto}
 .hero-slogan{display:block;width:clamp(190px,24vw,330px);height:auto;margin:14px auto 0}
 @media (max-width:900px){.hero-centro .hero-logo{width:min(74vw,300px)}.hero-slogan{width:min(58vw,240px);margin-top:12px}}
+
+/* CATEGORIA sem caixa: negrito, na cor do texto de baixo e mais perto dele */
+.hero-centro .hero-selo{background:none;border:0;padding:0;border-radius:0;box-shadow:none;text-shadow:none;color:rgba(247,239,227,.92);font-weight:700;font-size:clamp(15px,1.3vw,17px);letter-spacing:.01em;text-transform:none;margin:20px 0 6px}
+.hero-centro .lead{margin-top:0}
