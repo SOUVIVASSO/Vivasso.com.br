@@ -1472,3 +1472,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:non
 /* CATEGORIA sem caixa: negrito, na cor do texto de baixo e mais perto dele */
 .hero-centro .hero-selo{background:none;border:0;padding:0;border-radius:0;box-shadow:none;text-shadow:none;color:rgba(247,239,227,.92);font-weight:700;font-size:clamp(15px,1.3vw,17px);letter-spacing:.01em;text-transform:none;margin:20px 0 6px}
 .hero-centro .lead{margin-top:0}
+
+/* Topo: categoria e texto um pouco menores */
+.hero-centro .hero-selo{font-size:clamp(14px,1.15vw,16px)}
+.hero-centro .lead{font-size:clamp(14px,1.1vw,15.5px)}
