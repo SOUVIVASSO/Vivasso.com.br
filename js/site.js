@@ -566,3 +566,25 @@
     });
   });
 })();
+
+// avaliacoes do Google: carrossel que se arrasta com o mouse e tem setas
+(function () {
+  document.querySelectorAll('.depo-carrossel').forEach(function (car) {
+    var tr = car.querySelector('.depo-trilho');
+    if (!tr) return;
+    var baixo = false, moveu = false, x0 = 0, s0 = 0;
+    tr.addEventListener('mousedown', function (e) { baixo = true; moveu = false; x0 = e.clientX; s0 = tr.scrollLeft; });
+    window.addEventListener('mousemove', function (e) {
+      if (!baixo) return;
+      var d = e.clientX - x0;
+      if (Math.abs(d) > 4) { moveu = true; tr.classList.add('arrasta'); }
+      if (moveu) tr.scrollLeft = s0 - d;
+    });
+    window.addEventListener('mouseup', function () { baixo = false; tr.classList.remove('arrasta'); });
+    tr.addEventListener('click', function (e) { if (moveu) { e.preventDefault(); e.stopPropagation(); moveu = false; } }, true);
+    var passo = function () { return Math.max(tr.clientWidth * 0.8, 300); };
+    var a = car.querySelector('.depo-ant'), p = car.querySelector('.depo-prox');
+    if (a) a.addEventListener('click', function () { tr.scrollBy({ left: -passo(), behavior: 'smooth' }); });
+    if (p) p.addEventListener('click', function () { tr.scrollBy({ left: passo(), behavior: 'smooth' }); });
+  });
+})();

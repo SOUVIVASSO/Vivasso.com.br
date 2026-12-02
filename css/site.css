@@ -2066,3 +2066,21 @@ body.inner .nav .notif-btn,.nav.scrolled .notif-btn{color:var(--ink)}
 .depo-avalie p{flex:1 1 320px;margin:0;font-size:17px;line-height:1.5}
 .depo-todas{font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:4px;color:var(--ink)}
 @media (min-width:901px){.depo-grade{grid-template-columns:1fr 1.25fr;align-items:stretch}.depo-card:nth-child(1){grid-column:1;grid-row:1}.depo-card:nth-child(3){grid-column:1;grid-row:2}.depo-card:nth-child(2){grid-column:2;grid-row:1 / span 2}}
+
+/* AVALIACOES DO GOOGLE: carrossel, cards do mesmo tamanho */
+.depo-titulo{display:flex;align-items:center;flex-wrap:wrap;gap:.3em .35em}
+.depo-logo{height:.95em;width:auto;display:block;margin-top:.04em}
+.depo-carrossel{position:relative;margin-top:22px}
+.depo-trilho{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 16px;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-overflow-scrolling:touch}
+.depo-trilho.arrasta{cursor:grabbing;scroll-snap-type:none}
+.depo-trilho .depo-card{flex:0 0 min(340px,82vw);height:310px;display:flex;flex-direction:column;padding:30px 26px 22px;scroll-snap-align:start;grid-column:auto;grid-row:auto}
+.depo-trilho .depo-card blockquote{flex:1;min-height:0;overflow:hidden;margin:32px 0 10px;font-size:16px;line-height:1.55;-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}
+.depo-trilho .depo-card blockquote p{margin:0 0 10px}
+.depo-mais{align-self:flex-start;margin-bottom:12px;font-size:13px;color:#6b6478;text-decoration:underline;text-underline-offset:3px}
+.depo-mais:hover{color:var(--ink)}
+.depo-trilho .depo-card figcaption{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:auto}
+.depo-est{color:#f2a900;font-size:13px;letter-spacing:1px;white-space:nowrap}
+.depo-seta{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:var(--ink);color:#fff;font-size:26px;line-height:1;cursor:pointer;z-index:3;box-shadow:0 6px 18px rgba(22,19,31,.25)}
+.depo-ant{left:-14px}.depo-prox{right:-14px}
+@media (max-width:760px){.depo-seta{display:none}.depo-trilho .depo-card{height:330px}}
+.depo-logo{height:.74em;margin-top:.02em}
