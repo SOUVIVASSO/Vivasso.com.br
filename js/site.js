@@ -490,3 +490,66 @@
   poe(); window.addEventListener('resize', poe); window.addEventListener('load', poe);
   if (window.ResizeObserver) new ResizeObserver(poe).observe(nav);
 })();
+
+
+/* Marcas participantes do Soul: faixa que anda sozinha, pode ser arrastada; clicar numa marca abre todas */
+(function () {
+  var linhas = document.querySelectorAll('.sp-marcas-linha');
+  if (!linhas.length) return;
+  var modal = null;
+  function abre(trilho, alvo) {
+    if (!modal) {
+      modal = document.createElement('div'); modal.className = 'mm-fundo'; modal.hidden = true;
+      modal.setAttribute('role', 'dialog'); modal.setAttribute('aria-modal', 'true');
+      modal.innerHTML = '<div class="mm-caixa"><button type="button" class="mm-x" aria-label="Fechar">×</button><h3>Marcas participantes desta edição</h3><div class="mm-grade"></div></div>';
+      document.body.appendChild(modal);
+      var fecha = function () { modal.hidden = true; document.body.style.overflow = ''; };
+      modal.addEventListener('click', function (e) { if (e.target === modal || e.target.className === 'mm-x') fecha(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !modal.hidden) fecha(); });
+    }
+    var grade = modal.querySelector('.mm-grade'); grade.innerHTML = '';
+    trilho.querySelectorAll('span:not([aria-hidden])').forEach(function (s) {
+      var c = s.cloneNode(true);
+      if (alvo && s === alvo) c.className = 'mm-destaque';
+      grade.appendChild(c);
+    });
+    modal.hidden = false; document.body.style.overflow = 'hidden';
+  }
+  function tx(el) {
+    var m = getComputedStyle(el).transform.match(/matrix\(([^)]+)\)/);
+    return m ? (parseFloat(m[1].split(',')[4]) || 0) : 0;
+  }
+  linhas.forEach(function (linha) {
+    var tr = linha.firstElementChild;
+    var dur = parseFloat(getComputedStyle(tr).animationDuration) || 40;
+    var arrasta = false, moveu = false, x0 = 0, t0 = 0, meio = 0;
+    function down(x) {
+      arrasta = true; moveu = false; meio = tr.scrollWidth / 2; t0 = tx(tr); x0 = x;
+      tr.style.animation = 'none'; tr.style.transform = 'translateX(' + t0 + 'px)'; tr.classList.add('dragging');
+    }
+    function move(x) {
+      if (!arrasta) return;
+      var d = x - x0; if (Math.abs(d) > 4) moveu = true;
+      var n = t0 + d;
+      if (meio > 0) { while (n <= -meio) n += meio; while (n > 0) n -= meio; }
+      tr.style.transform = 'translateX(' + n + 'px)';
+    }
+    function up() {
+      if (!arrasta) return; arrasta = false; tr.classList.remove('dragging');
+      var c = tx(tr), t = meio > 0 ? dur * (-c / meio) : 0;
+      t = ((t % dur) + dur) % dur;
+      tr.style.transform = ''; tr.style.animation = ''; tr.style.animationDelay = '-' + t + 's';
+    }
+    tr.addEventListener('mousedown', function (e) { down(e.clientX); e.preventDefault(); });
+    window.addEventListener('mousemove', function (e) { move(e.clientX); });
+    window.addEventListener('mouseup', up);
+    tr.addEventListener('touchstart', function (e) { down(e.touches[0].clientX); }, { passive: true });
+    tr.addEventListener('touchmove', function (e) { move(e.touches[0].clientX); }, { passive: true });
+    tr.addEventListener('touchend', up);
+    tr.addEventListener('click', function (e) {
+      if (moveu) { moveu = false; return; }
+      var s = e.target.closest('span');
+      abre(tr, s && s.hasAttribute('aria-hidden') ? null : s);
+    });
+  });
+})();

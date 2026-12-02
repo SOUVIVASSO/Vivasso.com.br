@@ -1652,8 +1652,20 @@ button,input,select,textarea{font-family:inherit}
 
 /* Marcas participantes do Soul: faixa que passa sozinha */
 .sp-marcas-linha{overflow:hidden;margin-top:20px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
-.sp-marcas-trilho{display:flex;align-items:center;gap:44px;width:max-content;padding-right:44px;animation:corre var(--dur,40s) linear infinite}
-.sp-marcas-linha:hover .sp-marcas-trilho{animation-play-state:paused}
+.sp-marcas-trilho{cursor:grab;user-select:none;touch-action:pan-y;display:flex;align-items:center;gap:44px;width:max-content;padding-right:44px;animation:corre var(--dur,40s) linear infinite}
 .sp-marcas-trilho span{flex:none;display:flex;align-items:center;justify-content:center;height:46px}
 .sp-marcas-trilho img{height:100%;width:auto;max-width:150px;object-fit:contain;opacity:.95}
 @media (prefers-reduced-motion:reduce){.sp-marcas-trilho{animation:none}.sp-marcas-linha{overflow-x:auto}}
+
+.sp-marcas-trilho.dragging{cursor:grabbing}
+.sp-marcas-trilho img{-webkit-user-drag:none;pointer-events:none}
+.sp-marcas-trilho span{cursor:pointer}
+.mm-fundo{position:fixed;inset:0;z-index:300;background:rgba(20,14,36,.72);display:flex;align-items:center;justify-content:center;padding:20px}
+.mm-fundo[hidden]{display:none}
+.mm-caixa{background:#fff;border-radius:22px;max-width:760px;width:100%;max-height:86vh;overflow:auto;padding:28px 26px 30px;position:relative}
+.mm-caixa h3{font-size:20px;margin:0 36px 18px 0}
+.mm-x{position:absolute;top:14px;right:14px;width:38px;height:38px;border-radius:50%;border:0;background:#f1ecf7;font-size:22px;cursor:pointer;line-height:1}
+.mm-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:22px 20px;align-items:center}
+.mm-grade span{display:flex;align-items:center;justify-content:center;height:56px}
+.mm-grade img{max-width:100%;max-height:100%;object-fit:contain}
+.mm-grade .mm-destaque{outline:2px solid var(--purple,#7b4bd6);outline-offset:6px;border-radius:6px}
