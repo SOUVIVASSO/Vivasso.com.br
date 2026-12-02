@@ -49,6 +49,8 @@
     "Ser referência em experiências de wellness em Fortaleza, reconhecida por ações que saem do óbvio e geram impacto real.": "To be a reference in wellness experiences in Fortaleza, recognized for actions that go beyond the obvious and create real impact.",
     "Experiência antes de exposição": "Experience before exposure", "Ações que geram movimento": "Actions that create movement", "Qualidade acima de tudo": "Quality above all", "Criatividade com propósito": "Creativity with purpose",
     "Sobre nós": "About us", "Conheça a Vivasso": "Get to know Vivasso",
+    "“Acreditamos em movimento, em presença real e em encontros que fazem bem de verdade, para o corpo, a mente e a cidade.”": "“We believe in movement, real presence and gatherings that truly do good, for the body, the mind and the city.”",
+    "Idealizador, diretor e CEO": "Founder, director and CEO",
     "Início": "Home",
     "Publique seu evento": "Submit your event", "Para quem organiza": "For organizers",
     "Publique": "Submit", "seu evento": "your event",
