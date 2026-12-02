@@ -1620,3 +1620,12 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:non
 .sobre-mais{margin:30px 0 0}
 .sobre-mais .pill{display:inline-flex}
 @media (max-width:860px){.sobre-pagina{padding-top:120px}}
+
+/* Menu de cima: nunca quebra o texto em duas linhas */
+.nav-links a,.nav-entrar{white-space:nowrap}
+@media (min-width:861px) and (max-width:1240px){
+  .nav-links{gap:16px;font-size:14px}
+  .lang-sw{margin-left:12px}
+  .nav-entrar{padding:7px 12px;font-size:14px}
+  .nav,.nav.scrolled,body.inner .nav{padding-left:20px;padding-right:20px}
+}
