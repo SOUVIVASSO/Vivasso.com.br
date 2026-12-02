@@ -570,7 +570,7 @@
 (function () {
   var nav = document.getElementById('nav');
   if (!nav || !document.getElementById('barra-agenda')) return;
-  var poe = function () { document.documentElement.style.setProperty('--nav-h', nav.offsetHeight + 'px'); };
+  var poe = function () { document.documentElement.style.setProperty('--nav-h', (nav.getBoundingClientRect().height).toFixed(2) + 'px'); };
   poe(); window.addEventListener('resize', poe); window.addEventListener('load', poe);
   if (window.ResizeObserver) new ResizeObserver(poe).observe(nav);
 })();

@@ -2160,3 +2160,7 @@ body.inner .nav .notif-btn,.nav.scrolled .notif-btn{color:var(--ink)}
 .filtros-barra{align-items:center}
 .barra-agenda{padding:10px 0}
 @media (max-width:860px){.filtros-barra{align-items:flex-start}}
+
+/* barra do filtro encostada no menu, sem fresta: entra 2px por baixo dele */
+.barra-agenda{top:calc(var(--nav-h,64px) - 2px);padding-top:12px;background:rgba(255,250,243,1)}
+.barra-agenda .filtros-barra{padding-top:0}
