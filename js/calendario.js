@@ -154,7 +154,7 @@
     var meta = '';
     if (e.l || e.b) meta += '<li>' + esc([e.l, e.b].filter(Boolean).join(' · ')) + '</li>';
     if (e.q) meta += '<li>' + esc(e.q) + '</li>';
-    var link = e.u ? '<a class="ev-btn" href="' + esc(e.u) + '" target="_blank" rel="noopener">' + esc(e.t2 || 'Ver detalhes') + ' <span aria-hidden="true">→</span></a>' : '';
+    var link = e.u ? '<a class="ev-btn" href="' + esc(e.u) + '" target="_blank" rel="noopener">' + esc(e.t2 || 'Ver detalhes') + '</a>' : '';
     var passou = !(e.w && e.w.length) && (e.e || e.d) < HJ;
     var cls = /^gr/i.test(e.p || '') ? ' free' : (/esgot/i.test(e.p || '') ? ' esgotado' : '');
     var preco = e.p && !passou ? '<span class="ev-price' + cls + '">' + esc(e.p) + '</span>' : '';
@@ -375,14 +375,14 @@
           '<span class="ch-quando">' + esc(dataRot(e)) + (e.q && !sem(e) ? ' · ' + esc(e.q) : '') + '</span>' +
           (e.l ? '<span class="ch-onde">' + esc([e.l, e.b].filter(Boolean).join(' · ')) + '</span>' : '') +
           (i === 0 && e.n ? '<span class="ch-nota">' + esc(e.n) + '</span>' : '') +
-          '<span class="ch-ver">Ver no calendário <span aria-hidden="true">→</span></span></a>';
+          '<span class="ch-ver">Ver no calendário</span></a>';
       }).join('') + '</div></div>';
     }
 
     var comu = '<div class="ch-bloco"><h3 class="ch-titulo">Na comunidade</h3><div class="ch-comu" id="cal-comunidade">' +
       '<div class="ch-comu-vazio"><strong>Aqui aparecem os eventos mais animados e o que a galera está comentando.</strong>' +
       '<p>Entre com sua conta Google, marque “eu vou” nos eventos e deixe perguntas e comentários sobre eles.</p>' +
-      '<a class="pill pill-vazio-escuro" href="/agenda/">Ir para o calendário <span>→</span></a></div></div></div>';
+      '<a class="pill pill-vazio-escuro" href="/agenda/">Ir para o calendário</a></div></div></div>';
 
     var mini = '<div class="mini-cal"><p class="mini-titulo">' + cap(MES[m]) + ' de ' + y + '</p><div class="mini-grade">';
     DS.forEach(function (d) { mini += '<i>' + d + '</i>'; });

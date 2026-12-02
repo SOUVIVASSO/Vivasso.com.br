@@ -396,7 +396,7 @@ def monta_servicos():
       <p class="eyebrow eyebrow-claro rv">Vamos conversar</p>
       <h2 class="section-title claro rv">Conte o que você precisa</h2>
       <div class="par-botoes rv">
-        <a class="pill pill-amarelo" href="{WHATSAPP}" target="_blank" rel="noopener">Falar no WhatsApp <span aria-hidden="true">→</span></a>
+        <a class="pill pill-amarelo" href="{WHATSAPP}" target="_blank" rel="noopener">Falar no WhatsApp</a>
         <a class="link light" href="mailto:{EMAIL}?subject=Quero%20saber%20mais%20sobre%20os%20servi%C3%A7os">Falar por e-mail</a>
       </div>
     </div>
@@ -794,7 +794,7 @@ def monta_parceiros():
       <p class="eyebrow">Parceiros</p>
       <h1>Sua marca no <span class="hl-serif">bem-estar</span> de Fortaleza</h1>
       <p>Para a Vivasso, o evento é a vitrine da marca. Produzimos experiências de bem-estar e colocamos sua marca dentro delas, para que as pessoas a vivam em vez de só ver: no Soul Experience, na revista Viva Vivasso e na voz de criadores de conteúdo.</p>
-      <p><a class="pill" href="{WHATSAPP}" target="_blank" rel="noopener">Falar no WhatsApp <span aria-hidden="true">→</span></a></p>
+      <p><a class="pill" href="{WHATSAPP}" target="_blank" rel="noopener">Falar no WhatsApp</a></p>
     </div>
   </section>
 
@@ -834,7 +834,7 @@ def monta_parceiros():
         <li class="rv"><b>3</b><div><h3>Fechamos os detalhes</h3><p>A equipe da Vivasso alinha a ativação e acompanha sua marca até o dia do evento.</p></div></li>
       </ol>
       <div class="par-botoes rv">
-        <a class="pill pill-amarelo" href="https://soulexperience.vivasso.com.br/patrocinio/" target="_blank" rel="noopener">Ver cotas do Soul <span aria-hidden="true">→</span></a>
+        <a class="pill pill-amarelo" href="https://soulexperience.vivasso.com.br/patrocinio/" target="_blank" rel="noopener">Ver cotas do Soul</a>
         <a class="link light" href="mailto:{EMAIL}?subject=Quero%20ser%20parceiro%20da%20Vivasso">Falar por e-mail</a>
       </div>
     </div>
@@ -853,7 +853,7 @@ def monta_parceiros():
       <p class="eyebrow rv">Para criadores de conteúdo</p>
       <h2 class="section-title rv">Você é <span class="hl-serif">influenciador</span> de wellness?</h2>
       <p class="rv">Conectamos criadores a marcas e eventos de bem-estar em Fortaleza. Conte quem você é e onde você publica.</p>
-      <p class="rv"><a class="pill" href="mailto:{EMAIL}?subject=Sou%20influenciador">Quero conversar <span aria-hidden="true">→</span></a></p>
+      <p class="rv"><a class="pill" href="mailto:{EMAIL}?subject=Sou%20influenciador">Quero conversar</a></p>
     </div>
   </section>"""
     return pagina("Parceiros", "Coloque sua marca em experiências de bem-estar com a Vivasso: Soul Experience, revista Viva Vivasso e criadores de conteúdo em Fortaleza.",
@@ -898,7 +898,7 @@ def cartao_agenda(e):
     exemplo = '<span class="tag tag-demo">Exemplo</span>' if e.get("demo") else ""
     nota = f'<p class="ev-note">{esc(e["note"])}</p>' if e.get("note") else ""
     link = e.get("link", "")
-    botao = (f'<a class="ev-btn" href="{esc(link)}" target="_blank" rel="noopener">{esc(e.get("link_text", "Ver detalhes"))} <span aria-hidden="true">→</span></a>'
+    botao = (f'<a class="ev-btn" href="{esc(link)}" target="_blank" rel="noopener">{esc(e.get("link_text", "Ver detalhes"))}</a>'
              if link else "")
     foto = ""
     if e.get("image"):
@@ -1165,7 +1165,7 @@ def monta_revista(eds):
         lista = f"""<div class="rev-vazio">
         <h2>O catálogo está sendo montado</h2>
         <p>Em breve você poderá folhear todas as edições da Viva Vivasso aqui, como numa revista de verdade. Enquanto isso, acompanhe a revista no nosso Instagram.</p>
-        <p><a class="pill" href="{INSTAGRAM}" target="_blank" rel="noopener">Ver no Instagram <span aria-hidden="true">→</span></a></p>
+        <p><a class="pill" href="{INSTAGRAM}" target="_blank" rel="noopener">Ver no Instagram</a></p>
       </div>"""
     corpo = f"""  <section class="blog-head">
     <div class="wrap">
@@ -1251,7 +1251,7 @@ JOGOS_CORPO = """  <section class="blog-head">
             <li>Cinco níveis e selos para quem volta</li>
             <li>Dá para jogar de olhos fechados, guiado por sons e vibração</li>
           </ul>
-          <p><a class="pill" href="/jogos/respira/">Jogar agora <span aria-hidden="true">→</span></a></p>
+          <p><a class="pill" href="/jogos/respira/">Jogar agora</a></p>
           <p class="jogo-nota">De 2 a 10 minutos. Funciona melhor no celular. Fones de ouvido ajudam. <a class="link" href="/jogos/respira/#manual">Manual dos sons</a></p>
         </div>
       </article>
