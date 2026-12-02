@@ -139,6 +139,7 @@ function abreModal(etapa, depois) {
 
   if (etapa === 'entrar') {
     caixa.appendChild(el('h3', { texto: 'Entrar ou criar conta' }));
+    caixa.appendChild(el('p', { class: 'com-beneficios', texto: 'Com a sua conta você marca “eu vou” nos eventos, comenta e tira dúvidas, guarda os seus eventos e junta carimbos no passaporte.' }));
     caixa.appendChild(el('p', { texto: 'Entre com o Google ou o Facebook, para ser mais rápido, ou use só o seu e-mail.' }));
     const social = prov => async () => {
       erro.textContent = '';

@@ -2173,3 +2173,11 @@ body.inner .nav .notif-btn,.nav.scrolled .notif-btn{color:var(--ink)}
 .hero-logo-h1:has(+ p){margin-bottom:0!important}
 .soul-logo-h2{display:flow-root}
 body:not(.inner) .site-footer{padding-top:150px}
+
+/* Soul: convite para a lista de espera da 3a edicao */
+.soul-espera{display:flex;align-items:center;gap:18px 28px;flex-wrap:wrap;margin-top:44px;padding:22px 26px;border-radius:24px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.soul-espera p{margin:0;flex:1 1 280px;font-size:clamp(17px,1.6vw,20px);line-height:1.45}
+.soul-espera .pill{flex:none}
+.soul[data-ed="2"] .soul-espera{background:rgba(255,255,255,.55);border-color:rgba(11,42,91,.2);color:#0b2a5b}
+.soul-espera + .soul-proxima{margin-top:26px}
+.com-beneficios{font-size:15px;line-height:1.5;color:#3a3347;margin:0 0 6px}

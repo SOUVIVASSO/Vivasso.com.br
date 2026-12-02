@@ -4,6 +4,8 @@
 (function () {
   "use strict";
   var D = {
+    "A 3ª edição vem aí.": "The 3rd edition is coming.", "Entre na lista de espera e seja avisado primeiro.": "Join the waitlist and be the first to know.", "Entrar na lista de espera": "Join the waitlist",
+    "Com a sua conta você marca “eu vou” nos eventos, comenta e tira dúvidas, guarda os seus eventos e junta carimbos no passaporte.": "With your account you can mark “I'm going” on events, comment and ask questions, save your events and collect stamps in your passport.",
     "Quem somos": "Who we", "nós": "are",
     // filtros do calendario
     "Categoria": "Category", "Bairro": "Neighborhood", "Quando": "When", "Qualquer data": "Any date", "Todas": "All", "Limpar": "Clear",
