@@ -1595,3 +1595,5 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:non
 .barra-agenda .atalho-filtros{margin-left:auto}
 .barra-agenda .filtros-painel{margin-top:8px;max-height:calc(100vh - var(--nav-h,64px) - 90px);overflow:auto}
 @media (max-width:860px){.barra-agenda{padding:6px 0}.barra-agenda .atalho{font-size:13px;padding:6px 12px}}
+.barra-agenda + .blog-head{padding-top:120px}
+@media (max-width:860px){.barra-agenda + .blog-head{padding-top:100px}}

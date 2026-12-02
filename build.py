@@ -765,15 +765,7 @@ def monta_agenda(itens):
     aviso = ""
     if any(e.get("demo") for e in itens):
         aviso = '<p class="demo-note">Os eventos marcados como Exemplo são só para testar o visual.</p>'
-    corpo = f"""  <section class="blog-head">
-    <div class="wrap">
-      <p class="eyebrow">Calendário</p>
-      <h1>O que fazer <span class="hl-serif">na cidade</span></h1>
-      <p>O que está rolando em Fortaleza: corridas, aulas, feiras e experiências que fazem bem. Veja por mês, semana ou ano.</p>
-      {aviso}
-    </div>
-  </section>
-  <div class="barra-agenda" id="barra-agenda">
+    corpo = f"""  <div class="barra-agenda" id="barra-agenda">
     <div class="wrap">
         <div class="atalhos" id="atalhos" role="group" aria-label="Atalhos">
           <button type="button" class="atalho" data-q="hoje">Hoje</button>
@@ -803,6 +795,14 @@ def monta_agenda(itens):
         </div>
     </div>
   </div>
+  <section class="blog-head">
+    <div class="wrap">
+      <p class="eyebrow">Calendário</p>
+      <h1>O que fazer <span class="hl-serif">na cidade</span></h1>
+      <p>O que está rolando em Fortaleza: corridas, aulas, feiras e experiências que fazem bem. Veja por mês, semana ou ano.</p>
+      {aviso}
+    </div>
+  </section>
   <section class="cal-secao"><div class="wrap"><div id="cal"></div></div></section>
   <section class="blog-list" id="lista-sec">
     <div class="wrap">
