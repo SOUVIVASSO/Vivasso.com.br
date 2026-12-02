@@ -1455,3 +1455,10 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:non
 .ch-foto img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px;background:#efe9f7}
 .ch-card.grande .ch-foto img{aspect-ratio:4/3}
 .ch-card .ev-price{z-index:2;box-shadow:0 4px 12px rgba(22,19,31,.18)}
+
+/* TOPO: logo menor, textos menores e mais espaco acima, longe do menu */
+.hero.hero-centro{padding-top:180px}
+.hero-centro .hero-logo{width:clamp(190px,24vw,330px)}
+.hero-selo{font-size:11.5px;padding:8px 18px}
+.hero-centro .lead{font-size:clamp(15px,1.25vw,17px);max-width:470px;margin-bottom:40px}
+@media (max-width:900px){.hero.hero-centro{padding-top:150px}.hero-centro .hero-logo{width:min(58vw,240px)}.hero-centro .lead{max-width:320px}}
