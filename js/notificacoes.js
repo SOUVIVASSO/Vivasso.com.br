@@ -35,15 +35,26 @@ else {
   painel = el('div', 'notif-painel'); painel.hidden = true;
   sino.append(btn, painel);
 }
-btn.addEventListener('click', () => { aberto = !aberto; painel.hidden = !aberto; btn.setAttribute('aria-expanded', String(aberto)); if (aberto) desenhaPainel(); });
+btn.addEventListener('click', () => { aberto = !aberto; painel.hidden = !aberto; btn.setAttribute('aria-expanded', String(aberto)); if (aberto) { desenhaPainel(); marcaVisto(); } });
 document.addEventListener('click', e => { if (aberto && !e.target.closest('.notif')) { aberto = false; painel.hidden = true; } });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && aberto) { aberto = false; painel.hidden = true; } });
 
 function naoLidas() { return itens.filter(n => !n.lida).length; }
+// O numerinho do sino conta so o que chegou depois da ultima vez que ela abriu o sino (como no Facebook).
+// As notificacoes continuam com a bolinha azul ate ela clicar em cada uma.
+const chaveVisto = () => 'vivasso_notif_visto_' + uidAtual;
+const msDe = n => (n.criadoEm && n.criadoEm.seconds ? n.criadoEm.seconds * 1000 : Infinity);
+function visto() { try { return +localStorage.getItem(chaveVisto()) || 0; } catch (e) { return 0; } }
+function novas() { const v = visto(); return itens.filter(n => !n.lida && msDe(n) > v).length; }
+function marcaVisto() {
+  const ms = itens.map(msDe).filter(x => x !== Infinity);
+  if (!ms.length) return;
+  try { localStorage.setItem(chaveVisto(), String(Math.max(...ms, visto()))); } catch (e) {}
+  desenhaBadge();
+}
 function desenhaBadge() {
-  const n = naoLidas();
+  const n = uidAtual ? novas() : 0;
   badge.hidden = n === 0; badge.textContent = n > 9 ? '9+' : String(n);
-  btn.classList.toggle('tem', n > 0);
   try { localStorage.setItem('vivasso_notif', String(n)); } catch (e) {}
 }
 function desenhaPainel() {
@@ -104,7 +115,7 @@ function confere() {
   if (!uid) { sino.remove(); try { localStorage.removeItem('vivasso_notif'); } catch (e) {} return; }
   desliga = onSnapshot(query(collection(db, 'usuarios', uid, 'notificacoes'), orderBy('criadoEm', 'desc'), limit(30)), s => {
     itens = s.docs.map(d => ({ id: d.id, ...d.data() }));
-    desenhaBadge(); if (aberto) desenhaPainel();
+    desenhaBadge(); if (aberto) { desenhaPainel(); marcaVisto(); }
     if (geradoPara !== uid) { geradoPara = uid; gera(uid).catch(() => {}); }
   }, () => {});
   posiciona();
