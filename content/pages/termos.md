@@ -1,7 +1,7 @@
 ---
 title: Termos de Uso
 description: Regras de uso do site da Vivasso.
-updated: 30 de novembro de 2026
+updated: 2 de dezembro de 2026
 ---
 Ao usar o site vivasso.com.br, você concorda com os termos abaixo.
 
@@ -37,9 +37,13 @@ Estes termos seguem as leis do Brasil. Para resolver qualquer questão, fica ele
 
 Dúvidas sobre estes termos: souvivasso@gmail.com.
 
+## Publique seu evento
+
+Organizadoras podem pedir cadastro e enviar eventos pelo site. Todo cadastro e todo evento passa pela análise da Vivasso, que pode aprovar, pedir ajustes, recusar ou remover. Quem envia declara que é a organizadora, ou tem autorização dela, e que as informações e a foto são verdadeiras e podem ser divulgadas. A Vivasso não se responsabiliza pelas informações enviadas por terceiros.
+
 ## Comunidade do calendário
 
-Quem cria uma conta pode marcar "eu vou" e comentar nos eventos. Ao comentar, você se compromete a:
+Quem cria uma conta, com Google, Facebook ou e-mail e senha, pode marcar "eu vou", registrar os eventos que foi no Passaporte Vivasso e comentar nos eventos. Você é responsável por guardar a sua senha e por tudo o que for feito na sua conta. Ao comentar, você se compromete a:
 
 - ter 18 anos ou mais;
 - tratar as outras pessoas com respeito, sem ofensas, assédio, discriminação ou ameaças;

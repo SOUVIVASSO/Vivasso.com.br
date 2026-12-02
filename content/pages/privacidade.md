@@ -1,7 +1,7 @@
 ---
 title: Política de Privacidade
 description: Como a Vivasso trata dados pessoais, de acordo com a LGPD.
-updated: 30 de novembro de 2026
+updated: 2 de dezembro de 2026
 ---
 Esta política explica como a Vivasso trata os dados de quem visita o site vivasso.com.br, em linha com a Lei Geral de Proteção de Dados (Lei 13.709/2018).
 
@@ -23,19 +23,24 @@ Para ler o site não é preciso ter conta. Por isso, coletamos pouco. Só quem e
 
 No calendário você pode criar uma conta para marcar "eu vou" e comentar nos eventos. Ela é opcional.
 
-- **Entrada:** a conta usa o login do Google (Firebase Authentication). O Google nos informa seu nome, e-mail e foto de perfil, apenas para identificar a sua conta. Não recebemos a sua senha do Google.
-- **O que guardamos:** o seu e-mail da conta Google (só a administração da Vivasso vê, para poder falar com você se for preciso), o apelido que você escolhe, a confirmação de que você tem 18 anos ou mais, o momento em que aceitou esta política, os eventos em que você marcou "eu vou", os comentários que escreveu e as denúncias que fez.
+- **Entrada:** você escolhe como entrar: com o Google, com o Facebook ou com e-mail e senha. O login é feito pelo Firebase Authentication, do Google. Com o Google ou o Facebook, o serviço nos informa seu nome, e-mail e foto de perfil, apenas para identificar a sua conta, e não recebemos a sua senha deles. Com e-mail e senha, você informa o seu e-mail e cria uma senha. A senha é guardada de forma protegida pelo Firebase, e nem a Vivasso consegue lê-la. Enviamos um e-mail para confirmar o seu endereço.
+- **O que guardamos:** o seu e-mail da conta (só a administração da Vivasso vê, para poder falar com você se for preciso), o apelido que você escolhe, a confirmação de que você tem 18 anos ou mais, o momento em que aceitou esta política, os eventos em que você marcou "eu vou" ou "eu fui" (que formam o seu Passaporte Vivasso), as suas preferências, se você responder às perguntas de gostos para receber sugestões de eventos, os comentários que escreveu e as denúncias que fez.
 - **O que fica público:** o seu apelido e o texto dos seus comentários aparecem para quem abre o evento. O seu e-mail não aparece. Os "eu vou" aparecem só como número de pessoas.
-- **Onde ficam os dados:** no Google Firebase (banco de dados em São Paulo). O Google pode tratar dados de login em outros países, sob as regras de proteção que ele adota.
+- **Onde ficam os dados:** no Google Firebase (banco de dados em São Paulo). O Google e a Meta (dona do Facebook) podem tratar dados de login em outros países, sob as regras de proteção que adotam.
 - **Idade mínima:** 18 anos.
-- **Como apagar:** na página do calendário, clique em "Apagar minha conta". Seus "eu vou", seus comentários e seu perfil são apagados na hora. Você também pode escrever para souvivasso@gmail.com.
+- **Como apagar:** no menu do seu nome, clique em "Apagar minha conta". Seu perfil, seus "eu vou" e "eu fui", suas preferências e seus comentários são apagados na hora. Você também pode escrever para souvivasso@gmail.com. Veja o passo a passo em [Exclusão de dados](/exclusao-de-dados/).
 - **Moderação:** a administração da Vivasso pode ver as contas, apagar comentários que desrespeitem os Termos de Uso, bloquear contas e entrar em contato pelo e-mail cadastrado, a partir de denúncias ou por conta própria.
 - **Base legal:** o seu consentimento, dado ao criar a conta.
+
+## Organizadoras de eventos (opcional)
+
+Quem quer divulgar eventos pelo site pode pedir um cadastro de organizadora na página "Publique seu evento". Para isso, pedimos o nome da organização, uma descrição, um contato público e um contato privado (para a Vivasso falar com você). Depois da aprovação, os dados de cada evento enviado (nome, data, local, link, descrição e foto) são analisados pela Vivasso e, se aprovados, publicados no calendário. O contato público pode aparecer no evento. O contato privado e o e-mail da conta ficam só com a administração. A base legal é o seu consentimento e a execução do que você pediu.
 
 ## Para que usamos
 
 - Responder suas mensagens e propostas.
-- Fazer funcionar a comunidade do calendário (conta, "eu vou" e comentários).
+- Fazer funcionar a comunidade do calendário (conta, "eu vou", Passaporte, sugestões de eventos e comentários).
+- Analisar e publicar os eventos enviados por organizadoras.
 - Manter a segurança e o bom funcionamento do site.
 - Entender, de forma agregada, quais conteúdos mais interessam, para melhorar a revista.
 
