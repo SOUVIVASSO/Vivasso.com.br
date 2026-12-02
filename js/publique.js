@@ -23,7 +23,7 @@ function mostra(qual) {
 }
 async function atualiza() {
   const { usuario, perfil } = sessao();
-  $('#pub-login-btn').textContent = !usuario ? 'Entrar com Google' : 'Terminar cadastro';
+  $('#pub-login-btn').textContent = !usuario ? 'Entrar' : 'Terminar cadastro';
   if (!(usuario && perfil)) { org = null; carregouPara = null; mostra('login'); return; }
   if (carregouPara !== usuario.uid) {
     try { const s = await getDoc(doc(db, 'organizadores', usuario.uid)); org = s.exists() ? s.data() : null; carregouPara = usuario.uid; }

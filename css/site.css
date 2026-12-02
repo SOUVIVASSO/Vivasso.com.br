@@ -1700,3 +1700,25 @@ button,input,select,textarea{font-family:inherit}
 .com-caixa .com-ou{margin:12px 0 8px}
 .com-caixa .com-abas{margin-bottom:8px}
 .com-caixa .com-chk{margin:4px 0;font-size:14px}
+
+/* Minha conta */
+.conta-wrap{max-width:720px}
+.conta-perfil{display:flex;gap:20px;align-items:center;margin-bottom:22px}
+.conta-foto{flex:none;width:96px;height:96px;border-radius:50%;background:#241a3d;color:#fff;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:700;overflow:hidden}
+.conta-foto img{width:100%;height:100%;object-fit:cover}
+.conta-dados{display:flex;flex-direction:column;gap:4px;min-width:0}
+.conta-dados strong{font-size:22px}
+.conta-dados span{font-size:14px;opacity:.75;overflow-wrap:anywhere}
+.conta-foto-bt{display:flex;gap:14px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.conta-form{margin-bottom:8px}
+.conta-form label{font-weight:600;font-size:14px}
+.conta-linha{display:flex;gap:10px;margin:6px 0}
+.conta-linha input{flex:1;min-width:0;font:inherit;font-size:16px;border:1.5px solid #d9d2e6;border-radius:12px;padding:10px 12px}
+.conta-grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:22px 0}
+.conta-card{display:flex;flex-direction:column;gap:6px;text-align:left;background:#fff;border:1.5px solid #e4def0;border-radius:18px;padding:18px;color:inherit;text-decoration:none;font:inherit;cursor:pointer}
+.conta-card:hover{border-color:#241a3d}
+.conta-card b{font-size:17px}
+.conta-card span{font-size:14px;opacity:.7}
+.conta-fim{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-top:10px;padding-top:18px;border-top:1px solid #eee8f4}
+.conta-apagar{color:#b3261e}
+@media (max-width:600px){.conta-perfil{flex-direction:column;align-items:flex-start}}

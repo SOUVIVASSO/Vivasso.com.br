@@ -59,6 +59,15 @@ function msgErro(e) {
 
 // ---------------------------------------------------------------- caixa de conta
 export { auth, db };
+export function sair() { return signOut(auth); }
+export function ehAdministracao() { return ehAdmin(); }
+export async function salvaPerfil(campos) {
+  if (!usuario || !perfil) throw new Error('sem perfil');
+  await updateDoc(doc(db, 'usuarios', usuario.uid), campos);
+  perfil = { ...perfil, ...campos };
+  desenhaConta();
+}
+export { abreMeusEventos, abreVincular, apagarConta };
 export const sessao = () => ({ usuario, perfil, pronto });
 function desenhaConta() {
   setTimeout(() => document.dispatchEvent(new Event('vivasso:conta')), 0);
@@ -76,23 +85,11 @@ function desenhaConta() {
       return;
     }
     if (nav) {
-      const menu = el('div', { class: 'conta-menu', hidden: '' },
-        ehAdmin() ? el('a', { class: 'com-link com-admin', href: '/admin/', texto: 'Administração' }) : null,
-        el('a', { class: 'com-link', href: '/passaporte/', texto: 'Meu passaporte' }),
-        el('button', { class: 'com-link', type: 'button', texto: 'Meus eventos', onclick: () => { menu.setAttribute('hidden', ''); abreMeusEventos(); } }),
-        el('button', { class: 'com-link', type: 'button', texto: 'Vincular contas', onclick: () => { menu.setAttribute('hidden', ''); abreVincular(); } }),
-        el('button', { class: 'com-link', type: 'button', texto: 'Sair', onclick: () => signOut(auth) }),
-        el('button', { class: 'com-link', type: 'button', texto: 'Apagar minha conta', onclick: apagarConta }));
-      box.appendChild(el('button', { class: classeBtn, type: 'button', texto: 'Olá, ' + perfil.apelido + (ehAdmin() ? ' (admin)' : ''), onclick: () => {
-        if (menu.hasAttribute('hidden')) menu.removeAttribute('hidden'); else menu.setAttribute('hidden', '');
-      } }));
-      box.appendChild(menu);
+      box.appendChild(el('a', { class: classeBtn, href: '/conta/', texto: 'Minha conta' }));
       return;
     }
     box.appendChild(el('span', { class: 'com-ola', texto: 'Olá, ' + perfil.apelido }));
-    box.appendChild(el('button', { class: 'com-link', type: 'button', texto: 'Vincular contas', onclick: abreVincular }));
-    box.appendChild(el('button', { class: 'com-link', type: 'button', texto: 'Sair', onclick: () => signOut(auth) }));
-    box.appendChild(el('button', { class: 'com-link', type: 'button', texto: 'Apagar minha conta', onclick: apagarConta }));
+    box.appendChild(el('a', { class: 'com-link', href: '/conta/', texto: 'Minha conta' }));
   });
 }
 
@@ -221,7 +218,7 @@ async function carregaPerfil() {
   if (!usuario) return;
   try {
     const s = await getDoc(doc(db, 'usuarios', usuario.uid));
-    if (s.exists()) perfil = { apelido: s.data().apelido };
+    if (s.exists()) perfil = { apelido: s.data().apelido, foto: s.data().foto || '' };
   } catch (e) { /* sem perfil ainda */ }
   desenhaConta();
 }

@@ -30,7 +30,7 @@ async function atualiza() {
   const logada = !!(usuario && perfil);
   $('#pass-login').hidden = logada;
   $('#pass-corpo').hidden = !logada;
-  $('#pass-login-btn').textContent = !usuario ? 'Entrar com Google' : 'Terminar cadastro';
+  $('#pass-login-btn').textContent = !usuario ? 'Entrar' : 'Terminar cadastro';
   if (!logada || ultimo === usuario.uid) return;
   ultimo = usuario.uid;
   const mapa = await carregaEventos();

@@ -32,7 +32,7 @@ WHATSAPP = "https://wa.me/558597712114?text=Oi!%20Estou%20no%20site%20da%20Vivas
 # Para voltar com Revista, Jogos e Serviços no menu e no Google: troque para True e rode build.py.
 MENU_COMPLETO = False
 PAGINAS_SECUNDARIAS = {"/revista/", "/jogos/", "/jogos/respira/", "/servicos/", "/parceiros/"}
-PAGINAS_OCULTAS = {"/cupons/", "/selos/", "/admin/"} | (set() if MENU_COMPLETO else PAGINAS_SECUNDARIAS)
+PAGINAS_OCULTAS = {"/cupons/", "/selos/", "/admin/", "/conta/"} | (set() if MENU_COMPLETO else PAGINAS_SECUNDARIAS)
 PAGINAS_COM_SELOS = {"/agenda/", "/cupons/", "/selos/", "/jogos/", "/jogos/respira/"}
 
 CATEGORIAS = [
@@ -452,7 +452,7 @@ def monta_passaporte():
       <div class="pub-login" id="pass-login">
         <h2>Entre para abrir o seu passaporte</h2>
         <p>Entre com o Google e comece a colecionar carimbos. É só marcar "Eu fui" nos eventos que já aconteceram no Calendário.</p>
-        <button type="button" class="com-btn" id="pass-login-btn">Entrar com Google</button>
+        <button type="button" class="com-btn" id="pass-login-btn">Entrar</button>
       </div>
       <div id="pass-corpo" hidden>
         <div class="pass-nivel" id="pass-nivel"></div>
@@ -490,6 +490,58 @@ def monta_passaporte():
     return pagina("Passaporte Vivasso", "Seu passaporte de eventos de bem-estar em Fortaleza: marque os eventos em que você foi, junte carimbos e suba de nível.", corpo, "/passaporte/", body_class="inner")
 
 
+def monta_conta():
+    corpo = """  <section class="blog-head">
+    <div class="wrap">
+      <p class="eyebrow">Seu espaço</p>
+      <h1>Minha <span class="hl-serif">conta</span></h1>
+      <p>Seus dados, seus eventos e o seu passaporte, tudo num lugar só.</p>
+    </div>
+  </section>
+  <section class="blog-list">
+    <div class="wrap pub-wrap conta-wrap">
+      <div class="pub-login" id="conta-login">
+        <h2>Entre para ver a sua conta</h2>
+        <p>Entre com o Google, o Facebook ou o seu e-mail.</p>
+        <button type="button" class="com-btn" id="conta-login-btn">Entrar</button>
+      </div>
+      <div id="conta-corpo" hidden>
+        <div class="conta-perfil">
+          <div class="conta-foto" id="conta-foto"></div>
+          <div class="conta-dados">
+            <strong id="conta-nome"></strong>
+            <span id="conta-email"></span>
+            <span id="conta-jeitos"></span>
+            <div class="conta-foto-bt">
+              <label class="com-btn com-btn-claro com-btn-peq">Trocar foto<input type="file" id="conta-arq" accept="image/*" hidden></label>
+              <button type="button" class="com-link" id="conta-tirafoto" hidden>Remover foto</button>
+            </div>
+          </div>
+        </div>
+        <form class="conta-form" id="conta-form">
+          <label for="conta-apelido">Como você quer ser chamada(o)</label>
+          <div class="conta-linha"><input id="conta-apelido" type="text" maxlength="40" autocomplete="nickname"><button type="submit" class="com-btn com-btn-peq">Salvar nome</button></div>
+          <p class="pub-nota">Esse é o nome que aparece nos seus comentários novos. Comentários antigos continuam com o nome da época.</p>
+        </form>
+        <p class="pub-erro" id="conta-msg" role="status"></p>
+        <div class="conta-grade">
+          <a class="conta-card" href="/passaporte/"><b>Meu passaporte</b><span>Carimbos, nível e sugestões para você</span></a>
+          <button class="conta-card" type="button" id="conta-eventos"><b>Meus eventos</b><span>Onde eu vou, o que me interessa e meus comentários</span></button>
+          <button class="conta-card" type="button" id="conta-vincular"><b>Vincular contas</b><span>Google, Facebook e e-mail na mesma conta</span></button>
+          <a class="conta-card" href="/publique/"><b>Publique seu evento</b><span>Para quem organiza eventos</span></a>
+          <a class="conta-card" id="conta-admin" href="/admin/" hidden><b>Administração</b><span>Só para a equipe da Vivasso</span></a>
+        </div>
+        <div class="conta-fim">
+          <button type="button" class="com-btn com-btn-claro" id="conta-sair">Sair</button>
+          <button type="button" class="com-link conta-apagar" id="conta-apagar">Apagar minha conta</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <script type="module" src="/js/conta.js?v=""" + VERSAO + """"></script>"""
+    return pagina("Minha conta", "Sua conta na Vivasso: perfil, passaporte, eventos e contas vinculadas.", corpo, "/conta/", body_class="inner")
+
+
 def monta_publique():
     opcoes = "".join(f'<option value="{k}">{esc(v)}</option>' for k, v in CATEGORIAS if k != "cupons")
     corpo = """  <section class="blog-head">
@@ -504,7 +556,7 @@ def monta_publique():
       <div class="pub-login" id="pub-login">
         <h2>Primeiro, entre com a sua conta</h2>
         <p>Para enviar um evento você entra com o Google (sem senha para decorar). Assim a gente sabe com quem falar se faltar alguma informação.</p>
-        <button type="button" class="com-btn" id="pub-login-btn">Entrar com Google</button>
+        <button type="button" class="com-btn" id="pub-login-btn">Entrar</button>
       </div>
 
       <form class="pub-form" id="pub-cad" hidden novalidate>
@@ -1329,6 +1381,7 @@ def main():
     escreve("/agenda/", monta_agenda(carrega_agenda()))
     escreve("/publique/", monta_publique())
     escreve("/passaporte/", monta_passaporte())
+    escreve("/conta/", monta_conta())
     escreve("/sobre/", monta_sobre())
     escreve("/cupons/", monta_cupons(carrega_cupons()))
     escreve("/jogos/", monta_jogos())

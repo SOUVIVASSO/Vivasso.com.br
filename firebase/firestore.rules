@@ -25,8 +25,9 @@ service cloud.firestore {
         && request.resource.data.consentiuEm == request.time
         && request.resource.data.criadoEm == request.time;
       allow update: if dono(uid)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['apelido', 'ultimoComentario'])
-        && apelidoValido(request.resource.data.apelido);
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['apelido', 'ultimoComentario', 'foto'])
+        && apelidoValido(request.resource.data.apelido)
+        && (!('foto' in request.resource.data) || (request.resource.data.foto is string && request.resource.data.foto.size() <= 60000));
       allow delete: if dono(uid) || admin();
     }
 
