@@ -22,11 +22,17 @@ function ha(ts) {
   return new Date(ts.seconds * 1000).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
 }
 
-const sino = el('div', 'notif');
-const btn = el('button', 'notif-btn'); btn.type = 'button'; btn.innerHTML = BELL; btn.setAttribute('aria-label', 'Notificações'); btn.setAttribute('aria-haspopup', 'true');
-const badge = el('span', 'notif-badge'); badge.hidden = true; btn.appendChild(badge);
-const painel = el('div', 'notif-painel'); painel.hidden = true;
-sino.append(btn, painel);
+let sino, btn, badge, painel;
+// Se o site ja desenhou o sino na hora (aparelho que ja entrou antes), usa esse; assim ele nunca some ao recarregar.
+sino = document.getElementById('notif-sino');
+if (sino) { btn = sino.querySelector('.notif-btn'); badge = sino.querySelector('.notif-badge'); painel = sino.querySelector('.notif-painel'); }
+else {
+  sino = el('div', 'notif');
+  btn = el('button', 'notif-btn'); btn.type = 'button'; btn.innerHTML = BELL; btn.setAttribute('aria-label', 'Notificações'); btn.setAttribute('aria-haspopup', 'true');
+  badge = el('span', 'notif-badge'); badge.hidden = true; btn.appendChild(badge);
+  painel = el('div', 'notif-painel'); painel.hidden = true;
+  sino.append(btn, painel);
+}
 btn.addEventListener('click', () => { aberto = !aberto; painel.hidden = !aberto; btn.setAttribute('aria-expanded', String(aberto)); if (aberto) desenhaPainel(); });
 document.addEventListener('click', e => { if (aberto && !e.target.closest('.notif')) { aberto = false; painel.hidden = true; } });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && aberto) { aberto = false; painel.hidden = true; } });
@@ -73,7 +79,7 @@ async function marcaTodas() {
 // ---- onde o sino fica: ao lado de "Minha conta" no computador, no topo no celular
 const mq = window.matchMedia('(max-width: 860px)');
 function posiciona() {
-  if (!uidAtual) { sino.remove(); return; }
+  if (!uidAtual) { if (sessao().pronto) sino.remove(); return; }
   if (mq.matches) {
     const t = document.getElementById('nav-toggle');
     if (t && sino.nextSibling !== t) t.parentNode.insertBefore(sino, t);
@@ -88,6 +94,7 @@ document.addEventListener('vivasso:conta', () => { confere(); posiciona(); });
 function confere() {
   const { usuario, perfil } = sessao();
   const uid = usuario && perfil ? usuario.uid : null;
+  if (!sessao().pronto) return;
   if (uid === uidAtual) return;
   if (desliga) { desliga(); desliga = null; }
   uidAtual = uid; itens = []; geradoPara = null; aberto = false; painel.hidden = true;
@@ -148,3 +155,4 @@ export function inicia(ctx) {
   try { const c = +localStorage.getItem('vivasso_notif'); if (c) { badge.hidden = false; badge.textContent = c > 9 ? '9+' : String(c); } } catch (e) {}
   confere(); posiciona();
 }
+export const aoPronto = () => { confere(); posiciona(); };
