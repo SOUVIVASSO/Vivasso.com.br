@@ -8,13 +8,33 @@ const NOMES = { 'google.com': 'Google', 'facebook.com': 'Facebook', password: 'e
 
 function msg(t, ok) { const m = $('#conta-msg'); m.textContent = t || ''; m.style.color = ok ? '#1f7a4d' : ''; }
 
+// Antes do login terminar de carregar, mostra a copia guardada no aparelho (evita a tela piscar vazia).
+function desenhaCache() {
+  if (sessao().pronto) return;
+  let c = null; try { c = JSON.parse(localStorage.getItem('vivasso_perfil') || 'null'); } catch (e) {}
+  if (!c || !c.apelido) return;
+  $('#conta-login').hidden = true; $('#conta-corpo').hidden = false;
+  [['#conta-foto', 'Sua foto'], ['#conta-foto-peq', '']].forEach(([s, alt]) => {
+    const caixa = $(s); caixa.textContent = '';
+    if (c.foto) { const i = document.createElement('img'); i.src = c.foto; i.alt = alt; i.referrerPolicy = 'no-referrer'; caixa.appendChild(i); }
+    else caixa.textContent = c.apelido.trim().charAt(0).toUpperCase();
+  });
+  $('#conta-nome').textContent = c.apelido; $('#conta-nome-txt').textContent = c.apelido;
+  $('#conta-lado-nome').textContent = c.apelido; $('#conta-email').textContent = c.email || ''; $('#conta-lado-email').textContent = c.email || '';
+  const org = c.tipo === 'organizadora';
+  $('#menu-organizar').hidden = !org;
+  $('#conta-tag').textContent = org ? 'Conta de empresa' : 'Conta de participante';
+  if ($('#conta-apelido') && document.activeElement !== $('#conta-apelido')) $('#conta-apelido').value = c.apelido;
+  const p = painelAtual(); PAINEIS.forEach(k => { const e = $('#p-' + k); if (e) e.hidden = k !== p; });
+  document.querySelectorAll('#conta-menu button').forEach(b => b.classList.toggle('on', b.dataset.p === p));
+}
 function desenha() {
   const { usuario, perfil } = sessao();
   const logada = !!(usuario && perfil);
   $('#conta-login').hidden = logada || !sessao().pronto;
   $('#conta-corpo').hidden = !logada;
   $('#conta-login-btn').textContent = usuario ? 'Terminar cadastro' : 'Entrar';
-  if (!logada) return;
+  if (!logada) { desenhaCache(); return; }
   const u = auth.currentUser || usuario;
   const foto = perfil.foto || u.photoURL || '';
   const caixa = $('#conta-foto');

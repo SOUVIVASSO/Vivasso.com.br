@@ -12,9 +12,10 @@ function quando(ts) {
 }
 
 const CORES = ['#1079aa', '#8e74c8', '#d281aa', '#e59a10', '#2f9e7e'];
-function avatar(nome, grande) {
+const fotos = {};
+function avatar(nome, grande, uid) {
   const n = (nome || '?').trim(); let h = 0; for (const ch of n) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  const a = el('span', 'forum-av' + (grande ? ' g' : ''), n.charAt(0).toUpperCase()); a.style.background = CORES[h % CORES.length]; a.setAttribute('aria-hidden', 'true'); return a;
+  const a = el('span', 'forum-av' + (grande ? ' g' : ''), n.charAt(0).toUpperCase()); a.style.background = CORES[h % CORES.length]; a.setAttribute('aria-hidden', 'true'); if (uid) a.dataset.uid = uid; return a;
 }
 function ha(ts) {
   if (!ts || !ts.seconds) return 'agora';
@@ -23,6 +24,20 @@ function ha(ts) {
   if (s < 86400) return 'há ' + Math.round(s / 3600) + ' h';
   if (s < 86400 * 30) return 'há ' + Math.round(s / 86400) + (Math.round(s / 86400) === 1 ? ' dia' : ' dias');
   return quando(ts);
+}
+
+function pintaFotos() {
+  document.querySelectorAll('.forum-av[data-uid]').forEach(a => {
+    const f = fotos[a.dataset.uid]; if (!f || a.querySelector('img')) return;
+    const i = document.createElement('img'); i.src = f; i.alt = ''; i.referrerPolicy = 'no-referrer'; a.textContent = ''; a.appendChild(i);
+  });
+}
+async function carregaFotos(uids) {
+  const novos = [...new Set(uids)].filter(u => u && !(u in fotos));
+  await Promise.all(novos.map(async u => {
+    try { const s = await getDoc(doc(db, 'perfisPublicos', u)); fotos[u] = s.exists() ? (s.data().foto || '') : ''; } catch (e) { fotos[u] = ''; }
+  }));
+  pintaFotos();
 }
 
 let eventos = {};
@@ -53,6 +68,7 @@ async function carrega() {
     lista = s.docs.map(d => ({ id: d.id, ...d.data() }));
   } catch (e) { caixa.textContent = ''; caixa.appendChild(el('p', 'com-vazio', 'Não deu para carregar o fórum agora. Tente de novo em instantes.')); return; }
   desenhaLista();
+  carregaFotos(lista.map(t => t.uid));
   lista.forEach(async t => {
     if (contagem[t.id] != null) return;
     try { contagem[t.id] = (await getCountFromServer(collection(db, 'topicos', t.id, 'respostas'))).data().count; } catch (e) { return; }
@@ -74,7 +90,7 @@ function desenhaLista() {
   }
   itens.forEach(t => {
     const c = el('a', 'forum-row'); c.href = '#t=' + t.id;
-    c.appendChild(avatar(t.apelido, true));
+    c.appendChild(avatar(t.apelido, true, t.uid));
     const m = el('div', 'forum-row-main');
     m.appendChild(el('strong', 'forum-row-t', t.titulo));
     if (t.texto) m.appendChild(el('span', 'forum-row-p', t.texto.length > 110 ? t.texto.slice(0, 110) + '…' : t.texto));
@@ -87,6 +103,7 @@ function desenhaLista() {
     c.appendChild(b);
     caixa.appendChild(c);
   });
+  pintaFotos();
 }
 
 // ---- detalhe
@@ -108,7 +125,7 @@ async function abreTopico(id) {
   box.textContent = '';
   box.appendChild(voltar());
   const art = el('article', 'forum-topico');
-  const cab = el('div', 'forum-quem'); cab.appendChild(avatar(t.apelido, true));
+  const cab = el('div', 'forum-quem'); cab.appendChild(avatar(t.apelido, true, t.uid));
   const nm = el('div'); nm.appendChild(el('strong', null, t.apelido || 'Alguém')); nm.appendChild(el('small', null, quando(t.criadoEm)));
   cab.appendChild(nm); art.appendChild(cab);
   art.appendChild(el('h2', null, t.titulo));
@@ -122,7 +139,7 @@ async function abreTopico(id) {
   box.appendChild(el('h3', 'forum-sub', rs.length ? rs.length + (rs.length === 1 ? ' resposta' : ' respostas') : 'Ainda sem respostas. Ajude com a primeira.'));
   rs.forEach(r => {
     const it = el('div', 'forum-resp');
-    it.appendChild(avatar(r.apelido, false));
+    it.appendChild(avatar(r.apelido, false, r.uid));
     const corpo = el('div', 'forum-resp-c');
     const topo = el('div', 'forum-resp-topo'); topo.appendChild(el('strong', null, r.apelido || 'Alguém'));
     if (r.uid === t.uid) topo.appendChild(el('span', 'forum-autor', 'autor'));
@@ -154,6 +171,7 @@ async function abreTopico(id) {
   });
   form.append(ta, erro, bt);
   box.appendChild(form);
+  carregaFotos([t.uid, ...rs.map(r => r.uid)]);
   window.scrollTo({ top: 0 });
 }
 function voltar() {

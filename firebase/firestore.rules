@@ -33,6 +33,16 @@ service cloud.firestore {
       allow delete: if dono(uid) || admin();
     }
 
+    // Perfil publico: so apelido e foto, para aparecer no forum. O e-mail e o resto continuam privados.
+    match /perfisPublicos/{uid} {
+      allow read: if true;
+      allow create, update: if dono(uid)
+        && request.resource.data.keys().hasOnly(['apelido', 'foto', 'atualizadoEm'])
+        && apelidoValido(request.resource.data.apelido)
+        && request.resource.data.foto is string && request.resource.data.foto.size() <= 60000;
+      allow delete: if dono(uid) || admin();
+    }
+
     // "Eu vou": um documento por pessoa e evento. Qualquer um pode contar, so quem vai marca e desmarca.
     match /vou/{id} {
       allow read: if true;

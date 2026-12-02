@@ -1899,3 +1899,5 @@ button,input,select,textarea{font-family:inherit}
 .forum-resp-c .com-link{font-size:13px;color:#8a8398}
 .forum-responder{margin-top:26px}
 @media(max-width:600px){.forum-hero{padding-top:110px}.forum-row{padding:14px 12px;gap:10px}.forum-cnt{min-width:56px}.forum-row-p{display:none}.forum-abas button{padding:7px 10px;font-size:13px}.forum-topico{padding:18px}}
+.forum-av{overflow:hidden}
+.forum-av img{width:100%;height:100%;object-fit:cover;display:block}

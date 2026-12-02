@@ -65,6 +65,7 @@ export async function salvaPerfil(campos) {
   if (!usuario || !perfil) throw new Error('sem perfil');
   await updateDoc(doc(db, 'usuarios', usuario.uid), campos);
   perfil = { ...perfil, ...campos };
+  guardaCache();
   desenhaConta();
 }
 export function temSenha() { return !!auth.currentUser && auth.currentUser.providerData.some(p => p.providerId === 'password'); }
@@ -299,6 +300,23 @@ function abreModal(etapa, depois) {
   document.body.classList.add('com-aberto');
 }
 
+// Guarda uma copia do perfil no aparelho (para a pagina nao piscar ao recarregar) e mantem o perfil publico do forum em dia.
+function guardaCache() {
+  try {
+    if (!usuario || !perfil) { localStorage.removeItem('vivasso_perfil'); return; }
+    const foto = perfil.foto || usuario.photoURL || '';
+    const novo = JSON.stringify({ uid: usuario.uid, apelido: perfil.apelido, foto, email: usuario.email || '', tipo: perfil.tipo });
+    const antigo = localStorage.getItem('vivasso_perfil');
+    if (foto.length <= 200000) localStorage.setItem('vivasso_perfil', novo);
+    if (antigo !== novo) publicaPerfil(foto);
+  } catch (e) { /* sem cache */ }
+}
+function publicaPerfil(foto) {
+  if (!usuario || !perfil) return;
+  const f = (foto || '').length <= 60000 ? (foto || '') : '';
+  setDoc(doc(db, 'perfisPublicos', usuario.uid), { apelido: perfil.apelido, foto: f, atualizadoEm: serverTimestamp() }).catch(() => {});
+}
+
 async function carregaPerfil() {
   perfil = null;
   if (!usuario) return;
@@ -306,6 +324,7 @@ async function carregaPerfil() {
     const s = await getDoc(doc(db, 'usuarios', usuario.uid));
     if (s.exists()) perfil = { apelido: s.data().apelido, foto: s.data().foto || '', tipo: s.data().tipo || 'pessoa' };
   } catch (e) { /* sem perfil ainda */ }
+  guardaCache();
   desenhaConta();
 }
 
@@ -397,6 +416,8 @@ async function apagarConta(opc) {
       for (const d of s.docs) await deleteDoc(d.ref);
     }
     try { await deleteDoc(doc(db, 'gostos', usuario.uid)); } catch (e) {}
+    try { await deleteDoc(doc(db, 'perfisPublicos', usuario.uid)); } catch (e) {}
+    try { localStorage.removeItem('vivasso_perfil'); } catch (e) {}
     await deleteDoc(doc(db, 'usuarios', usuario.uid));
     try { await deleteUser(auth.currentUser); }
     catch (e) {

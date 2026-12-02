@@ -26,7 +26,8 @@ async function carregaEventos() {
 let ultimo = null;
 let meusCarimbos = [];
 async function atualiza() {
-  const { usuario, perfil } = sessao();
+  const { usuario, perfil, pronto } = sessao();
+  if (!pronto) return;
   const logada = !!(usuario && perfil);
   if ($('#pass-login')) $('#pass-login').hidden = logada;
   if ($('#pass-corpo')) $('#pass-corpo').hidden = !logada;
