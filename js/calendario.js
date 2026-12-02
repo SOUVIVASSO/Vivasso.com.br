@@ -10,6 +10,17 @@
   var DSL = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
   var CATN = { movimento: 'Bem-estar', mente: 'Mente e emoção', 'comer-bem': 'Gastronomia', passeios: 'Palco e Música', encontros: 'Feiras e Família' };
 
+  // ---- recomendados para a pessoa (com base nas respostas do questionario)
+  var G = window.__gostos || null;
+  var redesenha = function () {};
+  function ehRec(e) {
+    if (!G || !e || !e.c) return false;
+    if (!((G.cats || []).indexOf(e.c) >= 0)) return false;
+    if (!(e.w && e.w.length) && (e.e || e.d) < HJ) return false;
+    if (G.preco === 'gratis' && !/^gr/i.test(e.p || '')) return false;
+    return true;
+  }
+  function algumRec(lista) { for (var i = 0; i < lista.length; i++) if (ehRec(lista[i])) return true; return false; }
   function pad(n) { return n < 10 ? '0' + n : '' + n; }
   function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
   function parse(s) { var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
@@ -147,8 +158,9 @@
     var passou = !(e.w && e.w.length) && (e.e || e.d) < HJ;
     var cls = /^gr/i.test(e.p || '') ? ' free' : (/esgot/i.test(e.p || '') ? ' esgotado' : '');
     var preco = e.p && !passou ? '<span class="ev-price' + cls + '">' + esc(e.p) + '</span>' : '';
-    return '<article class="cal-card c-' + esc(e.c) + '"' + (e.i ? ' data-evento="' + esc(e.i) + '"' : '') + (e.s ? ' data-serie="' + esc(e.s) + '"' : '') + ((e.w && e.w.length) ? '' : ' data-fim="' + esc(e.e || e.d || '') + '"') + '><div class="cal-card-corpo">' + fotoHtml(e) +
-      '<span class="tag cat-' + esc(e.c) + '">' + esc(CATN[e.c] || e.c) + '</span>' + (!(e.w && e.w.length) && (e.e || e.d) < HJ ? ' <span class="tag tag-passou">Já aconteceu</span>' : '') +
+    var rec = ehRec(e);
+    return '<article class="cal-card c-' + esc(e.c) + (rec ? ' rec' : '') + '"' + (e.i ? ' data-evento="' + esc(e.i) + '"' : '') + (e.s ? ' data-serie="' + esc(e.s) + '"' : '') + ((e.w && e.w.length) ? '' : ' data-fim="' + esc(e.e || e.d || '') + '"') + '><div class="cal-card-corpo">' + fotoHtml(e) +
+      (rec ? '<span class="tag tag-rec">★ Recomendado para você</span> ' : '') + '<span class="tag cat-' + esc(e.c) + '">' + esc(CATN[e.c] || e.c) + '</span>' + (!(e.w && e.w.length) && (e.e || e.d) < HJ ? ' <span class="tag tag-passou">Já aconteceu</span>' : '') +
       '<h3>' + esc(e.t) + '</h3>' + (meta ? '<ul class="cal-meta">' + meta + '</ul>' : '') +
       (e.n ? '<p class="cal-nota">' + linkify(esc(e.n)) + '</p>' : '') + acoes(e) + maisInfo(e) + '</div>' +
       '<div class="cal-card-lado">' + preco + link + '</div></article>';
@@ -161,9 +173,22 @@
     if (!e) return;
     var corpo = art.querySelector('.ev-body');
     if (corpo) corpo.insertAdjacentHTML('beforeend', acoes(e) + maisInfo(e));
+    art.__ev = e;
     var nota = art.querySelector('.ev-note');
     if (nota) nota.innerHTML = linkify(esc(nota.textContent));
   });
+
+  function marcaLista() {
+    Array.prototype.forEach.call(document.querySelectorAll('#ev-list .ev[data-id]'), function (art) {
+      var e = art.__ev, r = !!e && ehRec(e);
+      art.classList.toggle('rec', r);
+      var tag = art.querySelector('.tag-rec');
+      if (r && !tag) { var corpo = art.querySelector('.ev-body'); if (corpo) corpo.insertAdjacentHTML('afterbegin', '<span class="tag tag-rec">★ Recomendado para você</span> '); }
+      if (!r && tag) tag.remove();
+    });
+  }
+  document.addEventListener('vivasso:gostos', function (ev) { G = ev.detail || null; marcaLista(); redesenha(); });
+  marcaLista();
 
   // ---------------------------------------------------------------- pagina do calendario
   var raiz = document.getElementById('cal');
@@ -189,13 +214,13 @@
 
     function chips(lista, max) {
       var h = '';
-      lista.slice(0, max).forEach(function (e) { h += '<span class="cal-chip c-' + esc(e.c) + '">' + esc(e.t) + '</span>'; });
+      lista.slice(0, max).forEach(function (e) { var r = ehRec(e); h += '<span class="cal-chip c-' + esc(e.c) + (r ? ' rec' : '') + '">' + (r ? '<b class="estrela" aria-hidden="true">★</b> ' : '') + esc(e.t) + (r ? '<span class="sr-only"> (recomendado para você)</span>' : '') + '</span>'; });
       if (lista.length > max) h += '<span class="cal-mais">+' + (lista.length - max) + '</span>';
       return h;
     }
     function celula(d, extra) {
       var s = ymd(d), ev = noDia(d), cls = 'cal-dia';
-      if (s === HJ) cls += ' hoje'; if (s < HJ) cls += ' passado'; if (s === sel) cls += ' sel'; if (ev.length) cls += ' tem';
+      if (s === HJ) cls += ' hoje'; if (s < HJ) cls += ' passado'; if (s === sel) cls += ' sel'; if (ev.length) cls += ' tem'; if (algumRec(ev)) cls += ' tem-rec';
       return '<button type="button" class="' + cls + '" data-d="' + s + '"><span class="cal-num">' + d.getDate() + '</span>' + (extra ? extra(ev) : chips(ev, 3)) + '</button>';
     }
 
@@ -236,7 +261,7 @@
         for (var i = 0; i < off; i++) h += '<span></span>';
         for (var d = 1; d <= n; d++) {
           var dt = new Date(y, m, d), s = ymd(dt), ev = noDia(dt);
-          h += '<button type="button" class="' + (ev.length ? 'tem ' : '') + (s === HJ ? 'hoje' : '') + '" data-d="' + s + '" aria-label="' + d + ' de ' + MES[m] + '">' + d + '</button>';
+          h += '<button type="button" class="' + (ev.length ? 'tem ' : '') + (algumRec(ev) ? 'rec ' : '') + (s === HJ ? 'hoje' : '') + '" data-d="' + s + '" aria-label="' + d + ' de ' + MES[m] + '">' + d + '</button>';
         }
         h += '</div></div>';
       }
@@ -293,6 +318,7 @@
         setTimeout(function () { var on = document.querySelector('.chip.on'); filtro = on ? on.getAttribute('data-filter') : 'todos'; desenha(); }, 0);
       });
     });
+    redesenha = desenha;
     desenha();
   }
 

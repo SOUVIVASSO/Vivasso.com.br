@@ -84,6 +84,15 @@ export async function lerGostos() {
 }
 export async function salvaGostos(g) {
   await setDoc(doc(db, 'gostos', usuario.uid), { ...g, uid: usuario.uid, atualizadoEm: serverTimestamp() });
+  avisaGostos(g);
+}
+function avisaGostos(g) {
+  window.__gostos = g || null;
+  document.dispatchEvent(new CustomEvent('vivasso:gostos', { detail: g || null }));
+}
+async function carregaGostosCal() {
+  if (!usuario || !perfil || perfil.tipo === 'organizadora') { if (window.__gostos) avisaGostos(null); return; }
+  try { const s = await getDoc(doc(db, 'gostos', usuario.uid)); avisaGostos(s.exists() ? s.data() : null); } catch (e) { /* sem destaques */ }
 }
 export const erroTexto = msgErro;
 export { abreMeusEventos, abreVincular, apagarConta, preencheMeusEventos, montaVincular };
@@ -273,7 +282,7 @@ function abreModal(etapa, depois) {
           if (cats.length) {
             const g = { cats, dias: 'tanto', preco: gPreco.valor() || 'qualquer', uid: usuario.uid, atualizadoEm: serverTimestamp() };
             const f = gFreq.valor(); if (f) g.freq = f;
-            try { await setDoc(doc(db, 'gostos', usuario.uid), g); } catch (e) { /* segue sem os gostos */ }
+            try { await setDoc(doc(db, 'gostos', usuario.uid), g); avisaGostos(g); } catch (e) { /* segue sem os gostos */ }
           }
         }
         try { if (!usuario.emailVerified && (usuario.providerData || []).some(p => p.providerId === 'password')) await sendEmailVerification(usuario); } catch (e) {}
@@ -659,7 +668,7 @@ const prontoP = new Promise(r => { liberaPronto = r; });
 onAuthStateChanged(auth, async u => {
   usuario = u;
   try { if (u) localStorage.setItem('vivasso_conta', '1'); else localStorage.removeItem('vivasso_conta'); } catch (e) {}
-  await carregaPerfil(); pronto = true; desenhaConta(); atualizaTudo(); liberaPronto();
+  await carregaPerfil(); pronto = true; desenhaConta(); atualizaTudo(); liberaPronto(); carregaGostosCal();
 });
 export async function abrirEntrar() {
   await prontoP;
