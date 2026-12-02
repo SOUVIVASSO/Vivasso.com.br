@@ -102,6 +102,8 @@ function desenhaConta() {
   [['#conta-box', false], ['#conta-nav', true]].forEach(([sel, nav]) => {
     const box = $(sel);
     if (!box) return;
+    // quem ja entrou neste aparelho: enquanto o login carrega, mantem o menu como esta (evita piscar "Entrar")
+    if (!usuario && !pronto) { let ja = false; try { ja = localStorage.getItem('vivasso_conta') === '1'; } catch (e) {} if (ja) return; }
     box.textContent = '';
     const classeBtn = nav ? 'nav-entrar' : 'com-btn com-btn-entrar';
     if (!usuario) {
