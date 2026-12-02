@@ -11,6 +11,7 @@ Sem dependências externas.
 """
 import html
 import json
+import os
 import re
 import time
 from datetime import date
@@ -19,7 +20,11 @@ from pathlib import Path
 ROOT = Path(__file__).parent
 SITE_URL = "https://vivasso.com.br"
 VERSAO = str(int(time.time()))
-EMAIL = "souvivasso@gmail.com"
+# O e-mail de contato nao fica escrito aqui: vem da variavel de ambiente VIVASSO_EMAIL do computador.
+# Para definir (uma vez, no PowerShell):  setx VIVASSO_EMAIL "o-email-de-contato"   (depois feche e abra o terminal)
+EMAIL = os.environ.get("VIVASSO_EMAIL", "").strip()
+if not EMAIL:
+    raise SystemExit("Falta definir VIVASSO_EMAIL (e-mail de contato do site). Veja o comentario no inicio do build.py.")
 INSTAGRAM = "https://instagram.com/souvivasso"
 # Para voltar com o video no topo: troque para True e rode build.py (os arquivos estao em assets/video).
 HERO_VIDEO_ATIVO = False
@@ -31,11 +36,11 @@ PAGINAS_OCULTAS = {"/cupons/", "/selos/", "/admin/"} | (set() if MENU_COMPLETO e
 PAGINAS_COM_SELOS = {"/agenda/", "/cupons/", "/selos/", "/jogos/", "/jogos/respira/"}
 
 CATEGORIAS = [
-    ("movimento", "Movimento"),
+    ("movimento", "Bem-estar"),
     ("mente", "Mente e emoção"),
-    ("comer-bem", "Comer bem"),
-    ("passeios", "Passeios"),
-    ("encontros", "Encontros"),
+    ("comer-bem", "Gastronomia"),
+    ("passeios", "Palco e Música"),
+    ("encontros", "Feiras e Família"),
     ("cupons", "Cupons"),
 ]
 CAT_NOME = dict(CATEGORIAS)
@@ -344,7 +349,7 @@ def monta_home(posts):
                   ' aria-hidden="true"></video><div class="hero-veu" aria-hidden="true"></div>')
         HERO_C = " com-video"
     corpo = (ROOT / "templates" / "home.html").read_text(encoding="utf-8")
-    corpo = corpo.replace("{{HERO_CARD}}", hero_card).replace("{{REVISTA}}", leque).replace("{{CAL_SCRIPTS}}", eventos_json()).replace("{{HERO_VIDEO}}", HERO_V).replace("{{HERO_CLASSE}}", HERO_C).replace("{{MURAL}}", html_mural()).replace("{{MARCAS}}", html_marcas()).replace("{{VERSAO}}", VERSAO)
+    corpo = corpo.replace("{{HERO_CARD}}", hero_card).replace("{{REVISTA}}", leque).replace("{{CAL_SCRIPTS}}", eventos_json()).replace("{{HERO_VIDEO}}", HERO_V).replace("{{HERO_CLASSE}}", HERO_C).replace("{{MURAL}}", html_mural()).replace("{{MARCAS}}", html_marcas()).replace("{{VERSAO}}", VERSAO).replace("{{EMAIL}}", EMAIL)
     return pagina(
         "Vivasso",
         "A Vivasso é uma agência de marketing de wellness em Fortaleza. Criamos o Soul Experience e mostramos o calendário de eventos de bem-estar da cidade.",
@@ -376,7 +381,7 @@ def monta_servicos():
       <h2 class="section-title claro rv">Conte o que você precisa</h2>
       <div class="par-botoes rv">
         <a class="pill pill-amarelo" href="{WHATSAPP}" target="_blank" rel="noopener">Falar no WhatsApp <span aria-hidden="true">→</span></a>
-        <a class="link light" href="mailto:souvivasso@gmail.com?subject=Quero%20saber%20mais%20sobre%20os%20servi%C3%A7os">Falar por e-mail</a>
+        <a class="link light" href="mailto:{EMAIL}?subject=Quero%20saber%20mais%20sobre%20os%20servi%C3%A7os">Falar por e-mail</a>
       </div>
     </div>
   </section>"""
@@ -448,7 +453,7 @@ def monta_parceiros():
       </ol>
       <div class="par-botoes rv">
         <a class="pill pill-amarelo" href="https://soulexperience.vivasso.com.br/patrocinio/" target="_blank" rel="noopener">Ver cotas do Soul <span aria-hidden="true">→</span></a>
-        <a class="link light" href="mailto:souvivasso@gmail.com?subject=Quero%20ser%20parceiro%20da%20Vivasso">Falar por e-mail</a>
+        <a class="link light" href="mailto:{EMAIL}?subject=Quero%20ser%20parceiro%20da%20Vivasso">Falar por e-mail</a>
       </div>
     </div>
   </section>
@@ -466,7 +471,7 @@ def monta_parceiros():
       <p class="eyebrow rv">Para criadores de conteúdo</p>
       <h2 class="section-title rv">Você é <span class="hl-serif">influenciador</span> de wellness?</h2>
       <p class="rv">Conectamos criadores a marcas e eventos de bem-estar em Fortaleza. Conte quem você é e onde você publica.</p>
-      <p class="rv"><a class="pill" href="mailto:souvivasso@gmail.com?subject=Sou%20influenciador">Quero conversar <span aria-hidden="true">→</span></a></p>
+      <p class="rv"><a class="pill" href="mailto:{EMAIL}?subject=Sou%20influenciador">Quero conversar <span aria-hidden="true">→</span></a></p>
     </div>
   </section>"""
     return pagina("Parceiros", "Coloque sua marca em experiências de bem-estar com a Vivasso: Soul Experience, revista Viva Vivasso e criadores de conteúdo em Fortaleza.",
@@ -519,7 +524,8 @@ def cartao_agenda(e):
         foto = f'<figure class="ev-foto"><img src="{esc(e["image"])}" alt="" loading="lazy">{cred}</figure>'
     classe_preco = " free" if gratis == "1" else (" esgotado" if preco.lower().startswith("esgot") else "")
     pill = f'<span class="ev-price{classe_preco}">{esc(preco)}</span>' if preco else ""
-    return f"""        <article class="ev" data-cat="{cat}" data-bairro="{esc(e.get('bairro', ''))}" data-date="{e.get('date', '')}" data-end="{e.get('end', '')}" data-days="{esc(e.get('days', ''))}" data-free="{gratis}">
+    destaque = "1" if str(e.get("destaque", "")).lower() in ("sim", "true", "1") else "0"
+    return f"""        <article class="ev" data-id="{esc(e['id'])}" data-destaque="{destaque}" data-cat="{cat}" data-bairro="{esc(e.get('bairro', ''))}" data-date="{e.get('date', '')}" data-end="{e.get('end', '')}" data-days="{esc(e.get('days', ''))}" data-free="{gratis}">
           {bloco}
           <div class="ev-body">
             {foto}
@@ -584,7 +590,8 @@ def eventos_lista():
             item["f"] = e["image"]
             if e.get("image_credit"):
                 item["fc"] = e["image_credit"]
-        for chave, curta in (("local", "l"), ("bairro", "b"), ("price", "p"), ("link", "u"), ("link_text", "t2"), ("note", "n")):
+        for chave, curta in (("local", "l"), ("bairro", "b"), ("price", "p"), ("link", "u"), ("link_text", "t2"), ("note", "n"),
+                              ("organizacao", "o"), ("contato", "k"), ("percurso", "pc")):
             if e.get(chave):
                 item[chave if False else curta] = e[chave]
         saida.append(item)
@@ -616,18 +623,31 @@ def monta_agenda(itens):
       <p class="eyebrow">Calendário</p>
       <h1>O que fazer <span class="hl-serif">na cidade</span></h1>
       <p>O que está rolando em Fortaleza: corridas, aulas, feiras e experiências que fazem bem. Veja por mês, semana ou ano.</p>
-      <div class="chips" id="chips">{chips}</div>
-      <div class="agenda-filters">
-        {filtro_bairro}
-        <select id="f-quando" aria-label="Quando">
-          <option value="">Todos, inclusive os que já passaram</option>
-          <option value="proximos">Só os próximos</option>
-          <option value="passados">Já aconteceram</option>
-          <option value="hoje">Hoje</option>
-          <option value="semana">Próximos 7 dias</option>
-          <option value="mes">Próximos 30 dias</option>
-        </select>
-        <label class="chk"><input type="checkbox" id="f-gratis"> Só grátis</label>
+      <div class="atalhos" id="atalhos" role="group" aria-label="Atalhos">
+        <button type="button" class="atalho" data-q="hoje">Hoje</button>
+        <button type="button" class="atalho" data-q="amanha">Amanhã</button>
+        <button type="button" class="atalho" data-q="fimsemana">Este fim de semana</button>
+        <button type="button" class="atalho" data-q="destaque">Em destaque</button>
+        <button type="button" class="atalho" data-q="gratis">Grátis</button>
+        <button type="button" class="atalho atalho-filtros" id="btn-filtros" aria-expanded="false" aria-controls="filtros-painel">Filtros</button>
+      </div>
+      <div class="filtros-painel" id="filtros-painel" hidden>
+        <div class="chips" id="chips">{chips}</div>
+        <div class="agenda-filters">
+          {filtro_bairro}
+          <select id="f-quando" aria-label="Quando">
+            <option value="">Todos, inclusive os que já passaram</option>
+            <option value="proximos">Só os próximos</option>
+            <option value="passados">Já aconteceram</option>
+            <option value="hoje">Hoje</option>
+            <option value="amanha">Amanhã</option>
+            <option value="fimsemana">Este fim de semana</option>
+            <option value="semana">Próximos 7 dias</option>
+            <option value="mes">Próximos 30 dias</option>
+          </select>
+          <label class="chk"><input type="checkbox" id="f-gratis"> Só grátis</label>
+          <label class="chk"><input type="checkbox" id="f-destaque"> Só em destaque</label>
+        </div>
       </div>
       {aviso}
     </div>

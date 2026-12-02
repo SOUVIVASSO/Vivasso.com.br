@@ -116,6 +116,7 @@
   var quando = document.getElementById('f-quando');
   var gratis = document.getElementById('f-gratis');
   var vazio = document.getElementById('ev-vazio');
+  var destaque = document.getElementById('f-destaque');
   var cat = 'todos';
   function iso(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function aplica() {
@@ -125,6 +126,13 @@
     var f30 = new Date(hoje); f30.setDate(f30.getDate() + 30);
     var fimMes = iso(f30);
     var n = 0;
+    var am = new Date(hoje); am.setDate(am.getDate() + 1);
+    var dow = hoje.getDay();
+    var sexta = new Date(hoje), domingo = new Date(hoje);
+    if (dow >= 1 && dow <= 4) sexta.setDate(sexta.getDate() + (5 - dow));
+    else if (dow === 6) sexta = new Date(hoje);
+    domingo.setDate(domingo.getDate() + ((7 - dow) % 7));
+    var fsIni = iso(dow === 0 || dow >= 5 ? hoje : sexta), fsFim = iso(domingo);
     evs.forEach(function (e) {
       var d = e.dataset.date;
       var rec = !d;
@@ -138,6 +146,9 @@
         (!bairro.value || e.dataset.bairro === bairro.value) &&
         (!gratis.checked || e.dataset.free === '1') &&
         (quando.value !== 'hoje' || (rec ? dias.indexOf(String(hoje.getDay())) !== -1 : d === h)) &&
+        (quando.value !== 'amanha' || (rec ? dias.indexOf(String(am.getDay())) !== -1 : (d <= iso(am) && fim >= iso(am)))) &&
+        (quando.value !== 'fimsemana' || (rec ? (dias.indexOf('5') !== -1 || dias.indexOf('6') !== -1 || dias.indexOf('0') !== -1) : (d <= fsFim && fim >= fsIni))) &&
+        (!destaque || !destaque.checked || e.dataset.destaque === '1') &&
         (quando.value !== 'semana' || rec || (!passou && d <= iso(fim7))) &&
         (quando.value !== 'mes' || rec || (!passou && d <= fimMes));
       e.hidden = !ok;
@@ -154,7 +165,35 @@
       aplica();
     });
   });
-  [bairro, quando, gratis].forEach(function (el) { el.addEventListener('change', aplica); });
+  [bairro, quando, gratis, destaque].forEach(function (el) { if (el) el.addEventListener('change', aplica); });
+  // botao Filtros: abre e fecha o painel
+  var btnFiltros = document.getElementById('btn-filtros'), painelFiltros = document.getElementById('filtros-painel');
+  if (btnFiltros && painelFiltros) {
+    btnFiltros.addEventListener('click', function () {
+      painelFiltros.hidden = !painelFiltros.hidden;
+      btnFiltros.setAttribute('aria-expanded', String(!painelFiltros.hidden));
+      btnFiltros.classList.toggle('on', !painelFiltros.hidden);
+    });
+  }
+  // atalhos: Hoje, Amanha, Fim de semana, Em destaque, Gratis
+  var atalhos = document.querySelectorAll('#atalhos .atalho[data-q]');
+  atalhos.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var q = b.dataset.q, ligado = b.classList.contains('on');
+      atalhos.forEach(function (x) { x.classList.remove('on'); });
+      quando.value = ''; gratis.checked = false; if (destaque) destaque.checked = false;
+      if (!ligado) {
+        b.classList.add('on');
+        if (q === 'gratis') gratis.checked = true;
+        else if (q === 'destaque') { if (destaque) destaque.checked = true; quando.value = 'proximos'; }
+        else quando.value = q;
+      }
+      var lista = document.querySelector('.cal-vistas [data-v="lista"]');
+      if (lista) lista.click();
+      aplica();
+      var alvo = document.getElementById('lista-sec'); if (alvo && alvo.scrollIntoView) alvo.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
   var pc = new URLSearchParams(location.search).get('categoria');
   if (pc) { var chip = document.querySelector('#chips .chip[data-filter="' + pc + '"]'); if (chip) chip.click(); }
   // marca os que ja aconteceram e leva para a conversa do evento

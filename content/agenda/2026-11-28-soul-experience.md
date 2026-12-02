@@ -4,6 +4,7 @@ date: 2026-11-28
 time: das 6h às 9h30
 category: movimento
 serie: soul-experience
+organizacao: Vivasso
 local: Iguatemi Bosque
 price: R$ 99,99
 note: Uma manhã de bem-estar com circuito de atividade física. Ingressos limitados. Evento da Vivasso.
