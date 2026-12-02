@@ -588,3 +588,17 @@
     if (p) p.addEventListener('click', function () { tr.scrollBy({ left: passo(), behavior: 'smooth' }); });
   });
 })();
+
+// "um mes atras", "2 meses atras"...: o tempo das avaliacoes do Google acompanha o calendario
+(function () {
+  document.querySelectorAll('.g-tempo[data-desde]').forEach(function (el) {
+    var d = new Date(el.getAttribute('data-desde') + 'T12:00:00'), h = new Date();
+    var m = (h.getFullYear() - d.getFullYear()) * 12 + (h.getMonth() - d.getMonth()) - (h.getDate() < d.getDate() ? 1 : 0);
+    var pre = el.getAttribute('data-prefixo') || '', t;
+    if (m < 1) t = 'há poucos dias';
+    else if (m === 1) t = 'um mês atrás';
+    else if (m < 12) t = m + ' meses atrás';
+    else { var a = Math.floor(m / 12); t = a === 1 ? 'um ano atrás' : a + ' anos atrás'; }
+    el.textContent = (pre ? pre.charAt(0).toUpperCase() + pre.slice(1) : '') + t;
+  });
+})();
