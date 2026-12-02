@@ -1649,3 +1649,11 @@ button,input,select,textarea{font-family:inherit}
 
 /* Botao "Saiba mais" da home, menor */
 .sobre-mais .pill{padding:10px 20px;font-size:14px;gap:8px}
+
+/* Marcas participantes do Soul: faixa que passa sozinha */
+.sp-marcas-linha{overflow:hidden;margin-top:20px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.sp-marcas-trilho{display:flex;align-items:center;gap:44px;width:max-content;padding-right:44px;animation:corre var(--dur,40s) linear infinite}
+.sp-marcas-linha:hover .sp-marcas-trilho{animation-play-state:paused}
+.sp-marcas-trilho span{flex:none;display:flex;align-items:center;justify-content:center;height:46px}
+.sp-marcas-trilho img{height:100%;width:auto;max-width:150px;object-fit:contain;opacity:.95}
+@media (prefers-reduced-motion:reduce){.sp-marcas-trilho{animation:none}.sp-marcas-linha{overflow-x:auto}}
