@@ -34,7 +34,7 @@ No calendário você pode criar uma conta para marcar "eu vou" e comentar nos ev
 
 ## Organizadoras de eventos (opcional)
 
-Quem quer divulgar eventos pelo site pode pedir um cadastro de organizadora na página "Publique seu evento". Para isso, pedimos o nome da organização, uma descrição, um contato público e um contato privado (para a Vivasso falar com você). Depois da aprovação, os dados de cada evento enviado (nome, data, local, link, descrição e foto) são analisados pela Vivasso e, se aprovados, publicados no calendário. O contato público pode aparecer no evento. O contato privado e o e-mail da conta ficam só com a administração. A base legal é o seu consentimento e a execução do que você pediu.
+Quem quer divulgar eventos pelo site pode pedir um cadastro de organizadora na página "Publique seu evento". Para isso, pedimos o nome da organização, o ramo de atuação, uma descrição, o CNPJ (opcional), um contato público e um contato privado (WhatsApp) (para a Vivasso falar com você). Depois da aprovação, os dados de cada evento enviado (nome, data, local, link, descrição e foto) são analisados pela Vivasso e, se aprovados, publicados no calendário. O contato público pode aparecer no evento. O contato privado e o e-mail da conta ficam só com a administração. A base legal é o seu consentimento e a execução do que você pediu.
 
 ## Para que usamos
 

@@ -543,8 +543,8 @@ def monta_conta():
           <div class="conta-bloco">
             <h3>Tipo de conta</h3>
             <div class="com-tipos" id="conta-tipos">
-              <label class="com-tipo"><input type="radio" name="conta-tipo" value="pessoa"><span><b>Pessoa</b><small>Curto eventos e quero saber o que rola</small></span></label>
-              <label class="com-tipo"><input type="radio" name="conta-tipo" value="organizadora"><span><b>Empresa ou organizadora</b><small>Quero divulgar os meus eventos</small></span></label>
+              <label class="com-tipo"><input type="radio" name="conta-tipo" value="pessoa"><span><b>Participante</b><small>Quero acompanhar os eventos que estão rolando na cidade</small></span></label>
+              <label class="com-tipo"><input type="radio" name="conta-tipo" value="organizadora"><span><b>Empresa</b><small>Quero divulgar meus eventos aqui na Vivasso</small></span></label>
             </div>
           </div>
           <div class="conta-bloco conta-perigo">

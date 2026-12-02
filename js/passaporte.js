@@ -124,7 +124,7 @@ $('#gostos-form').addEventListener('submit', async ev => {
   const g = { cats: [...f.querySelectorAll('[name=gcat]:checked')].map(i => i.value), dias: f.querySelector('[name=gdias]:checked').value, preco: f.querySelector('[name=gpreco]:checked').value };
   if (!g.cats.length) { erro.textContent = 'Escolha pelo menos um tipo de evento.'; return; }
   try {
-    await setDoc(doc(db, 'gostos', usuario.uid), { ...g, uid: usuario.uid, atualizadoEm: serverTimestamp() });
+    await setDoc(doc(db, 'gostos', usuario.uid), { ...g, ...(gostos && gostos.freq ? { freq: gostos.freq } : {}), uid: usuario.uid, atualizadoEm: serverTimestamp() });
     gostos = g; f.hidden = true; $('#gostos-editar').textContent = 'Mudar minhas respostas';
     $('#gostos-intro').textContent = 'Eventos que combinam com você, pelos seus gostos e pelos carimbos que você já tem.';
     desenhaSugestoes(meusCarimbos);

@@ -1785,3 +1785,7 @@ button,input,select,textarea{font-family:inherit}
 .com-nota{font-size:13px;opacity:.7;margin:2px 0 10px}
 .com-passo{max-width:480px}
 @media (max-width:520px){.com-tipos{grid-template-columns:1fr}}
+
+.com-bloco[hidden]{display:none}
+.com-bloco input[type=text],.com-bloco input[type=tel],.com-bloco select{width:100%;font:inherit;font-size:16px;border:1.5px solid #d9d2e6;border-radius:12px;padding:10px 12px;margin:2px 0 8px;box-sizing:border-box;background:#fff}
+.com-passo{max-height:calc(100dvh - 96px)}

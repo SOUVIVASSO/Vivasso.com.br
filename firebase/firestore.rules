@@ -54,10 +54,11 @@ service cloud.firestore {
       allow create, update: if dono(uid)
         && exists(perfil())
         && !bloqueado()
-        && request.resource.data.keys().hasOnly(['cats', 'dias', 'preco', 'uid', 'atualizadoEm'])
+        && request.resource.data.keys().hasOnly(['cats', 'dias', 'preco', 'freq', 'uid', 'atualizadoEm'])
+        && (!('freq' in request.resource.data) || request.resource.data.freq in ['rara', 'mensal', 'semanal', 'varias'])
         && request.resource.data.cats is list && request.resource.data.cats.size() <= 5
         && request.resource.data.dias in ['semana', 'fimsemana', 'tanto']
-        && request.resource.data.preco in ['gratis', 'qualquer']
+        && request.resource.data.preco in ['gratis', 'qualquer', 'pago']
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.atualizadoEm == request.time;
       allow delete: if dono(uid) || admin();
@@ -133,7 +134,9 @@ service cloud.firestore {
       allow create: if dono(uid)
         && exists(perfil())
         && !bloqueado()
-        && request.resource.data.keys().hasOnly(['organizacao', 'sobre', 'contatoPublico', 'contatoPrivado', 'uid', 'email', 'status', 'criadoEm'])
+        && request.resource.data.keys().hasOnly(['organizacao', 'sobre', 'contatoPublico', 'contatoPrivado', 'cnpj', 'ramo', 'uid', 'email', 'status', 'criadoEm'])
+        && (!('cnpj' in request.resource.data) || (request.resource.data.cnpj is string && request.resource.data.cnpj.size() <= 20))
+        && (!('ramo' in request.resource.data) || (request.resource.data.ramo is string && request.resource.data.ramo.size() <= 60))
         && t2(request.resource.data.organizacao, 100)
         && t2(request.resource.data.sobre, 400)
         && request.resource.data.contatoPublico is string && request.resource.data.contatoPublico.size() <= 120

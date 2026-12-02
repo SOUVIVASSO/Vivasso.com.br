@@ -159,7 +159,7 @@ function desenha() {
       lista.appendChild(el('div', { class: 'ad-card' },
         el('div', { class: 'ad-topo' }, el('strong', { texto: o.organizacao }), el('small', { texto: (o.status === 'pendente' ? 'A aprovar' : o.status === 'aprovado' ? 'Aprovada' : 'Recusada') + ' · ' + (o.email || '') + ' · ' + quando(o.criadoEm) })),
         el('p', { class: 'ad-texto', texto: o.sobre }),
-        el('p', { class: 'ad-evento', texto: 'Contato público: ' + (o.contatoPublico || '(nenhum)') + ' · Contato privado: ' + o.contatoPrivado }),
+        el('p', { class: 'ad-evento', texto: 'Contato público: ' + (o.contatoPublico || '(nenhum)') + ' · Contato privado: ' + o.contatoPrivado + (o.ramo ? ' · Ramo: ' + o.ramo : '') + (o.cnpj ? ' · CNPJ: ' + o.cnpj : '') }),
         el('div', { class: 'ad-acoes' },
           o.status !== 'aprovado' ? el('button', { class: 'ad-btn', type: 'button', texto: 'Aprovar', onclick: muda('aprovado', 'Aprovar ' + o.organizacao + '? Ela poderá enviar eventos.') }) : null,
           o.status !== 'recusado' ? el('button', { class: 'ad-btn', type: 'button', texto: 'Recusar', onclick: muda('recusado', 'Recusar este cadastro?') }) : null,

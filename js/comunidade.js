@@ -178,19 +178,51 @@ function abreModal(etapa, depois) {
     caixa.classList.add('com-passo');
     caixa.appendChild(el('h3', { texto: 'Falta só um passo' }));
     caixa.appendChild(el('p', { texto: 'Conte um pouco sobre você. Assim a gente já mostra o que combina.' }));
-    caixa.appendChild(el('label', { class: 'com-rot', texto: 'Apelido (aparece nos seus comentários)' }));
+    const rot = t => el('label', { class: 'com-rot', texto: t });
+    const grupo = (nome, itens, tipo, marcado) => {
+      const box = el('div', { class: 'com-chips' }); const ins = [];
+      itens.forEach(([v, n]) => { const c = el('input', { type: tipo, name: nome, value: v }); if (v === marcado) c.checked = true; ins.push(c); box.appendChild(el('label', { class: 'com-chip' }, c, el('span', { texto: n }))); });
+      return { box, ins, valor: () => (tipo === 'radio' ? ((ins.find(c => c.checked) || {}).value || '') : ins.filter(c => c.checked).map(c => c.value)) };
+    };
+    caixa.appendChild(rot('Apelido (aparece nos seus comentários)'));
     caixa.appendChild(ap);
-    caixa.appendChild(el('label', { class: 'com-rot', texto: 'Você é' }));
+    caixa.appendChild(rot('Você é'));
     const rP = el('input', { type: 'radio', name: 'com-tipo', value: 'pessoa', checked: '' });
     const rO = el('input', { type: 'radio', name: 'com-tipo', value: 'organizadora' });
     caixa.appendChild(el('div', { class: 'com-tipos' },
-      el('label', { class: 'com-tipo' }, rP, el('span', null, el('b', { texto: 'Pessoa' }), el('small', { texto: 'Curto eventos e quero saber o que rola' }))),
-      el('label', { class: 'com-tipo' }, rO, el('span', null, el('b', { texto: 'Empresa ou organizadora' }), el('small', { texto: 'Quero divulgar os meus eventos' })))));
-    caixa.appendChild(el('label', { class: 'com-rot', texto: 'O que você curte? (pode marcar vários)' }));
-    const CATS = [['movimento', 'Bem-estar'], ['mente', 'Mente e emoção'], ['comer-bem', 'Gastronomia'], ['passeios', 'Palco e Música'], ['encontros', 'Feiras e Família']];
-    const chips = el('div', { class: 'com-chips' });
-    const caixas = CATS.map(([v, n]) => { const c = el('input', { type: 'checkbox', value: v }); chips.appendChild(el('label', { class: 'com-chip' }, c, el('span', { texto: n }))); return c; });
-    caixa.appendChild(chips);
+      el('label', { class: 'com-tipo' }, rP, el('span', null, el('b', { texto: 'Participante' }), el('small', { texto: 'Quero acompanhar os eventos que estão rolando na cidade' }))),
+      el('label', { class: 'com-tipo' }, rO, el('span', null, el('b', { texto: 'Empresa' }), el('small', { texto: 'Quero divulgar meus eventos aqui na Vivasso' })))));
+
+    // --- perguntas para participantes
+    const blocoP = el('div', { class: 'com-bloco' });
+    blocoP.appendChild(rot('Que tipo de evento mais chama a sua atenção? (pode marcar vários)'));
+    const gCat = grupo('cats', [['movimento', 'Movimento (corrida, treino)'], ['mente', 'Mente e emoção'], ['comer-bem', 'Gastronomia'], ['passeios', 'Palco e música'], ['encontros', 'Feiras e família']], 'checkbox');
+    blocoP.appendChild(gCat.box);
+    blocoP.appendChild(rot('Com que frequência você vai a eventos?'));
+    const gFreq = grupo('freq', [['rara', 'Poucas vezes por ano'], ['mensal', '1 ou 2 por mês'], ['semanal', 'Toda semana'], ['varias', 'Várias por semana']], 'radio');
+    blocoP.appendChild(gFreq.box);
+    blocoP.appendChild(rot('Você prefere eventos gratuitos ou pagos?'));
+    const gPreco = grupo('preco', [['gratis', 'Mais gratuitos'], ['qualquer', 'Tanto faz'], ['pago', 'Mais pagos']], 'radio', 'qualquer');
+    blocoP.appendChild(gPreco.box);
+    caixa.appendChild(blocoP);
+
+    // --- perguntas para empresas
+    const blocoE = el('div', { class: 'com-bloco' }); blocoE.hidden = true;
+    const campoE = (ph, max, tipo) => el('input', { type: tipo || 'text', maxlength: String(max), placeholder: ph, 'aria-label': ph });
+    const eNome = campoE('Nome da empresa ou do projeto', 100);
+    const eCnpj = campoE('CNPJ (opcional)', 18); eCnpj.inputMode = 'numeric';
+    const eRamo = el('select', { 'aria-label': 'O que a empresa faz' });
+    [['', 'O que a empresa faz?'], ['Produtora ou organizadora de eventos', 'Produtora ou organizadora de eventos'], ['Academia, estúdio ou clube esportivo', 'Academia, estúdio ou clube esportivo'], ['Gastronomia (bar, restaurante, café)', 'Gastronomia (bar, restaurante, café)'], ['Saúde e bem-estar', 'Saúde e bem-estar'], ['Marca, loja ou serviço', 'Marca, loja ou serviço'], ['Agência ou assessoria', 'Agência ou assessoria'], ['Outro', 'Outro']]
+      .forEach(([v, n]) => eRamo.appendChild(el('option', { value: v, texto: n })));
+    const eDesc = campoE('Conte em uma frase o que vocês fazem', 200);
+    const eSite = campoE('Instagram ou site (opcional)', 120);
+    const eZap = campoE('WhatsApp para a Vivasso falar com você', 40, 'tel');
+    [eNome, eCnpj, eRamo, eDesc, eSite, eZap].forEach(x => blocoE.appendChild(x));
+    blocoE.appendChild(el('p', { class: 'com-nota', texto: 'A Vivasso analisa o cadastro de cada empresa antes de liberar o envio de eventos. O WhatsApp e o CNPJ ficam só com a equipe.' }));
+    caixa.appendChild(blocoE);
+    const troca = () => { blocoP.hidden = rO.checked; blocoE.hidden = !rO.checked; };
+    rP.addEventListener('change', troca); rO.addEventListener('change', troca);
+
     caixa.appendChild(el('label', { class: 'com-chk' }, c18, ' Tenho 18 anos ou mais.'));
     const pol = el('label', { class: 'com-chk' }, cpol, ' Li e aceito a ',
       el('a', { href: '/privacidade/', target: '_blank', rel: 'noopener', texto: 'Política de Privacidade' }), ' e os ',
@@ -200,16 +232,34 @@ function abreModal(etapa, depois) {
       erro.textContent = '';
       const nome = ap.value.trim().replace(/\s+/g, ' ');
       if (nome.length < 2 || nome.length > 40) { erro.textContent = 'O apelido precisa ter de 2 a 40 letras.'; return; }
+      const ehEmp = rO.checked;
+      const emp = { nome: eNome.value.trim(), cnpj: eCnpj.value.replace(/\D/g, ''), ramo: eRamo.value, desc: eDesc.value.trim(), site: eSite.value.trim(), zap: eZap.value.trim() };
+      if (ehEmp) {
+        if (emp.nome.length < 2) { erro.textContent = 'Digite o nome da empresa.'; return; }
+        if (emp.cnpj && emp.cnpj.length !== 14) { erro.textContent = 'O CNPJ precisa ter 14 números. Se não tiver agora, deixe em branco.'; return; }
+        if (!emp.ramo) { erro.textContent = 'Escolha o que a empresa faz.'; return; }
+        if (emp.zap.length < 8) { erro.textContent = 'Informe um WhatsApp para a Vivasso falar com você.'; return; }
+      }
       if (!c18.checked || !cpol.checked) { erro.textContent = 'Marque as duas caixas para continuar.'; return; }
-      const tipo = rO.checked ? 'organizadora' : 'pessoa';
-      const cats = caixas.filter(c => c.checked).map(c => c.value);
+      const tipo = ehEmp ? 'organizadora' : 'pessoa';
       try {
         await setDoc(doc(db, 'usuarios', usuario.uid), { apelido: nome, email: usuario.email, maior18: true, tipo, consentiuEm: serverTimestamp(), criadoEm: serverTimestamp() });
         perfil = { apelido: nome, foto: '', tipo };
-        if (cats.length) { try { await setDoc(doc(db, 'gostos', usuario.uid), { cats, dias: 'tanto', preco: 'qualquer', uid: usuario.uid, atualizadoEm: serverTimestamp() }); } catch (e) { /* segue sem os gostos */ } }
+        if (ehEmp) {
+          try {
+            await setDoc(doc(db, 'organizadores', usuario.uid), { organizacao: emp.nome, sobre: (emp.ramo + (emp.desc ? '. ' + emp.desc : '')).slice(0, 400), contatoPublico: emp.site, contatoPrivado: emp.zap, ...(emp.cnpj ? { cnpj: emp.cnpj } : {}), ramo: emp.ramo, uid: usuario.uid, email: usuario.email, status: 'pendente', criadoEm: serverTimestamp() });
+          } catch (e) { /* ele pode refazer em Para organizadoras */ }
+        } else {
+          const cats = gCat.valor();
+          if (cats.length) {
+            const g = { cats, dias: 'tanto', preco: gPreco.valor() || 'qualquer', uid: usuario.uid, atualizadoEm: serverTimestamp() };
+            const f = gFreq.valor(); if (f) g.freq = f;
+            try { await setDoc(doc(db, 'gostos', usuario.uid), g); } catch (e) { /* segue sem os gostos */ }
+          }
+        }
         try { if (!usuario.emailVerified && (usuario.providerData || []).some(p => p.providerId === 'password')) await sendEmailVerification(usuario); } catch (e) {}
         desenhaConta(); fechaModal(); atualizaTudo();
-        if (tipo === 'organizadora' && !depois) { location.href = '/conta/#organizar'; return; }
+        if (ehEmp && !depois) { location.href = '/conta/#organizar'; return; }
         if (depois) depois();
       } catch (e) { erro.textContent = msgErro(e); }
     } }));
