@@ -409,7 +409,7 @@ def monta_sobre():
     corpo = """  <section class="sobre sobre-pagina">
     <div class="wrap sobre-wrap">
       <p class="eyebrow">Sobre nós</p>
-      <h1 class="section-title">Bem-estar que se vive <span class="hl-serif">junto</span></h1>
+      <h1 class="section-title">Quem somos <span class="hl-serif">nós</span></h1>
       <p class="sobre-lead">A Vivasso é uma agência e produtora de eventos de wellness, de Fortaleza. Criamos experiências de bem-estar, levamos marcas para dentro delas e mostramos o que está rolando de melhor na cidade.</p>
 
       <blockquote class="manifesto">

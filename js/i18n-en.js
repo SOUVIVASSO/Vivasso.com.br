@@ -4,6 +4,7 @@
 (function () {
   "use strict";
   var D = {
+    "Quem somos": "Who we", "nós": "are",
     // filtros do calendario
     "Categoria": "Category", "Bairro": "Neighborhood", "Quando": "When", "Qualquer data": "Any date", "Todas": "All", "Limpar": "Clear",
     // textos novos (calendario, avaliacoes do Google, feed)
