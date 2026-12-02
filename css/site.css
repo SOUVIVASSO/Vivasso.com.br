@@ -2054,3 +2054,6 @@ body.inner .nav .notif-btn,.nav.scrolled .notif-btn{color:var(--ink)}
 /* Instagram do Soul embaixo das edicoes */
 .soul-proxima{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:40px;font-size:18px}
 .soul-proxima .pill{padding:12px 24px;font-size:15px}
+
+#calendario .cal-home-lead{max-width:860px}
+@media (max-width:760px){#calendario .cal-home-lead{max-width:none}}
