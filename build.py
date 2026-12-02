@@ -118,6 +118,7 @@ def header(home):
   </a>
   <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Abrir menu"><span></span><span></span><span></span></button>
   <nav class="nav-links" id="nav-links" aria-label="Principal">
+    <a href="/">Início</a>
     <a href="{prefixo}#soul">Soul Experience</a>
     {"" if not MENU_COMPLETO else '<a href="/revista/">Revista</a>'}
     <a href="/agenda/">Calendário</a>

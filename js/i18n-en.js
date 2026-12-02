@@ -21,6 +21,7 @@
     "Salvar e ver sugestões": "Save and see suggestions",
     "Em alta": "Trending",
     "A Vivasso é agência e produtora de eventos, e também atua com marcas, criadores e organizadores de eventos de bem-estar em Fortaleza.": "Vivasso is an agency and event producer, and also works with brands, creators and wellness event organizers in Fortaleza.",
+    "Início": "Home",
     "Publique seu evento": "Submit your event", "Para quem organiza": "For organizers",
     "Publique": "Submit", "seu evento": "your event",
     "Tem uma corrida, aula, feira ou encontro em Fortaleza? Conte para a gente. A equipe da Vivasso confere as informações e, se estiver tudo certo, o evento entra no Calendário. É grátis.": "Running a race, class, fair or meetup in Fortaleza? Tell us. The Vivasso team checks the details and, if everything is right, the event goes into the Calendar. It's free.",
