@@ -137,7 +137,7 @@ def footer(home):
   <div class="wrap footer-grid">
     <div class="footer-brand">
       <img class="logo-footer" src="/assets/logo-branco.png" alt="Vivasso, viva sua marca viva">
-      <p>Agência de marketing de wellness. Bem-estar para o corpo, a mente e a cidade.</p>
+      <p>Agência e produtora de eventos de wellness. Bem-estar para o corpo, a mente e a cidade.</p>
     </div>
     <nav aria-label="Navegue">
       <h4>Navegue</h4>
@@ -355,7 +355,7 @@ def monta_home(posts):
     corpo = corpo.replace("{{HERO_CARD}}", hero_card).replace("{{REVISTA}}", leque).replace("{{CAL_SCRIPTS}}", eventos_json()).replace("{{HERO_VIDEO}}", HERO_V).replace("{{HERO_CLASSE}}", HERO_C).replace("{{MURAL}}", html_mural()).replace("{{MARCAS}}", html_marcas()).replace("{{VERSAO}}", VERSAO).replace("{{EMAIL}}", EMAIL)
     return pagina(
         "Vivasso",
-        "A Vivasso é uma agência de marketing de wellness em Fortaleza. Criamos o Soul Experience e mostramos o calendário de eventos de bem-estar da cidade.",
+        "A Vivasso é uma agência e produtora de eventos de wellness em Fortaleza. Criamos o Soul Experience e mostramos o calendário de eventos de bem-estar da cidade.",
         corpo, "/", home=True)
 
 
@@ -364,7 +364,7 @@ def monta_servicos():
     <div class="wrap">
       <p class="eyebrow">Serviços</p>
       <h1>Além dos projetos, <span class="hl-serif">trabalhamos com você</span></h1>
-      <p>A Vivasso também atua com marcas, criadores e organizadores de eventos de bem-estar em Fortaleza.</p>
+      <p>A Vivasso é agência e produtora de eventos, e também atua com marcas, criadores e organizadores de eventos de bem-estar em Fortaleza.</p>
     </div>
   </section>
   <section class="par-ganha">
