@@ -447,3 +447,37 @@
     if (e.key === 'ArrowRight') mostra(pos + 1);
   });
 })();
+
+// idioma: bandeirinhas no topo (Brasil e Estados Unidos). Em ingles, carrega js/i18n-en.js
+(function () {
+  var CHAVE = 'vivasso_lang', lang = 'pt';
+  try {
+    var q = new URLSearchParams(location.search).get('lang');
+    if (q === 'en' || q === 'pt') localStorage.setItem(CHAVE, q);
+    lang = localStorage.getItem(CHAVE) === 'en' ? 'en' : 'pt';
+  } catch (e) {}
+  var header = document.getElementById('nav');
+  if (header && !header.querySelector('.lang-sw')) {
+    var br = '<svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" fill="#009b3a"/><path d="M14 2.6 25 10 14 17.4 3 10z" fill="#ffdf00"/><circle cx="14" cy="10" r="4.2" fill="#002776"/></svg>';
+    var us = '<svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" fill="#fff"/>';
+    for (var i = 0; i < 7; i++) us += '<rect y="' + (i * 3.077).toFixed(2) + '" width="28" height="1.54" fill="#b22234"/>';
+    us += '<rect width="12" height="10.8" fill="#3c3b6e"/></svg>';
+    var box = document.createElement('div');
+    box.className = 'lang-sw'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', lang === 'en' ? 'Language' : 'Idioma');
+    box.innerHTML = '<button type="button" class="lang-btn' + (lang === 'pt' ? ' on' : '') + '" data-l="pt" aria-label="Português" title="Português" aria-pressed="' + (lang === 'pt') + '">' + br + '</button>' +
+      '<button type="button" class="lang-btn' + (lang === 'en' ? ' on' : '') + '" data-l="en" aria-label="English" title="English" aria-pressed="' + (lang === 'en') + '">' + us + '</button>';
+    header.appendChild(box);
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('.lang-btn'); if (!b || b.getAttribute('data-l') === lang) return;
+      try { localStorage.setItem(CHAVE, b.getAttribute('data-l')); } catch (er) {}
+      var u = new URL(location.href); u.searchParams.delete('lang'); location.href = u.toString();
+    });
+  }
+  document.documentElement.lang = lang === 'en' ? 'en' : 'pt-BR';
+  if (lang === 'en') {
+    var me = document.currentScript, v = me && /[?&]v=([\w]+)/.exec(me.src);
+    var s = document.createElement('script');
+    s.src = '/js/i18n-en.js' + (v ? '?v=' + v[1] : '');
+    document.head.appendChild(s);
+  }
+})();

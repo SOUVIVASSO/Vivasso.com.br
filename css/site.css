@@ -1506,6 +1506,16 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:non
 .ra-corpo em{font-style:normal;opacity:.7}
 .ra-corpo .ev-price{align-self:flex-start;margin-top:4px;font-size:12px;padding:3px 10px}
 
+/* IDIOMA: bandeirinhas Brasil e Estados Unidos no topo */
+.lang-sw{display:flex;gap:8px;align-items:center;margin-left:22px}
+.nav-links{margin-left:auto}
+.lang-btn{display:block;width:30px;height:21px;padding:0;border:0;border-radius:4px;overflow:hidden;cursor:pointer;opacity:.55;background:none;outline:2px solid transparent;outline-offset:2px;transition:opacity .15s,outline-color .15s}
+.lang-btn svg{display:block;width:100%;height:100%}
+.lang-btn:hover{opacity:.9}
+.lang-btn.on{opacity:1;outline-color:#fff;box-shadow:0 0 0 1px rgba(22,19,31,.25)}
+.nav.scrolled .lang-btn.on,body.inner .lang-btn.on{outline-color:var(--ink)}
+@media (max-width:860px){.lang-sw{margin-left:auto;margin-right:8px;order:1}.nav-toggle{order:2}.nav-links{margin-left:0}}
+
 /* FOTOS no tamanho original (sem cortar), enderecos e links dentro do evento */
 .ev-foto img,.cal-foto img,.ch-foto img,.ch-card.grande .ch-foto img{aspect-ratio:auto;height:auto;max-height:520px;object-fit:contain}
 .ra-foto{height:auto;background:#efe9f7}
