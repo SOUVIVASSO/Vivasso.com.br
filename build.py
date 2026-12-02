@@ -406,92 +406,43 @@ def monta_servicos():
 
 
 def monta_sobre():
-    corpo = """  <section class="sb-hero">
-    <div class="wrap">
-      <p class="eyebrow eyebrow-claro">Sobre nós</p>
-      <h1 class="sb-titulo">Bem-estar que se vive <span class="hl-serif">junto</span></h1>
-      <p class="sb-lead">A Vivasso é uma agência e produtora de eventos de wellness, de Fortaleza. Criamos experiências de bem-estar, levamos marcas para dentro delas e mostramos o que está rolando de melhor na cidade.</p>
-    </div>
-  </section>
+    corpo = """  <section class="sobre sobre-pagina">
+    <div class="wrap sobre-wrap">
+      <p class="eyebrow">Sobre nós</p>
+      <h1 class="section-title">Bem-estar que se vive <span class="hl-serif">junto</span></h1>
+      <p class="sobre-lead">A Vivasso é uma agência e produtora de eventos de wellness, de Fortaleza. Criamos experiências de bem-estar, levamos marcas para dentro delas e mostramos o que está rolando de melhor na cidade.</p>
 
-  <section class="sb-manifesto">
-    <div class="wrap sb-manifesto-grade">
-      <p class="sb-grande">Visibilidade passa, experiência fica.</p>
-      <div class="sb-texto">
+      <blockquote class="manifesto">
+        <p>Visibilidade passa, experiência fica.</p>
         <p>Acreditamos em movimento, em presença real e em encontros que fazem bem de verdade, para o corpo, a mente e a cidade.</p>
         <p>Uma marca não cresce falando mais. Cresce quando as pessoas a vivem.</p>
         <p>Por isso a gente fala claro, cria com intenção e busca reação, não só alcance. Não queremos parecer criativos, queremos ser relevantes.</p>
-      </div>
-    </div>
-  </section>
+      </blockquote>
 
-  <section class="sb-duas">
-    <div class="wrap sb-duas-grade">
-      <div class="sb-card">
-        <span class="sb-n">01</span>
-        <h2>O que fazemos</h2>
-        <ul>
-          <li>Produzimos eventos próprios, como o Soul Experience.</li>
-          <li>Levamos marcas para dentro deles, com ativações feitas para serem vividas, não só vistas.</li>
-          <li>Mantemos o calendário de bem-estar de Fortaleza.</li>
-          <li>Cuidamos de patrocínio, criadores e divulgação.</li>
-        </ul>
+      <div class="sobre-duas">
+        <div>
+          <h3>O que fazemos</h3>
+          <p>Produzimos eventos próprios, como o Soul Experience, e levamos marcas para dentro deles com ativações feitas para serem vividas, não só vistas. Também mantemos o calendário de bem-estar de Fortaleza e cuidamos de patrocínio, criadores e divulgação.</p>
+        </div>
+        <div>
+          <h3>O que nos diferencia</h3>
+          <p>O evento é a nossa vitrine: nele a marca encontra o público de verdade. Juntamos no mesmo lugar quem faz e quem vive o wellness, com qualidade de experiência premium e ao alcance de mais gente, e abrimos espaço para qualquer organizador publicar o seu evento.</p>
+        </div>
+        <div>
+          <h3>Missão</h3>
+          <p>Transformar marcas e momentos de bem-estar em experiências desejadas, que geram movimento real e aproximam pessoas.</p>
+        </div>
+        <div>
+          <h3>Visão</h3>
+          <p>Ser referência em experiências de wellness em Fortaleza, reconhecida por ações que saem do óbvio e geram impacto real.</p>
+        </div>
       </div>
-      <div class="sb-card">
-        <span class="sb-n">02</span>
-        <h2>O que nos diferencia</h2>
-        <ul>
-          <li>O evento é a nossa vitrine: nele a marca encontra o público de verdade.</li>
-          <li>Juntamos no mesmo lugar quem faz e quem vive o wellness.</li>
-          <li>Experiência premium e ao alcance de mais gente.</li>
-          <li>Abrimos espaço para qualquer organizador publicar o seu evento.</li>
-        </ul>
-      </div>
-    </div>
-  </section>
 
-  <section class="sb-mv">
-    <div class="wrap sb-mv-grade">
-      <div class="sb-mv-card sb-mis">
-        <h2>Missão</h2>
-        <p>Transformar marcas e momentos de bem-estar em experiências desejadas, que geram movimento real e aproximam pessoas.</p>
-      </div>
-      <div class="sb-mv-card sb-vis">
-        <h2>Visão</h2>
-        <p>Ser referência em experiências de wellness em Fortaleza, reconhecida por ações que saem do óbvio e geram impacto real.</p>
-      </div>
-    </div>
-  </section>
+      <p class="sobre-valores"><strong>Valores</strong> <span>Experiência antes de exposição</span> <span>Ações que geram movimento</span> <span>Qualidade acima de tudo</span> <span>Criatividade com propósito</span></p>
 
-  <section class="sb-valores">
-    <div class="wrap">
-      <h2 class="sb-sub">Valores</h2>
-      <ol class="sb-val-lista">
-        <li><b>01</b><span>Experiência antes de exposição</span></li>
-        <li><b>02</b><span>Ações que geram movimento</span></li>
-        <li><b>03</b><span>Qualidade acima de tudo</span></li>
-        <li><b>04</b><span>Criatividade com propósito</span></li>
-      </ol>
-    </div>
-  </section>
-
-  <section class="sb-fund">
-    <div class="wrap sb-fund-grade">
-      <img class="sb-fund-foto" src="/assets/equipe/joao-victor-prado.webp" alt="João Victor Prado, idealizador, diretor e CEO da Vivasso" width="620" height="789" loading="lazy">
-      <div>
-        <h2 class="sb-fund-nome">João Victor Prado</h2>
-        <p>Idealizador, diretor e CEO. Idealizou a Vivasso e o Soul Experience.</p>
-        <p><a class="link" href="https://instagram.com/souvivasso" target="_blank" rel="noopener">@souvivasso</a></p>
-      </div>
-    </div>
-  </section>
-
-  <section class="sb-cta">
-    <div class="wrap">
-      <h2>Vamos viver junto?</h2>
-      <div class="sb-cta-botoes">
-        <a class="pill" href="/#soul">Conhecer o Soul Experience</a>
-        <a class="pill pill-vazio-escuro" href="/agenda/">Ver o calendário</a>
+      <div class="fundador">
+        <img class="fundador-foto" src="/assets/equipe/joao-victor-prado.webp" alt="João Victor Prado, idealizador, diretor e CEO da Vivasso" width="620" height="789" loading="lazy">
+        <p><strong>João Victor Prado</strong>, idealizador, diretor e CEO. Idealizou a Vivasso e o Soul Experience. <a class="link" href="https://instagram.com/souvivasso" target="_blank" rel="noopener">@souvivasso</a></p>
       </div>
     </div>
   </section>"""
