@@ -364,7 +364,7 @@
     if (comFoto.length) dest = comFoto.slice(0, 1).concat(dest.filter(function (e) { return e !== comFoto[0]; }));
     var dh = '';
     if (dest.length) {
-      dh = '<div class="ch-bloco"><h3 class="ch-titulo">Destaques do mês</h3><div class="ch-dest">' + dest.map(function (e, i) {
+      dh = '<div class="ch-bloco"><div class="ch-dest">' + dest.map(function (e, i) {
         var d0 = sem(e) ? hoje : parse(e.d < HJ ? HJ : e.d);
         var cls = /^gr/i.test(e.p || '') ? ' free' : '';
         var preco = e.p && !/veja/i.test(e.p) ? '<span class="ev-price' + cls + '">' + esc(e.p) + '</span>' : '';
@@ -432,7 +432,7 @@
       var lista = abas[i][2];
       document.getElementById('ra-trilho').innerHTML = lista.length ? lista.map(miniCard).join('') : '<p class="cal-vazio-msg">Nada marcado para este período. Veja os próximos eventos.</p>';
     };
-    home.innerHTML = faixa + stats + dh + comu + '<div class="ch-bloco"><h3 class="ch-titulo">Mês e próximos dias</h3><div class="ch-duas">' + mini + lista + '</div></div>';
+    home.innerHTML = dh;
     desenhaFaixa(abaInicial);
     document.getElementById('ra').addEventListener('click', function (ev) {
       var b = ev.target.closest('.ra-aba'); if (!b) return;
