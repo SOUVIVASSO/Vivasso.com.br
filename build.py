@@ -606,7 +606,7 @@ def monta_parceiros():
     <div class="wrap">
       <p class="eyebrow">Parceiros</p>
       <h1>Sua marca no <span class="hl-serif">bem-estar</span> de Fortaleza</h1>
-      <p>A Vivasso coloca marcas dentro de experiências wellness, no Soul Experience, na revista Viva Vivasso e na voz de criadores de conteúdo.</p>
+      <p>Para a Vivasso, o evento é a vitrine da marca. Produzimos experiências de bem-estar e colocamos sua marca dentro delas, para que as pessoas a vivam em vez de só ver: no Soul Experience, na revista Viva Vivasso e na voz de criadores de conteúdo.</p>
       <p><a class="pill" href="{WHATSAPP}" target="_blank" rel="noopener">Falar no WhatsApp <span aria-hidden="true">→</span></a></p>
     </div>
   </section>
@@ -625,6 +625,7 @@ def monta_parceiros():
     <div class="wrap">
       <p class="eyebrow rv">O que sua marca ganha</p>
       <h2 class="section-title rv">Presença de verdade, <span class="hl-serif">do começo ao fim</span></h2>
+      <p class="rv">Marca que cresce é a que as pessoas experimentam. Por isso cada cota coloca sua marca em contato direto com o público, antes, durante e depois do evento.</p>
       <div class="par-grade">
         <div class="par-item rv"><span>01</span><h3>Presença no evento</h3><p>Sua marca no backdrop e no material do Soul Experience.</p></div>
         <div class="par-item rv"><span>02</span><h3>Ativação ao vivo</h3><p>Espaço para a marca interagir com o público durante o evento.</p></div>
