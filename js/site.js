@@ -220,6 +220,51 @@
     atualizaContador(); aplica();
   });
   atualizaContador();
+  // caixas de escolha com o visual do site (no lugar da lista padrao do navegador)
+  var abertas = [];
+  function fechaTodas() { abertas.forEach(function (f) { f(); }); }
+  document.querySelectorAll('.f-campo select').forEach(function (sel) {
+    if (sel.hidden) return;
+    var nome = (sel.getAttribute('aria-label') || '');
+    var box = document.createElement('div'); box.className = 'sel';
+    var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'sel-btn';
+    btn.setAttribute('aria-haspopup', 'listbox'); btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-label', nome);
+    var val = document.createElement('span'); val.className = 'sel-val'; btn.appendChild(val);
+    var menu = document.createElement('ul'); menu.className = 'sel-menu'; menu.setAttribute('role', 'listbox'); menu.hidden = true;
+    Array.prototype.forEach.call(sel.options, function (o) {
+      var li = document.createElement('li'); li.setAttribute('role', 'option'); li.tabIndex = -1;
+      li.dataset.v = o.value; li.textContent = o.text; menu.appendChild(li);
+    });
+    sel.classList.add('sel-nativo'); sel.tabIndex = -1; sel.setAttribute('aria-hidden', 'true');
+    sel.parentNode.insertBefore(box, sel); box.appendChild(btn); box.appendChild(menu); box.appendChild(sel);
+    function sync() {
+      var o = sel.options[sel.selectedIndex]; val.textContent = o ? o.text : '';
+      Array.prototype.forEach.call(menu.children, function (li) { li.setAttribute('aria-selected', li.dataset.v === sel.value ? 'true' : 'false'); });
+      box.classList.toggle('mudou', sel.selectedIndex > 0);
+    }
+    function fecha() { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); box.classList.remove('aberta'); }
+    function abre() {
+      fechaTodas(); menu.hidden = false; btn.setAttribute('aria-expanded', 'true'); box.classList.add('aberta');
+      var on = menu.querySelector('[aria-selected="true"]'); if (on) { menu.scrollTop = Math.max(0, on.offsetTop - 60); }
+    }
+    abertas.push(fecha);
+    btn.addEventListener('click', function (e) { e.stopPropagation(); if (menu.hidden) abre(); else fecha(); });
+    menu.addEventListener('click', function (e) {
+      var li = e.target.closest('li'); if (!li) return;
+      sel.value = li.dataset.v; sync(); fecha(); sel.dispatchEvent(new Event('change', { bubbles: true })); btn.focus();
+    });
+    btn.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault(); var i = sel.selectedIndex + (e.key === 'ArrowDown' ? 1 : -1);
+        if (i >= 0 && i < sel.options.length) { sel.selectedIndex = i; sync(); sel.dispatchEvent(new Event('change', { bubbles: true })); }
+      } else if (e.key === 'Escape') fecha();
+    });
+    sel.addEventListener('sync', sync); sync();
+  });
+  document.addEventListener('click', fechaTodas);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') fechaTodas(); });
+  var _atual = atualizaContador;
+  atualizaContador = function () { document.querySelectorAll('.f-campo select').forEach(function (x) { x.dispatchEvent(new Event('sync')); }); _atual(); };
   var pc = new URLSearchParams(location.search).get('categoria');
   if (pc) { var chip = document.querySelector('#chips .chip[data-filter="' + pc + '"]'); if (chip) chip.click(); }
   // marca os que ja aconteceram e leva para a conversa do evento

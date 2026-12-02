@@ -1010,9 +1010,9 @@ def monta_agenda(itens):
         </button>
         <div class="filtros-painel" id="filtros-painel" hidden>
           <div class="chips" id="chips" hidden>{chips}</div>
-          <label class="f-campo"><span>Categoria</span><select id="f-cat" aria-label="Categoria">{opcoes_cat}</select></label>
-          <label class="f-campo"><span>Bairro</span>{filtro_bairro}</label>
-          <label class="f-campo"><span>Quando</span>
+          <div class="f-campo"><span>Categoria</span><select id="f-cat" aria-label="Categoria">{opcoes_cat}</select></div>
+          <div class="f-campo"><span>Bairro</span>{filtro_bairro}</div>
+          <div class="f-campo"><span>Quando</span>
             <select id="f-quando" aria-label="Quando">
               <option value="">Qualquer data</option>
               <option value="hoje">Hoje</option>
@@ -1023,7 +1023,7 @@ def monta_agenda(itens):
               <option value="proximos">Só os próximos</option>
               <option value="passados">Já aconteceram</option>
             </select>
-          </label>
+          </div>
           <div class="f-extra">
             <label class="f-toggle"><input type="checkbox" id="f-gratis"><i aria-hidden="true"></i><span>Só grátis</span></label>
             <label class="f-toggle"><input type="checkbox" id="f-destaque"><i aria-hidden="true"></i><span>Só em destaque</span></label>
@@ -1035,7 +1035,6 @@ def monta_agenda(itens):
   </div>
   <section class="blog-head">
     <div class="wrap">
-      <p class="eyebrow">Calendário</p>
       <h1>O que fazer <span class="hl-serif">na cidade</span></h1>
       <p>O que está rolando em Fortaleza: corridas, aulas, feiras e experiências que fazem bem. Veja por mês, semana ou ano.</p>
       {aviso}
