@@ -2157,3 +2157,6 @@ body.inner .nav .notif-btn,.nav.scrolled .notif-btn{color:var(--ink)}
 .sel-menu li[aria-selected="true"]::after{content:"";flex:none;width:6px;height:11px;border-right:2px solid #6f55b0;border-bottom:2px solid #6f55b0;transform:rotate(45deg) translate(-1px,-2px)}
 @media (max-width:860px){.sel-btn{min-width:0}}
 .sel-menu{max-height:370px}
+.filtros-barra{align-items:center}
+.barra-agenda{padding:10px 0}
+@media (max-width:860px){.filtros-barra{align-items:flex-start}}
