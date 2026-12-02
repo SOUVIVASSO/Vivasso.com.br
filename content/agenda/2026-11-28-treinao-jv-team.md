@@ -2,6 +2,7 @@
 title: 5º Treinão de Corrida JV Team e Jardins Open Mall
 date: 2026-11-28
 time: horário no site da prova
+serie: treinao-jv-team
 category: movimento
 local: Jardins Open Mall
 price: Veja no site
