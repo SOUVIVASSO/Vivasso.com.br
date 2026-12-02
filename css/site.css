@@ -1691,3 +1691,12 @@ button,input,select,textarea{font-family:inherit}
 .com-modal{padding:48px 20px;box-sizing:border-box}
 .com-caixa{max-height:calc(100vh - 96px);max-height:calc(100dvh - 96px);overflow-y:auto;-webkit-overflow-scrolling:touch}
 @media (max-width:600px){.com-modal{padding:28px 14px}.com-caixa{max-height:calc(100dvh - 56px);padding:28px 22px 22px}}
+.com-caixa{padding:24px 26px 20px}
+.com-caixa h3{margin:0 30px 6px 0}
+.com-caixa p{margin:0 0 10px;font-size:15px;line-height:1.45}
+.com-caixa input[type=text],.com-caixa input[type=email],.com-caixa input[type=password]{padding:10px 12px;margin:2px 0 8px;font-size:16px}
+.com-caixa .com-btn-google{padding:10px 26px;margin:4px 0 0}
+.com-caixa .com-btn-face{margin-top:6px}
+.com-caixa .com-ou{margin:12px 0 8px}
+.com-caixa .com-abas{margin-bottom:8px}
+.com-caixa .com-chk{margin:4px 0;font-size:14px}
