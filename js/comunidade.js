@@ -352,20 +352,24 @@ function montaVincular(caixa, comFechar) {
       } }));
       caixa.appendChild(linhaE);
     } else {
-      caixa.appendChild(linhaE);
       const mail = el('input', { type: 'email', placeholder: 'E-mail', 'aria-label': 'E-mail', autocomplete: 'email', value: auth.currentUser.email || '' });
       const senha = el('input', { type: 'password', placeholder: 'Crie uma senha (mínimo 8 caracteres)', 'aria-label': 'Senha', autocomplete: 'new-password', maxlength: '60' });
-      caixa.appendChild(mail); caixa.appendChild(senha);
-      caixa.appendChild(el('button', { class: 'com-btn com-btn-peq', type: 'button', texto: 'Vincular e-mail e senha', onclick: async () => {
-        aviso.textContent = '';
-        if (!mail.value.trim() || senha.value.length < 8) { aviso.textContent = 'Digite o e-mail e uma senha com pelo menos 8 caracteres.'; return; }
-        try {
-          await linkWithCredential(auth.currentUser, EmailAuthProvider.credential(mail.value.trim(), senha.value));
-          try { await sendEmailVerification(auth.currentUser); } catch (e) {}
-          await auth.currentUser.reload(); usuario = auth.currentUser; desenhaConta(); desenha();
-          aviso.textContent = 'E-mail e senha vinculados. Enviamos um e-mail para confirmar o endereço.';
-        } catch (e) { aviso.textContent = msgErro(e); }
-      } }));
+      const form = el('div', { class: 'com-vinc-form', hidden: '' }, mail, senha,
+        el('div', { class: 'com-vinc-acoes' },
+          el('button', { class: 'com-btn com-btn-peq', type: 'button', texto: 'Vincular', onclick: async () => {
+            aviso.textContent = '';
+            if (!mail.value.trim() || senha.value.length < 8) { aviso.textContent = 'Digite o e-mail e uma senha com pelo menos 8 caracteres.'; return; }
+            try {
+              await linkWithCredential(auth.currentUser, EmailAuthProvider.credential(mail.value.trim(), senha.value));
+              try { await sendEmailVerification(auth.currentUser); } catch (e) {}
+              await auth.currentUser.reload(); usuario = auth.currentUser; desenhaConta(); desenha();
+              aviso.textContent = 'E-mail e senha vinculados. Enviamos um e-mail para confirmar o endereço.';
+            } catch (e) { aviso.textContent = msgErro(e); }
+          } }),
+          el('button', { class: 'com-link', type: 'button', texto: 'Cancelar', onclick: () => { form.setAttribute('hidden', ''); } })));
+      linhaE.appendChild(el('button', { class: 'com-btn com-btn-google com-btn-peq', type: 'button', texto: 'Vincular', onclick: () => { form.hidden = !form.hidden; if (!form.hidden) senha.focus(); } }));
+      caixa.appendChild(linhaE);
+      caixa.appendChild(form);
     }
     caixa.appendChild(aviso);
   }
