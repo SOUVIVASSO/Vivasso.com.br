@@ -204,7 +204,7 @@
     }
     var lado = e.querySelector('.ev-side');
     if (lado && e.dataset.date && !lado.querySelector('.ev-conversa')) {
-      var a = document.createElement('a'); a.className = 'ev-conversa'; a.href = '/agenda/?dia=' + e.dataset.date; a.textContent = 'Conversar sobre o evento';
+      var a = document.createElement('a'); a.className = 'ev-conversa'; a.href = '/agenda/?dia=' + e.dataset.date; a.textContent = 'Perguntas e comentários do evento';
       lado.appendChild(a);
     }
   });

@@ -249,7 +249,7 @@ function hidrata(card) {
 
   const nVou = el('span', { class: 'com-n', texto: '' });
   const bVou = el('button', { class: 'com-btn com-vou', type: 'button' }, 'Eu vou ', nVou);
-  const bCom = el('button', { class: 'com-btn com-btn-claro', type: 'button', texto: 'Conversar' });
+  const bCom = el('button', { class: 'com-btn com-btn-claro', type: 'button', texto: 'Perguntas e comentários' });
   const lista = el('div', { class: 'com-lista', hidden: '' });
   const bloco = el('div', { class: 'com' }, el('div', { class: 'com-linha' }, bVou, bCom), lista);
   card.appendChild(bloco);
@@ -345,16 +345,16 @@ function hidrata(card) {
 
   async function desenhaLista() {
     lista.textContent = '';
-    lista.appendChild(el('p', { class: 'com-carregando', texto: 'Carregando a conversa...' }));
+    lista.appendChild(el('p', { class: 'com-carregando', texto: 'Carregando os comentários...' }));
     let docs = [];
     try {
       const s = await getDocs(query(collection(db, 'comentarios'), where('eventoId', '==', evento), limit(100)));
       docs = s.docs.map(d => ({ id: d.id, ...d.data() }));
-    } catch (e) { lista.textContent = ''; lista.appendChild(el('p', { class: 'com-erro', texto: 'Não deu para carregar a conversa agora.' })); return; }
+    } catch (e) { lista.textContent = ''; lista.appendChild(el('p', { class: 'com-erro', texto: 'Não deu para carregar os comentários agora.' })); return; }
     docs.sort((a, b) => ((b.criadoEm && b.criadoEm.seconds) || 0) - ((a.criadoEm && a.criadoEm.seconds) || 0));
     lista.textContent = '';
 
-    const ta = el('textarea', { maxlength: '500', rows: '3', placeholder: passou ? 'Como foi? Conte para as outras pessoas ou deixe seu feedback.' : 'Escreva aqui. Vale a pena ir? Que roupa usar? Alguém quer combinar?', 'aria-label': 'Seu comentário' });
+    const ta = el('textarea', { maxlength: '500', rows: '3', placeholder: passou ? 'Como foi? Conte para as outras pessoas ou deixe seu feedback.' : 'Deixe sua pergunta ou comentário. Vale a pena ir? Que roupa usar? Como chegar?', 'aria-label': 'Seu comentário' });
     const erro = el('p', { class: 'com-erro', role: 'alert' });
     const enviar = el('button', { class: 'com-btn', type: 'button', texto: 'Enviar' });
     enviar.addEventListener('click', async () => {
@@ -394,7 +394,7 @@ function hidrata(card) {
   bCom.addEventListener('click', () => {
     const abre = lista.hasAttribute('hidden');
     if (abre) { lista.removeAttribute('hidden'); desenhaLista(); } else lista.setAttribute('hidden', '');
-    bCom.textContent = abre ? 'Fechar conversa' : (passou ? 'Deixar um comentário' : 'Conversar');
+    bCom.textContent = abre ? 'Fechar' : (passou ? 'Deixar um comentário' : 'Perguntas e comentários');
   });
 }
 

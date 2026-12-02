@@ -355,7 +355,7 @@
 
     var comu = '<div class="ch-bloco"><h3 class="ch-titulo">Na comunidade</h3><div class="ch-comu" id="cal-comunidade">' +
       '<div class="ch-comu-vazio"><strong>Aqui aparecem os eventos mais animados e o que a galera está comentando.</strong>' +
-      '<p>Entre com sua conta Google, marque “eu vou” nos eventos e converse com quem também vai.</p>' +
+      '<p>Entre com sua conta Google, marque “eu vou” nos eventos e deixe perguntas e comentários sobre eles.</p>' +
       '<a class="pill pill-vazio-escuro" href="/agenda/">Ir para o calendário <span>→</span></a></div></div></div>';
 
     var mini = '<div class="mini-cal"><p class="mini-titulo">' + cap(MES[m]) + ' de ' + y + '</p><div class="mini-grade">';
