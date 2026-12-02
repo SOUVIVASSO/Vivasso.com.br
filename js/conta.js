@@ -83,7 +83,6 @@ desenha();
 
 $('#conta-login-btn').addEventListener('click', () => abrirEntrar());
 $('#conta-sair').addEventListener('click', async () => { await sair(); });
-$('#conta-sair-mob').addEventListener('click', async () => { await sair(); });
 $('#conta-apagar').addEventListener('click', () => {
   const fundo = document.createElement('div'); fundo.className = 'com-modal';
   const c = document.createElement('div'); c.className = 'com-caixa'; fundo.appendChild(c);

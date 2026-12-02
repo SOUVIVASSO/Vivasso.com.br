@@ -1825,3 +1825,6 @@ button,input,select,textarea{font-family:inherit}
 .rec-preco.gratis{background:#e3f5ea;color:#1f7a4d}
 .rec-hora{font-size:13px;opacity:.7;padding:3px 0}
 .rec-pq{margin-top:auto;padding-top:6px;color:#6a3fb5;font-weight:600}
+
+.conta-apagar-area{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+.conta-sair{font-size:14px;text-decoration:underline;background:none;border:0;cursor:pointer;padding:0;color:inherit}

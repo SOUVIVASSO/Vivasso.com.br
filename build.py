@@ -510,12 +510,7 @@ def monta_conta():
           <button type="button" data-p="eventos"><i>&#9776;</i><span>Meus eventos</span></button>
           <button type="button" data-p="vincular"><i>&#8734;</i><span>Contas vinculadas</span></button>
           <button type="button" data-p="organizar" id="menu-organizar" hidden><i>&#9873;</i><span>Para organizadoras</span></button>
-          <button type="button" class="conta-sair-mob" id="conta-sair-mob"><span>Sair</span></button>
         </nav>
-        <div class="conta-lado-fim">
-          <a href="/agenda/"><i>&#8592;</i><span>Voltar ao Calendário</span></a>
-          <button type="button" id="conta-sair"><i>&#8594;</i><span>Sair</span></button>
-        </div>
       </aside>
       <div class="conta-conteudo">
         <p class="pub-erro" id="conta-msg" role="status"></p>
@@ -576,6 +571,7 @@ def monta_conta():
           </div>
 
           <div class="conta-apagar-area">
+            <button type="button" class="com-link conta-sair" id="conta-sair">Sair da conta</button>
             <button type="button" class="com-link conta-apagar" id="conta-apagar">Apagar minha conta</button>
           </div>
         </section>
