@@ -175,6 +175,7 @@ def footer(home):
       <h4>Fale com a gente</h4>
       <a href="mailto:{EMAIL}">{EMAIL}</a>
       <a href="{INSTAGRAM}" target="_blank" rel="noopener">@souvivasso</a>
+      <a href="{WHATSAPP}" target="_blank" rel="noopener">WhatsApp (85) 99771-2114</a>
     </nav>
   </div>
   <div class="wrap footer-bottom">
