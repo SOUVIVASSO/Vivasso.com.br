@@ -43,8 +43,9 @@ const isoDia = add => { const d = new Date(Date.now() + add * 864e5); return d.g
 function montaFeed(raiz) {
   const lim = +raiz.dataset.limite || 15, compacto = raiz.dataset.compacto === '1';
   raiz.textContent = '';
-  const compoe = el('div', 'feed-compoe'), lista = el('div', 'feed-lista'), mais = el('div', 'feed-mais');
-  raiz.append(compoe, lista, mais);
+  const compoe = el('div', 'feed-compoe'), lista = el('div', 'feed-lista'), mais = el('div', 'feed-mais'), painel = el('div', 'feed-painel');
+  painel.append(compoe, lista);
+  raiz.append(painel, mais);
   let ultimo = null, acabou = false, carregando = false;
 
   function desenhaCompositor() {
@@ -84,24 +85,29 @@ function montaFeed(raiz) {
     const c = el('article', 'feed-post');
     c.appendChild(avatar(p.apelido, p.uid, true));
     const m = el('div', 'feed-corpo');
-    const topo = el('div', 'feed-topo'); topo.appendChild(el('strong', null, p.apelido || 'Alguém')); topo.appendChild(el('small', null, ha(p.criadoEm))); m.appendChild(topo);
+    const topo = el('div', 'feed-topo'); topo.appendChild(el('strong', null, p.apelido || 'Alguém')); topo.appendChild(el('small', null, '· ' + ha(p.criadoEm)));
+    const menuBt = el('button', 'feed-menu-bt', '···'); menuBt.type = 'button'; menuBt.setAttribute('aria-label', 'Mais opções'); topo.appendChild(menuBt);
+    const menu = el('div', 'feed-menu'); menu.hidden = true; topo.appendChild(menu);
+    menuBt.addEventListener('click', ev => { ev.stopPropagation(); const abre = menu.hidden; document.querySelectorAll('.feed-menu').forEach(x => { x.hidden = true; }); menu.hidden = !abre; });
+    m.appendChild(topo);
     m.appendChild(el('p', 'feed-texto', p.texto));
-    if (p.eventoId) { const ev = eventos[p.eventoId]; const a = el('a', 'forum-evento', (ev ? ev.t + ' · ' + dataCurta(ev) : p.eventoNome || 'Evento')); a.href = '/agenda/?dia=' + (ev ? ev.d : ''); m.appendChild(a); }
+    if (p.eventoId) { const ev = eventos[p.eventoId]; const a = el('a', 'feed-evento'); a.href = '/agenda/?dia=' + (ev ? ev.d : ''); a.appendChild(el('strong', null, ev ? ev.t : (p.eventoNome || 'Evento'))); if (ev) a.appendChild(el('small', null, dataCurta(ev) + (ev.l ? ' · ' + ev.l : ''))); m.appendChild(a); }
     const barra = el('div', 'feed-barra');
-    const bl = el('button', 'feed-acao'); bl.type = 'button'; bl.innerHTML = CORACAO; const nl = el('span', null, '0'); bl.appendChild(nl); bl.setAttribute('aria-label', 'Curtir');
-    const bc = el('button', 'feed-acao'); bc.type = 'button'; bc.innerHTML = BALAO; const nc = el('span', null, '0'); bc.appendChild(nc); bc.setAttribute('aria-label', 'Comentários');
-    barra.append(bl, bc);
+    const bc = el('button', 'feed-acao feed-acao-c'); bc.type = 'button'; bc.innerHTML = BALAO; const nc = el('span', null, '0'); bc.appendChild(nc); bc.setAttribute('aria-label', 'Comentários');
+    const bl = el('button', 'feed-acao feed-acao-l'); bl.type = 'button'; bl.innerHTML = CORACAO; const nl = el('span', null, '0'); bl.appendChild(nl); bl.setAttribute('aria-label', 'Curtir');
+    barra.append(bc, bl);
     if (eu && p.uid === eu) {
-      const ap = el('button', 'com-link', 'Apagar'); ap.type = 'button';
-      ap.addEventListener('click', async () => { if (!confirm('Apagar este recado? Não dá para desfazer.')) return; try { await deleteDoc(doc(db, 'posts', p.id)); c.remove(); } catch (e) { alert(erroTexto(e)); } });
-      barra.appendChild(ap);
+      const ap = el('button', null, 'Apagar recado'); ap.type = 'button';
+      ap.addEventListener('click', async () => { menu.hidden = true; if (!confirm('Apagar este recado? Não dá para desfazer.')) return; try { await deleteDoc(doc(db, 'posts', p.id)); c.remove(); } catch (e) { alert(erroTexto(e)); } });
+      menu.appendChild(ap);
     } else {
-      const dn = el('button', 'com-link', 'Denunciar'); dn.type = 'button';
+      const dn = el('button', null, 'Denunciar'); dn.type = 'button';
       dn.addEventListener('click', async () => {
+        menu.hidden = true;
         const s2 = sessao(); if (!s2.usuario || !s2.perfil) return abrirEntrar();
         try { await addDoc(collection(db, 'denuncias'), { comentarioId: 'p:' + p.id, uid: s2.usuario.uid, motivo: '', criadoEm: serverTimestamp() }); alert('Obrigado. A equipe da Vivasso vai olhar.'); } catch (e) { alert(erroTexto(e)); }
       });
-      barra.appendChild(dn);
+      menu.appendChild(dn);
     }
     m.appendChild(barra);
     const caixa = el('div', 'feed-coment'); caixa.hidden = true; m.appendChild(caixa);
@@ -190,4 +196,5 @@ function montaFeed(raiz) {
   document.addEventListener('vivasso:conta', () => { const s = sessao(); const k = s.usuario && s.perfil ? s.usuario.uid : ''; if (k !== ult) { const antes = ult; ult = k; if (antes !== null) { recarrega(); } else desenhaCompositor(); } });
 }
 
+document.addEventListener('click', () => document.querySelectorAll('.feed-menu').forEach(x => { x.hidden = true; }));
 ['feed-raiz', 'feed-home-raiz'].forEach(id => { const r = document.getElementById(id); if (r) montaFeed(r); });
