@@ -1476,3 +1476,9 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:non
 /* Topo: categoria e texto um pouco menores */
 .hero-centro .hero-selo{font-size:clamp(14px,1.15vw,16px)}
 .hero-centro .lead{font-size:clamp(14px,1.1vw,15.5px)}
+
+/* Topo: slogan menor, 3 atalhos mais longe do texto e mais perto do fim do topo */
+.hero-slogan{width:clamp(150px,18vw,260px)}
+.hero-centro .lead{margin-bottom:68px}
+.hero.hero-centro{padding-bottom:140px}
+@media (max-width:900px){.hero-slogan{width:min(46vw,190px)}.hero-centro .lead{margin-bottom:52px}.hero.hero-centro{padding-bottom:120px}}
