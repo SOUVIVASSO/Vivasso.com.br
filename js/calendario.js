@@ -367,15 +367,21 @@
       dh = '<div class="ch-bloco"><div class="ch-dest">' + dest.map(function (e, i) {
         var d0 = sem(e) ? hoje : parse(e.d < HJ ? HJ : e.d);
         var cls = /^gr/i.test(e.p || '') ? ' free' : '';
-        var preco = e.p && !/veja/i.test(e.p) ? '<span class="ev-price' + cls + '">' + esc(e.p) + '</span>' : '';
+        var preco = '';
+        if (e.p && !/veja/i.test(e.p)) {
+          var pp = String(e.p), ap = /^a partir de\s*/i.test(pp);
+          if (/^gr/i.test(pp)) preco = '<span class="ch-preco gratis"><b>Grátis</b></span>';
+          else if (/esgot|adiad|cancel/i.test(pp)) preco = '<span class="ch-preco fora"><b>' + esc(pp) + '</b></span>';
+          else preco = '<span class="ch-preco">' + (ap ? '<small>a partir de</small>' : '') + '<b>' + esc(pp.replace(/^a partir de\s*/i, '')) + '</b></span>';
+        }
         return '<a class="ch-card c-' + esc(e.c) + (i === 0 ? ' grande' : '') + '" href="/agenda/?dia=' + ymd(d0) + '">' +
           (e.f ? '<span class="ch-foto"><img src="' + esc(e.f) + '" alt="" loading="lazy"></span>' : '') +
-          '<span class="tag cat-' + esc(e.c) + '">' + esc(CATN[e.c] || e.c) + '</span>' + preco +
+          '<span class="tag cat-' + esc(e.c) + '">' + esc(CATN[e.c] || e.c) + '</span>' +
           '<strong>' + esc(e.t) + '</strong>' +
           '<span class="ch-quando">' + esc(dataRot(e)) + (e.q && !sem(e) ? ' · ' + esc(e.q) : '') + '</span>' +
           (e.l ? '<span class="ch-onde">' + esc([e.l, e.b].filter(Boolean).join(' · ')) + '</span>' : '') +
           (i === 0 && e.n ? '<span class="ch-nota">' + esc(e.n) + '</span>' : '') +
-          '<span class="ch-ver">Ver no calendário</span></a>';
+          '<span class="ch-rodape"><span class="ch-ver">Ver no calendário</span>' + preco + '</span></a>';
       }).join('') + '</div></div>';
     }
 

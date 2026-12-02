@@ -2101,3 +2101,12 @@ body.inner .nav .notif-btn,.nav.scrolled .notif-btn{color:var(--ink)}
 .g-card blockquote{margin:10px 0 8px!important;font-size:15px!important;color:#202124}
 .g-card blockquote.vazio{margin:0!important}
 @media (max-width:760px){.g-card{height:350px!important}}
+
+/* Preco nos destaques: embaixo, a direita */
+.ch-rodape{margin-top:auto;padding-top:14px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.ch-rodape .ch-ver{margin:0;padding:0}
+.ch-preco{display:flex;flex-direction:column;align-items:flex-end;line-height:1.1;text-align:right}
+.ch-preco small{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#8d869b;margin-bottom:2px}
+.ch-preco b{font-size:22px;font-weight:700;color:var(--ink);letter-spacing:-.01em}
+.ch-preco.gratis b{font-size:15px;color:#1b7a4a;background:#e3f5ea;padding:7px 16px;border-radius:999px}
+.ch-preco.fora b{font-size:14px;color:#8d869b;font-weight:600}
