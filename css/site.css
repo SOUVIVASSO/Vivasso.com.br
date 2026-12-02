@@ -1615,3 +1615,8 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:non
 .fundador-foto{width:76px;height:76px;flex:none;border-radius:50%;object-fit:cover;object-position:center 20%}
 .fundador p{margin:0;font-size:15.5px;line-height:1.55;color:#3a3347}
 @media (max-width:860px){.sobre{padding:80px 0 90px}.sobre-duas{grid-template-columns:1fr;gap:22px}.fundador-foto{width:68px;height:68px}}
+
+.sobre-pagina{padding-top:150px}
+.sobre-mais{margin:30px 0 0}
+.sobre-mais .pill{display:inline-flex}
+@media (max-width:860px){.sobre-pagina{padding-top:120px}}

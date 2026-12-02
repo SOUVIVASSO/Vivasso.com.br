@@ -122,6 +122,7 @@ def header(home):
     <a href="{prefixo}#soul">Soul Experience</a>
     {"" if not MENU_COMPLETO else '<a href="/revista/">Revista</a>'}
     <a href="/agenda/">Calendário</a>
+    <a href="/sobre/">Sobre nós</a>
     <a href="/publique/">Publique seu evento</a>
     {"" if not MENU_COMPLETO else '<a href="/jogos/">Jogos</a><a href="/servicos/">Serviços</a>'}
     <span id="conta-nav" class="conta-nav" data-modulo="/js/comunidade.js?v={VERSAO}"><button type="button" class="nav-entrar" id="nav-entrar-estatico">Entrar / Cadastrar-se</button></span>
@@ -145,6 +146,7 @@ def footer(home):
       <a href="/#soul">Soul Experience</a>
       {"" if not MENU_COMPLETO else '<a href="/revista/">Revista</a>'}
       <a href="/agenda/">Calendário</a>
+      <a href="/sobre/">Sobre nós</a>
       <a href="/publique/">Publique seu evento</a>
       <a href="/passaporte/">Passaporte Vivasso</a>
       {"" if not MENU_COMPLETO else '<a href="/jogos/">Jogos</a><a href="/servicos/">Serviços</a>'}
@@ -391,6 +393,50 @@ def monta_servicos():
   </section>"""
     return pagina("Serviços", "Captação de patrocínio, agenciamento de influenciadores, direção de eventos e divulgação na revista Viva Vivasso, em Fortaleza.",
                   corpo, "/servicos/", body_class="inner")
+
+
+def monta_sobre():
+    corpo = """  <section class="sobre sobre-pagina">
+    <div class="wrap sobre-wrap">
+      <p class="eyebrow">Sobre nós</p>
+      <h1 class="section-title">Bem-estar que se vive <span class="hl-serif">junto</span></h1>
+      <p class="sobre-lead">A Vivasso é uma agência e produtora de eventos de wellness, de Fortaleza. Criamos experiências de bem-estar, levamos marcas para dentro delas e mostramos o que está rolando de melhor na cidade.</p>
+
+      <blockquote class="manifesto">
+        <p>Visibilidade passa, experiência fica.</p>
+        <p>Acreditamos em movimento, em presença real e em encontros que fazem bem de verdade, para o corpo, a mente e a cidade.</p>
+        <p>Uma marca não cresce falando mais. Cresce quando as pessoas a vivem.</p>
+        <p>Por isso a gente fala claro, cria com intenção e busca reação, não só alcance. Não queremos parecer criativos, queremos ser relevantes.</p>
+      </blockquote>
+
+      <div class="sobre-duas">
+        <div>
+          <h3>O que fazemos</h3>
+          <p>Produzimos eventos próprios, como o Soul Experience, e levamos marcas para dentro deles com ativações feitas para serem vividas, não só vistas. Também mantemos o calendário de bem-estar de Fortaleza e cuidamos de patrocínio, criadores e divulgação.</p>
+        </div>
+        <div>
+          <h3>O que nos diferencia</h3>
+          <p>O evento é a nossa vitrine: nele a marca encontra o público de verdade. Juntamos no mesmo lugar quem faz e quem vive o wellness, com qualidade de experiência premium e ao alcance de mais gente, e abrimos espaço para qualquer organizador publicar o seu evento.</p>
+        </div>
+        <div>
+          <h3>Missão</h3>
+          <p>Transformar marcas e momentos de bem-estar em experiências desejadas, que geram movimento real e aproximam pessoas.</p>
+        </div>
+        <div>
+          <h3>Visão</h3>
+          <p>Ser referência em experiências de wellness em Fortaleza, reconhecida por ações que saem do óbvio e geram impacto real.</p>
+        </div>
+      </div>
+
+      <p class="sobre-valores"><strong>Valores</strong> <span>Experiência antes de exposição</span> <span>Ações que geram movimento</span> <span>Qualidade acima de tudo</span> <span>Criatividade com propósito</span></p>
+
+      <div class="fundador">
+        <img class="fundador-foto" src="/assets/equipe/joao-victor-prado.webp" alt="João Victor Prado, idealizador, diretor e CEO da Vivasso" width="620" height="789" loading="lazy">
+        <p><strong>João Victor Prado</strong>, idealizador, diretor e CEO. Idealizou a Vivasso e o Soul Experience. <a class="link" href="https://instagram.com/souvivasso" target="_blank" rel="noopener">@souvivasso</a></p>
+      </div>
+    </div>
+  </section>"""
+    return pagina("Sobre nós", "A Vivasso é uma agência e produtora de eventos de wellness, de Fortaleza. Conheça o manifesto, a missão, a visão e os valores da marca e quem está por trás.", corpo, "/sobre/", body_class="inner")
 
 
 def monta_passaporte():
@@ -1282,6 +1328,7 @@ def main():
     escreve("/agenda/", monta_agenda(carrega_agenda()))
     escreve("/publique/", monta_publique())
     escreve("/passaporte/", monta_passaporte())
+    escreve("/sobre/", monta_sobre())
     escreve("/cupons/", monta_cupons(carrega_cupons()))
     escreve("/jogos/", monta_jogos())
     escreve("/pausa/", monta_pausa_antiga())
@@ -1290,7 +1337,7 @@ def main():
     (ROOT / "eventos.json").write_text(json.dumps(eventos_lista(), ensure_ascii=False), encoding="utf-8")
     (ROOT / "404.html").write_text(monta_404(), encoding="utf-8")
     print("ok 404.html")
-    urls = ["/", "/agenda/", "/publique/", "/passaporte/"] + (sorted(PAGINAS_SECUNDARIAS) if MENU_COMPLETO else [])
+    urls = ["/", "/agenda/", "/publique/", "/passaporte/", "/sobre/"] + (sorted(PAGINAS_SECUNDARIAS) if MENU_COMPLETO else [])
     for e in eds:
         escreve(f"/revista/edicao-{e['num']}/", monta_edicao(e))
         if MENU_COMPLETO:
