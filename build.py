@@ -121,6 +121,7 @@ def header(home):
     <a href="{prefixo}#soul">Soul Experience</a>
     {"" if not MENU_COMPLETO else '<a href="/revista/">Revista</a>'}
     <a href="/agenda/">Calendário</a>
+    <a href="/publique/">Publique seu evento</a>
     {"" if not MENU_COMPLETO else '<a href="/jogos/">Jogos</a><a href="/servicos/">Serviços</a>'}
     <span id="conta-nav" class="conta-nav" data-modulo="/js/comunidade.js?v={VERSAO}"><button type="button" class="nav-entrar" id="nav-entrar-estatico">Entrar / Cadastrar-se</button></span>
   </nav>
@@ -143,6 +144,8 @@ def footer(home):
       <a href="/#soul">Soul Experience</a>
       {"" if not MENU_COMPLETO else '<a href="/revista/">Revista</a>'}
       <a href="/agenda/">Calendário</a>
+      <a href="/publique/">Publique seu evento</a>
+      <a href="/passaporte/">Passaporte Vivasso</a>
       {"" if not MENU_COMPLETO else '<a href="/jogos/">Jogos</a><a href="/servicos/">Serviços</a>'}
       <a href="/#contato">Contato</a>
     </nav>
@@ -389,6 +392,150 @@ def monta_servicos():
                   corpo, "/servicos/", body_class="inner")
 
 
+def monta_passaporte():
+    corpo = """  <section class="blog-head">
+    <div class="wrap">
+      <p class="eyebrow">Para quem vive a cidade</p>
+      <h1>Passaporte <span class="hl-serif">Vivasso</span></h1>
+      <p>Cada evento de Fortaleza em que você vai ganha um carimbo. Junte carimbos, suba de nível e veja por onde você já andou.</p>
+    </div>
+  </section>
+  <section class="blog-list">
+    <div class="wrap pub-wrap pass-wrap">
+      <div class="pub-login" id="pass-login">
+        <h2>Entre para abrir o seu passaporte</h2>
+        <p>Entre com o Google e comece a colecionar carimbos. É só marcar "Eu fui" nos eventos que já aconteceram no Calendário.</p>
+        <button type="button" class="com-btn" id="pass-login-btn">Entrar com Google</button>
+      </div>
+      <div id="pass-corpo" hidden>
+        <div class="pass-nivel" id="pass-nivel"></div>
+        <div class="gostos" id="gostos">
+          <h2>Para você</h2>
+          <p class="pub-nota" id="gostos-intro">Conte o que você curte e a gente separa os próximos eventos de Fortaleza para o seu jeito. Só você vê as suas respostas.</p>
+          <div class="gostos-sugestoes" id="gostos-sug" hidden></div>
+          <button type="button" class="com-btn com-btn-claro" id="gostos-editar">Responder 3 perguntas rápidas</button>
+          <form class="gostos-form" id="gostos-form" hidden>
+            <fieldset><legend>O que você curte?</legend>
+              <div class="gosto-grade"><label class="gosto-op"><input type="checkbox" name="gcat" value="movimento"> Bem-estar</label><label class="gosto-op"><input type="checkbox" name="gcat" value="mente"> Mente e emoção</label><label class="gosto-op"><input type="checkbox" name="gcat" value="comer-bem"> Gastronomia</label><label class="gosto-op"><input type="checkbox" name="gcat" value="passeios"> Palco e Música</label><label class="gosto-op"><input type="checkbox" name="gcat" value="encontros"> Feiras e Família</label></div>
+            </fieldset>
+            <fieldset><legend>Quando você costuma sair?</legend>
+              <label class="gosto-op"><input type="radio" name="gdias" value="semana"> Durante a semana</label>
+              <label class="gosto-op"><input type="radio" name="gdias" value="fimsemana"> Fim de semana</label>
+              <label class="gosto-op"><input type="radio" name="gdias" value="tanto" checked> Tanto faz</label>
+            </fieldset>
+            <fieldset><legend>Quanto quer gastar?</legend>
+              <label class="gosto-op"><input type="radio" name="gpreco" value="gratis"> Só eventos grátis</label>
+              <label class="gosto-op"><input type="radio" name="gpreco" value="qualquer" checked> Qualquer valor</label>
+            </fieldset>
+            <p class="pub-erro" id="gostos-erro" role="alert"></p>
+            <button type="submit" class="com-btn" id="gostos-salvar">Salvar e ver sugestões</button>
+          </form>
+        </div>
+        <h2 class="pass-tit">Meus carimbos</h2>
+        <div class="pass-grade" id="pass-grade"></div>
+        <p class="pub-nota" id="pass-vazio" hidden>Seu passaporte ainda está em branco. Abra o Calendário, ache um evento que você foi e toque em "Eu fui".</p>
+        <p style="text-align:center"><a class="com-btn" href="/agenda/" style="display:inline-block;text-decoration:none">Ver o Calendário</a></p>
+        <p class="pub-nota">O carimbo funciona na confiança: marque só os eventos em que você esteve de verdade. Só você vê o seu passaporte.</p>
+      </div>
+    </div>
+  </section>
+  <script type="module" src="/js/passaporte.js?v=""" + VERSAO + """"></script>"""
+    return pagina("Passaporte Vivasso", "Seu passaporte de eventos de bem-estar em Fortaleza: marque os eventos em que você foi, junte carimbos e suba de nível.", corpo, "/passaporte/", body_class="inner")
+
+
+def monta_publique():
+    opcoes = "".join(f'<option value="{k}">{esc(v)}</option>' for k, v in CATEGORIAS if k != "cupons")
+    corpo = """  <section class="blog-head">
+    <div class="wrap">
+      <p class="eyebrow">Para quem organiza</p>
+      <h1>Publique <span class="hl-serif">seu evento</span></h1>
+      <p>Tem uma corrida, aula, feira ou encontro em Fortaleza? Cadastre-se como organizadora, a equipe da Vivasso aprova, e cada evento enviado é conferido antes de entrar no Calendário. É grátis.</p>
+    </div>
+  </section>
+  <section class="blog-list">
+    <div class="wrap pub-wrap">
+      <div class="pub-login" id="pub-login">
+        <h2>Primeiro, entre com a sua conta</h2>
+        <p>Para enviar um evento você entra com o Google (sem senha para decorar). Assim a gente sabe com quem falar se faltar alguma informação.</p>
+        <button type="button" class="com-btn" id="pub-login-btn">Entrar com Google</button>
+      </div>
+
+      <form class="pub-form" id="pub-cad" hidden novalidate>
+        <p class="pub-nota">Antes do primeiro evento, a gente precisa conhecer quem organiza. Conte rapidinho quem você é. A equipe da Vivasso aprova o cadastro, em geral em até 2 dias úteis, e avisa você.</p>
+        <fieldset><legend>Cadastro de organizadora</legend>
+          <label>Organização ou nome da organizadora *<input id="cad-org" type="text" maxlength="100" autocomplete="off"></label>
+          <label>Sobre você ou a organização * <small>(o que organiza, há quanto tempo, em até 400 letras)</small><textarea id="cad-sobre" maxlength="400" rows="4"></textarea></label>
+          <label>Contato que pode aparecer no site <small>(Instagram, site ou e-mail da organização)</small><input id="cad-cpub" type="text" maxlength="120" placeholder="@seuinstagram" autocomplete="off"></label>
+          <label>Seu WhatsApp, só para a Vivasso * <small>(não aparece no site)</small><input id="cad-cpriv" type="text" maxlength="120" placeholder="(85) 9 0000-0000" autocomplete="off"></label>
+        </fieldset>
+        <label class="pub-chk"><input id="cad-aceite" type="checkbox"> Sou a organizadora (ou represento a organização) e as informações são verdadeiras. Li a <a href="/privacidade/" target="_blank" rel="noopener">Política de Privacidade</a> e os <a href="/termos/" target="_blank" rel="noopener">Termos de Uso</a>.</label>
+        <p class="pub-erro" id="cad-erro" role="alert"></p>
+        <button type="submit" class="com-btn pub-enviar" id="cad-enviar">Pedir aprovação</button>
+      </form>
+
+      <div class="pub-ok" id="pub-espera" hidden>
+        <h2>Cadastro em análise</h2>
+        <p>Recebemos o seu pedido. Assim que a equipe da Vivasso aprovar, você volta aqui e já pode enviar os seus eventos. Quer agilizar? Avise a gente pelo WhatsApp.</p>
+        <a class="com-btn" id="cad-zap" href="#" target="_blank" rel="noopener">Avisar a Vivasso no WhatsApp</a>
+      </div>
+
+      <div class="pub-ok" id="pub-recusado" hidden>
+        <h2>Cadastro não aprovado</h2>
+        <p>Não conseguimos aprovar o seu cadastro agora. Se quiser entender o motivo ou mandar mais informações, fale com a gente pelo WhatsApp.</p>
+        <a class="com-btn" id="rec-zap" href="#" target="_blank" rel="noopener">Falar com a Vivasso</a>
+      </div>
+
+      <form class="pub-form" id="pub-form" hidden novalidate>
+        <p class="pub-nota">Campos com <b>*</b> são obrigatórios. Só aceitamos eventos em <b>Fortaleza</b>. Nada vai ao ar sem a nossa conferência.</p>
+
+        <fieldset><legend>O evento</legend>
+          <label>Nome do evento *<input id="pub-nome" type="text" maxlength="120" autocomplete="off"></label>
+          <label>Tipo *<select id="pub-cat">""" + opcoes + """</select></label>
+          <div class="pub-par">
+            <label>Data *<input id="pub-data" type="date"></label>
+            <label>Data final <small>(se durar mais de um dia)</small><input id="pub-fim" type="date"></label>
+          </div>
+          <label>Horário *<input id="pub-hora" type="text" maxlength="80" placeholder="Ex.: 17h30 às 19h" autocomplete="off"></label>
+          <label>Valor <small>(deixe em branco se não souber; só escreva Grátis se for mesmo gratuito)</small><input id="pub-preco" type="text" maxlength="60" placeholder="Ex.: R$ 40 ou Grátis" autocomplete="off"></label>
+          <label>Sobre o evento * <small>(até 500 letras)</small><textarea id="pub-desc" maxlength="500" rows="4"></textarea></label>
+        </fieldset>
+
+        <fieldset><legend>Onde</legend>
+          <label>Nome do local *<input id="pub-local" type="text" maxlength="120" placeholder="Ex.: Parque do Cocó" autocomplete="off"></label>
+          <label>Endereço completo * <small>(para o botão "Como chegar")</small><input id="pub-end" type="text" maxlength="160" placeholder="Rua, número, bairro" autocomplete="off"></label>
+          <label>Bairro<input id="pub-bairro" type="text" maxlength="60" autocomplete="off"></label>
+          <label>Percurso <small>(para corridas e caminhadas: link do mapa de cada distância)</small><input id="pub-perc" type="text" maxlength="300" placeholder="5 km=https://... | 10 km=https://..." autocomplete="off"></label>
+        </fieldset>
+
+        <fieldset><legend>Links e imagem</legend>
+          <label>Link do evento * <small>(inscrição, página oficial ou Instagram)</small><input id="pub-link" type="url" maxlength="300" placeholder="https://" autocomplete="off"></label>
+          <label>Link da foto ou cartaz <small>(opcional; você deve ter o direito de usar a imagem)</small><input id="pub-foto" type="url" maxlength="300" placeholder="https://" autocomplete="off"></label>
+        </fieldset>
+
+        <fieldset><legend>Quem organiza</legend>
+          <label>Organização ou nome da organizadora *<input id="pub-org" type="text" maxlength="100" autocomplete="off"></label>
+          <label>Contato que aparece no site <small>(Instagram, e-mail ou WhatsApp, se quiser divulgar)</small><input id="pub-cpub" type="text" maxlength="120" placeholder="@seuinstagram" autocomplete="off"></label>
+          <label>Seu WhatsApp ou telefone, só para a Vivasso * <small>(não aparece no site)</small><input id="pub-cpriv" type="text" maxlength="120" placeholder="(85) 9 0000-0000" autocomplete="off"></label>
+        </fieldset>
+
+        <div class="pub-hp" aria-hidden="true"><label>Não preencha<input id="pub-hp" type="text" tabindex="-1" autocomplete="off"></label></div>
+        <label class="pub-chk"><input id="pub-aceite" type="checkbox"> Sou a organizadora deste evento (ou tenho autorização dela) e as informações acima estão corretas. Autorizo a Vivasso a divulgá-las no Calendário, conforme a <a href="/privacidade/" target="_blank" rel="noopener">Política de Privacidade</a>.</label>
+        <p class="pub-erro" id="pub-erro" role="alert"></p>
+        <button type="submit" class="com-btn pub-enviar" id="pub-enviar">Enviar para análise</button>
+      </form>
+
+      <div class="pub-ok" id="pub-ok" hidden>
+        <h2>Recebemos o seu evento</h2>
+        <p>Obrigada! A equipe da Vivasso vai conferir as informações e, se faltar alguma coisa, entra em contato. Se estiver tudo certo, o evento entra no Calendário.</p>
+        <p>Quer agilizar? Avise a gente pelo WhatsApp.</p>
+        <a class="com-btn" id="pub-zap" href="#" target="_blank" rel="noopener">Avisar a Vivasso no WhatsApp</a>
+      </div>
+    </div>
+  </section>
+  <script type="module" src="/js/publique.js?v=""" + VERSAO + """"></script>"""
+    return pagina("Publique seu evento", "Organiza eventos de bem-estar em Fortaleza? Envie o seu para o Calendário da Vivasso. A equipe confere e publica.", corpo, "/publique/", body_class="inner")
+
+
 def monta_admin():
     corpo = """  <section class="blog-head">
     <div class="wrap">
@@ -623,35 +770,39 @@ def monta_agenda(itens):
       <p class="eyebrow">Calendário</p>
       <h1>O que fazer <span class="hl-serif">na cidade</span></h1>
       <p>O que está rolando em Fortaleza: corridas, aulas, feiras e experiências que fazem bem. Veja por mês, semana ou ano.</p>
-      <div class="atalhos" id="atalhos" role="group" aria-label="Atalhos">
-        <button type="button" class="atalho" data-q="hoje">Hoje</button>
-        <button type="button" class="atalho" data-q="amanha">Amanhã</button>
-        <button type="button" class="atalho" data-q="fimsemana">Este fim de semana</button>
-        <button type="button" class="atalho" data-q="destaque">Em destaque</button>
-        <button type="button" class="atalho" data-q="gratis">Grátis</button>
-        <button type="button" class="atalho atalho-filtros" id="btn-filtros" aria-expanded="false" aria-controls="filtros-painel">Filtros</button>
-      </div>
-      <div class="filtros-painel" id="filtros-painel" hidden>
-        <div class="chips" id="chips">{chips}</div>
-        <div class="agenda-filters">
-          {filtro_bairro}
-          <select id="f-quando" aria-label="Quando">
-            <option value="">Todos, inclusive os que já passaram</option>
-            <option value="proximos">Só os próximos</option>
-            <option value="passados">Já aconteceram</option>
-            <option value="hoje">Hoje</option>
-            <option value="amanha">Amanhã</option>
-            <option value="fimsemana">Este fim de semana</option>
-            <option value="semana">Próximos 7 dias</option>
-            <option value="mes">Próximos 30 dias</option>
-          </select>
-          <label class="chk"><input type="checkbox" id="f-gratis"> Só grátis</label>
-          <label class="chk"><input type="checkbox" id="f-destaque"> Só em destaque</label>
-        </div>
-      </div>
       {aviso}
     </div>
   </section>
+  <div class="barra-agenda" id="barra-agenda">
+    <div class="wrap">
+        <div class="atalhos" id="atalhos" role="group" aria-label="Atalhos">
+          <button type="button" class="atalho" data-q="hoje">Hoje</button>
+          <button type="button" class="atalho" data-q="amanha">Amanhã</button>
+          <button type="button" class="atalho" data-q="fimsemana">Este fim de semana</button>
+          <button type="button" class="atalho" data-q="destaque">Em destaque</button>
+          <button type="button" class="atalho" data-q="gratis">Grátis</button>
+          <button type="button" class="atalho atalho-filtros" id="btn-filtros" aria-expanded="false" aria-controls="filtros-painel">Filtros</button>
+        </div>
+        <div class="filtros-painel" id="filtros-painel" hidden>
+          <div class="chips" id="chips">{chips}</div>
+          <div class="agenda-filters">
+            {filtro_bairro}
+            <select id="f-quando" aria-label="Quando">
+              <option value="">Todos, inclusive os que já passaram</option>
+              <option value="proximos">Só os próximos</option>
+              <option value="passados">Já aconteceram</option>
+              <option value="hoje">Hoje</option>
+              <option value="amanha">Amanhã</option>
+              <option value="fimsemana">Este fim de semana</option>
+              <option value="semana">Próximos 7 dias</option>
+              <option value="mes">Próximos 30 dias</option>
+            </select>
+            <label class="chk"><input type="checkbox" id="f-gratis"> Só grátis</label>
+            <label class="chk"><input type="checkbox" id="f-destaque"> Só em destaque</label>
+          </div>
+        </div>
+    </div>
+  </div>
   <section class="cal-secao"><div class="wrap"><div id="cal"></div></div></section>
   <section class="blog-list" id="lista-sec">
     <div class="wrap">
@@ -663,7 +814,8 @@ def monta_agenda(itens):
     </div>
   </section>
   {eventos_json()}
-  <script type="module" src="/js/comunidade.js?v={VERSAO}"></script>"""
+  <script type="module" src="/js/comunidade.js?v={VERSAO}"></script>
+  <script type="module" src="/js/emalta.js?v={VERSAO}" data-modulo="/js/comunidade.js?v={VERSAO}"></script>"""
     return pagina("Calendário", "Calendário de eventos de bem-estar em Fortaleza: corridas, aulas, feiras e experiências. Filtre por assunto e por dia.",
                   corpo, "/agenda/", body_class="inner")
 
@@ -1127,6 +1279,8 @@ def main():
     escreve("/admin/", monta_admin())
     escreve("/blog/", monta_blog_antigo())
     escreve("/agenda/", monta_agenda(carrega_agenda()))
+    escreve("/publique/", monta_publique())
+    escreve("/passaporte/", monta_passaporte())
     escreve("/cupons/", monta_cupons(carrega_cupons()))
     escreve("/jogos/", monta_jogos())
     escreve("/pausa/", monta_pausa_antiga())
@@ -1135,7 +1289,7 @@ def main():
     (ROOT / "eventos.json").write_text(json.dumps(eventos_lista(), ensure_ascii=False), encoding="utf-8")
     (ROOT / "404.html").write_text(monta_404(), encoding="utf-8")
     print("ok 404.html")
-    urls = ["/", "/agenda/"] + (sorted(PAGINAS_SECUNDARIAS) if MENU_COMPLETO else [])
+    urls = ["/", "/agenda/", "/publique/", "/passaporte/"] + (sorted(PAGINAS_SECUNDARIAS) if MENU_COMPLETO else [])
     for e in eds:
         escreve(f"/revista/edicao-{e['num']}/", monta_edicao(e))
         if MENU_COMPLETO:

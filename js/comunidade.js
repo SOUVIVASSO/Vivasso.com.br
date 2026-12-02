@@ -47,7 +47,10 @@ function msgErro(e) {
 }
 
 // ---------------------------------------------------------------- caixa de conta
+export { auth, db };
+export const sessao = () => ({ usuario, perfil, pronto });
 function desenhaConta() {
+  setTimeout(() => document.dispatchEvent(new Event('vivasso:conta')), 0);
   [['#conta-box', false], ['#conta-nav', true]].forEach(([sel, nav]) => {
     const box = $(sel);
     if (!box) return;
@@ -64,6 +67,7 @@ function desenhaConta() {
     if (nav) {
       const menu = el('div', { class: 'conta-menu', hidden: '' },
         ehAdmin() ? el('a', { class: 'com-link com-admin', href: '/admin/', texto: 'Administração' }) : null,
+        el('a', { class: 'com-link', href: '/passaporte/', texto: 'Meu passaporte' }),
         el('button', { class: 'com-link', type: 'button', texto: 'Meus eventos', onclick: () => { menu.setAttribute('hidden', ''); abreMeusEventos(); } }),
         el('button', { class: 'com-link', type: 'button', texto: 'Sair', onclick: () => signOut(auth) }),
         el('button', { class: 'com-link', type: 'button', texto: 'Apagar minha conta', onclick: apagarConta }));
@@ -146,10 +150,11 @@ async function carregaPerfil() {
 async function apagarConta() {
   if (!usuario || !confirm('Apagar sua conta? Seus "eu vou" e seus comentários serão apagados e isso não tem volta.')) return;
   try {
-    for (const col of ['vou', 'comentarios']) {
+    for (const col of ['vou', 'fui', 'comentarios']) {
       const s = await getDocs(query(collection(db, col), where('uid', '==', usuario.uid)));
       for (const d of s.docs) await deleteDoc(d.ref);
     }
+    try { await deleteDoc(doc(db, 'gostos', usuario.uid)); } catch (e) {}
     await deleteDoc(doc(db, 'usuarios', usuario.uid));
     try { await deleteUser(auth.currentUser); }
     catch (e) { if (e.code === 'auth/requires-recent-login') { await reauthenticateWithPopup(auth.currentUser, new GoogleAuthProvider()); await deleteUser(auth.currentUser); } else throw e; }
@@ -280,6 +285,36 @@ function hidrata(card) {
     atualizaInt();
   }
 
+  // Passaporte: em evento que ja passou, "Eu fui" vira um carimbo.
+  if (passou) {
+    let fui = false;
+    const bFui = el('button', { class: 'com-btn com-fui', type: 'button', texto: 'Eu fui' });
+    bloco.firstChild.insertBefore(bFui, bloco.firstChild.firstChild);
+    const idFui = () => evento + '__' + usuario.uid;
+    const atualizaFui = async () => {
+      try {
+        fui = !!(usuario && perfil) && (await getDoc(doc(db, 'fui', idFui()))).exists();
+        bFui.classList.toggle('on', fui);
+        bFui.textContent = fui ? 'Carimbo no passaporte ✓' : 'Eu fui';
+      } catch (e) { /* sem estado */ }
+    };
+    card._fui = atualizaFui;
+    atualizaFui();
+    bFui.addEventListener('click', () => {
+      const faz = async () => {
+        try {
+          if (fui) { await deleteDoc(doc(db, 'fui', idFui())); await atualizaFui(); return; }
+          await setDoc(doc(db, 'fui', idFui()), { eventoId: evento, uid: usuario.uid, criadoEm: serverTimestamp() });
+          await atualizaFui();
+          if (confirm('Carimbo guardado no seu Passaporte Vivasso! Quer ver o passaporte agora?')) location.href = '/passaporte/';
+        } catch (e) { alert(msgErro(e)); }
+      };
+      if (!usuario) return abreModal('entrar', faz);
+      if (!perfil) return abreModal('perfil', faz);
+      faz();
+    });
+  }
+
   let vou = false;
   const idVou = () => evento + '__' + usuario.uid;
   async function atualizaVou() {
@@ -292,7 +327,7 @@ function hidrata(card) {
       bVou.firstChild.textContent = vou ? 'Eu vou ✓ ' : 'Eu vou ';
     } catch (e) { nVou.textContent = ''; }
   }
-  card._atualiza = () => { atualizaVou(); atualizaInt(); };
+  card._atualiza = () => { atualizaVou(); atualizaInt(); if (card._fui) card._fui(); };
   atualizaVou();
 
   bVou.addEventListener('click', () => {

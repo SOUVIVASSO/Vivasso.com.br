@@ -1529,3 +1529,69 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:non
 .hero-centro .lead{margin-bottom:68px}
 .hero.hero-centro{padding-bottom:140px}
 @media (max-width:900px){.hero-slogan{width:min(46vw,190px)}.hero-centro .lead{margin-bottom:52px}.hero.hero-centro{padding-bottom:120px}}
+
+/* Publique seu evento */
+.pub-wrap{max-width:720px}
+.pub-login,.pub-ok{background:#fff;border:1.5px solid #ece6f4;border-radius:22px;padding:28px 24px;text-align:center}
+.pub-login h2,.pub-ok h2{margin:0 0 10px;font-size:1.4rem}
+.pub-login p,.pub-ok p{margin:0 0 16px}
+.pub-ok .com-btn{display:inline-block;text-decoration:none}
+.pub-form{display:grid;gap:18px}
+.pub-form[hidden],.pub-ok[hidden],.pub-login[hidden]{display:none}
+.pub-nota{margin:0;font-size:.95rem;opacity:.85}
+.pub-form fieldset{border:1.5px solid #ece6f4;background:#fff;border-radius:20px;padding:18px 18px 8px;margin:0;display:grid;gap:14px;min-width:0}
+.pub-form legend{font-weight:700;padding:0 8px}
+.pub-form label{display:grid;gap:6px;font-weight:600;font-size:.95rem;min-width:0}
+.pub-form label small{font-weight:400;opacity:.7}
+.pub-form input[type=text],.pub-form input[type=url],.pub-form input[type=date],.pub-form select,.pub-form textarea{font:inherit;font-weight:400;width:100%;box-sizing:border-box;padding:11px 12px;border:1.5px solid #d9d0e6;border-radius:12px;background:#fff;color:inherit}
+.pub-form textarea{resize:vertical}
+.pub-par{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pub-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.pub-form .pub-chk{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:.92rem}
+.pub-chk input{margin-top:3px;flex:none}
+.pub-erro{color:#b3261e;margin:0;min-height:1.2em;font-weight:600}
+.pub-enviar{justify-self:start;padding:13px 28px}
+.pub-enviar:disabled{opacity:.6;cursor:wait}
+@media (max-width:560px){.pub-par{grid-template-columns:1fr}.pub-enviar{justify-self:stretch}.pub-form fieldset{padding:16px 14px 6px}}
+
+/* Passaporte Vivasso */
+.pass-wrap{max-width:860px}
+.com-fui{background:#f3ebff;color:#2b1a4d;border-color:#d4c2f2}
+.com-fui.on{background:#2b1a4d;color:#fff;border-color:#2b1a4d}
+.pass-nivel{background:linear-gradient(135deg,#2b1a4d,#6a3fb5);color:#fff;border-radius:24px;padding:26px 22px;text-align:center;margin-bottom:22px}
+.pass-nivel .pass-apelido{margin:0;opacity:.8;font-size:.95rem}
+.pass-nivel .pass-nome{margin:6px 0;font-size:1.7rem;color:#fff}
+.pass-nivel .pass-conta{margin:0 0 14px;font-weight:600}
+.pass-barra{height:10px;border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden;max-width:420px;margin:0 auto 8px}
+.pass-barra span{display:block;height:100%;background:#fff;border-radius:99px}
+.pass-prox{margin:0;font-size:.9rem;opacity:.9}
+.pass-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;margin-bottom:22px}
+.pass-carimbo{display:grid;gap:4px;align-content:start;text-decoration:none;color:inherit;background:#fff;border:2.5px dashed #6a3fb5;border-radius:18px;padding:16px 14px;transform:rotate(-1.2deg)}
+.pass-carimbo:nth-child(even){transform:rotate(1.2deg);border-color:#c0407a}
+.pass-dia{font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:.8rem;color:#6a3fb5}
+.pass-carimbo small{opacity:.7}
+@media (max-width:560px){.pass-grade{grid-template-columns:1fr 1fr;gap:10px}.pass-nivel .pass-nome{font-size:1.4rem}}
+
+/* Para voce (recomendacoes) */
+.gostos{background:#fff;border:1.5px solid #ece6f4;border-radius:22px;padding:22px 20px;margin-bottom:22px}
+.gostos h2,.pass-tit{margin:0 0 8px;font-size:1.3rem}
+.pass-tit{margin:6px 0 12px}
+.gostos-sugestoes{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin:14px 0}
+.gosto-card{border-style:solid;transform:none!important}
+.gosto-pq{color:#6a3fb5;font-weight:600}
+.gostos-form{display:grid;gap:14px;margin-top:14px}
+.gostos-form[hidden]{display:none}
+.gostos-form fieldset{border:1.5px solid #ece6f4;border-radius:16px;padding:12px 14px;margin:0;display:grid;gap:8px}
+.gostos-form legend{font-weight:700;padding:0 6px}
+.gosto-grade{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gosto-op{display:flex;gap:8px;align-items:center;font-weight:500}
+@media (max-width:560px){.gostos-sugestoes{grid-template-columns:1fr}.gosto-grade{grid-template-columns:1fr}}
+
+/* Barra fixa do calendario (atalhos e filtros), logo abaixo do menu */
+.barra-agenda{position:sticky;top:var(--nav-h,64px);z-index:40;background:rgba(255,250,243,.96);backdrop-filter:blur(12px);box-shadow:0 1px 0 rgba(22,19,31,.08),0 6px 14px -10px rgba(22,19,31,.25);padding:8px 0}
+.barra-agenda .atalhos{margin:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.barra-agenda .atalhos::-webkit-scrollbar{display:none}
+.barra-agenda .atalho{white-space:nowrap;flex:none;padding:7px 14px}
+.barra-agenda .atalho-filtros{margin-left:auto}
+.barra-agenda .filtros-painel{margin-top:8px;max-height:calc(100vh - var(--nav-h,64px) - 90px);overflow:auto}
+@media (max-width:860px){.barra-agenda{padding:6px 0}.barra-agenda .atalho{font-size:13px;padding:6px 12px}}

@@ -5,6 +5,34 @@
   "use strict";
   var D = {
     // menu, topo e rodape
+    "Cadastro de organizadora": "Organizer sign-up", "Pedir aprovação": "Request approval",
+    "Cadastro em análise": "Sign-up under review", "Cadastro não aprovado": "Sign-up not approved",
+    "Falar com a Vivasso": "Talk to Vivasso",
+    "Passaporte Vivasso": "Vivasso Passport", "Meu passaporte": "My passport", "Eu fui": "I went",
+    "Carimbo no passaporte ✓": "Stamped in passport ✓", "Para quem vive a cidade": "For people who live the city",
+    "Entre para abrir o seu passaporte": "Sign in to open your passport", "Ver o Calendário": "See the Calendar",
+    "Passaporte em branco": "Blank passport", "Primeiro passo": "First step", "Descobrindo Fortaleza": "Discovering Fortaleza",
+    "Rotina wellness": "Wellness routine", "Fortaleza em movimento": "Fortaleza on the move",
+    "Cada evento de Fortaleza em que você vai ganha um carimbo. Junte carimbos, suba de nível e veja por onde você já andou.": "Every Fortaleza event you attend earns a stamp. Collect stamps, level up and see where you've been.",
+    "Para você": "For you", "Meus carimbos": "My stamps",
+    "Responder 3 perguntas rápidas": "Answer 3 quick questions", "Mudar minhas respostas": "Change my answers",
+    "O que você curte?": "What do you enjoy?", "Quando você costuma sair?": "When do you usually go out?", "Quanto quer gastar?": "How much do you want to spend?",
+    "Durante a semana": "On weekdays", "Fim de semana": "On weekends", "Tanto faz": "Either", "Só eventos grátis": "Free events only", "Qualquer valor": "Any price",
+    "Salvar e ver sugestões": "Save and see suggestions",
+    "Em alta": "Trending",
+    "Publique seu evento": "Submit your event", "Para quem organiza": "For organizers",
+    "Publique": "Submit", "seu evento": "your event",
+    "Tem uma corrida, aula, feira ou encontro em Fortaleza? Conte para a gente. A equipe da Vivasso confere as informações e, se estiver tudo certo, o evento entra no Calendário. É grátis.": "Running a race, class, fair or meetup in Fortaleza? Tell us. The Vivasso team checks the details and, if everything is right, the event goes into the Calendar. It's free.",
+    "Primeiro, entre com a sua conta": "First, sign in to your account",
+    "Para enviar um evento você entra com o Google (sem senha para decorar). Assim a gente sabe com quem falar se faltar alguma informação.": "To submit an event you sign in with Google (no password to remember). That way we know who to contact if something is missing.",
+    "Entrar com Google": "Sign in with Google", "Terminar cadastro": "Finish sign-up",
+    "O evento": "The event", "Onde": "Where", "Links e imagem": "Links and image", "Quem organiza": "Organizer",
+    "Nome do evento *": "Event name *", "Tipo *": "Type *", "Data *": "Date *", "Horário *": "Time *",
+    "Sobre o evento *": "About the event *", "Nome do local *": "Venue name *", "Endereço completo *": "Full address *",
+    "Enviar para análise": "Send for review", "Recebemos o seu evento": "We got your event",
+    "Avisar a Vivasso no WhatsApp": "Let Vivasso know on WhatsApp",
+    "Obrigada! A equipe da Vivasso vai conferir as informações e, se faltar alguma coisa, entra em contato. Se estiver tudo certo, o evento entra no Calendário.": "Thank you! The Vivasso team will check the details and contact you if anything is missing. If everything is right, the event goes into the Calendar.",
+    "Quer agilizar? Avise a gente pelo WhatsApp.": "Want to speed things up? Message us on WhatsApp.",
     "Soul Experience": "Soul Experience", "Calendário": "Calendar", "Entrar / Cadastrar-se": "Sign in / Sign up",
     "Agência de Marketing Wellness": "Wellness Marketing Agency",
     "Criamos eventos e projetos de bem-estar e mostramos o que está rolando de melhor em Fortaleza.": "We create wellness events and projects and show the best of what is happening in Fortaleza.",
@@ -165,6 +193,7 @@
   }
 
   var REGRAS = [
+    function (s) { var m = /^(\d+) pessoas vão$/.exec(s); return m ? m[1] + " people going" : null; },
     function (s) { var m = /^(?:(domingo|segunda-feira|terça-feira|quarta-feira|quinta-feira|sexta-feira|sábado), )?(\d{1,2}) de (janeiro|fevereiro|março|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro|jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)(?: de (\d{4}))?$/i.exec(s); if (!m) return null; return (m[1] ? cap(DIA[m[1].toLowerCase()]) + ", " : "") + mes(m[3]) + " " + m[2] + (m[4] ? ", " + m[4] : ""); },
     function (s) { var m = new RegExp("^[Aa]té (\\d{1,2}) de " + MESRX + "$").exec(s); return m ? "Until " + mes(m[2]) + " " + m[1] : null; },
     function (s) { var m = new RegExp("^de (\\d{1,2}) de " + MESRX + " a (\\d{1,2}) de " + MESRX + "$").exec(s); return m ? "from " + mes(m[2]) + " " + m[1] + " to " + mes(m[4]) + " " + m[3] : null; },

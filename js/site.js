@@ -481,3 +481,12 @@
     document.head.appendChild(s);
   }
 })();
+
+// Medida do menu de cima, para a barra fixa do calendario ficar logo abaixo dele.
+(function () {
+  var nav = document.getElementById('nav');
+  if (!nav || !document.getElementById('barra-agenda')) return;
+  var poe = function () { document.documentElement.style.setProperty('--nav-h', nav.offsetHeight + 'px'); };
+  poe(); window.addEventListener('resize', poe); window.addEventListener('load', poe);
+  if (window.ResizeObserver) new ResizeObserver(poe).observe(nav);
+})();

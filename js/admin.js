@@ -3,7 +3,7 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signOut }
   from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-import { getFirestore, doc, setDoc, deleteDoc, collection, query, where, getDocs, limit, serverTimestamp }
+import { getFirestore, doc, setDoc, updateDoc, deleteDoc, collection, query, where, getDocs, limit, serverTimestamp }
   from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 
 const ADMIN_EMAIL = 'souvivasso@gmail.com';
@@ -35,7 +35,7 @@ function quando(ts) {
 }
 
 let dados = null;   // { usuarios, comentarios, denuncias, bloqueados, eventos }
-let aba = 'denuncias';
+let aba = 'orgs';
 
 async function carrega() {
   raiz.textContent = '';
@@ -44,10 +44,11 @@ async function carrega() {
   try { const r = await fetch('/eventos.json'); (await r.json()).forEach(e => { eventos[e.i] = e; }); } catch (e) {}
   const pega = async (nome, extra) => (await getDocs(extra ? query(collection(db, nome), limit(500)) : collection(db, nome))).docs.map(d => ({ id: d.id, ...d.data() }));
   try {
-    const [usuarios, comentarios, denuncias, bloqueados] = await Promise.all([pega('usuarios'), pega('comentarios', true), pega('denuncias'), pega('bloqueados')]);
+    const [usuarios, comentarios, denuncias, bloqueados, enviados, orgs] = await Promise.all([pega('usuarios'), pega('comentarios', true), pega('denuncias'), pega('bloqueados'), pega('eventos_enviados').catch(() => []), pega('organizadores').catch(() => [])]);
+    enviados.sort((a, b) => ((b.criadoEm && b.criadoEm.seconds) || 0) - ((a.criadoEm && a.criadoEm.seconds) || 0));
     comentarios.sort((a, b) => ((b.criadoEm && b.criadoEm.seconds) || 0) - ((a.criadoEm && a.criadoEm.seconds) || 0));
     denuncias.sort((a, b) => ((b.criadoEm && b.criadoEm.seconds) || 0) - ((a.criadoEm && a.criadoEm.seconds) || 0));
-    dados = { usuarios, comentarios, denuncias, bloqueados, eventos };
+    dados = { usuarios, comentarios, denuncias, bloqueados, eventos, enviados, orgs };
   } catch (e) {
     raiz.textContent = '';
     raiz.appendChild(el('p', { class: 'ad-erro', texto: 'Não deu para carregar. Confira se você entrou com a conta da Vivasso. Detalhe: ' + (e.code || e.message) }));
@@ -68,10 +69,11 @@ async function bloquear(uid, u) {
   await setDoc(doc(db, 'bloqueados', uid), { email: (u && u.email) || '', apelido: (u && u.apelido) || '', criadoEm: serverTimestamp() });
 }
 async function apagarDadosDe(uid) {
-  for (const col of ['comentarios', 'vou']) {
+  for (const col of ['comentarios', 'vou', 'fui']) {
     const s = await getDocs(query(collection(db, col), where('uid', '==', uid)));
     for (const d of s.docs) await deleteDoc(d.ref);
   }
+  try { await deleteDoc(doc(db, 'gostos', uid)); } catch (e) {}
   await deleteDoc(doc(db, 'usuarios', uid));
 }
 function agir(fn, confirmacao) {
@@ -98,17 +100,77 @@ function cartaoComentario(c, usuarios, comDenuncia) {
     acoes);
 }
 
+const ROTULO = { novo: 'Novo', publicado: 'Publicado', recusado: 'Recusado' };
+function slug(t) { return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60); }
+const tiraLinha = t => String(t || '').replace(/\s*\n\s*/g, ' ').trim();
+function fichaPronta(x) {
+  const l = ['---', 'title: ' + tiraLinha(x.nome), 'date: ' + x.data];
+  if (x.dataFim) l.push('end: ' + x.dataFim);
+  l.push('time: ' + tiraLinha(x.horario), 'category: ' + x.categoria, 'local: ' + tiraLinha(x.local));
+  if (x.bairro) l.push('bairro: ' + tiraLinha(x.bairro));
+  l.push('endereco: ' + tiraLinha(x.endereco), 'price: ' + (tiraLinha(x.preco) || 'Veja no site'), 'note: ' + tiraLinha(x.descricao), 'link: ' + tiraLinha(x.link), 'link_text: Ver detalhes');
+  if (x.foto) l.push('image: ' + tiraLinha(x.foto), 'image_credit: Divulgação');
+  if (x.percurso) l.push('percurso: ' + tiraLinha(x.percurso));
+  l.push('organizacao: ' + tiraLinha(x.organizacao));
+  if (x.contatoPublico) l.push('contato: ' + tiraLinha(x.contatoPublico));
+  l.push('---', '');
+  return { nome: x.data + '-' + slug(x.nome) + '.md', texto: l.join('\n') };
+}
+function cartaoEnviado(x) {
+  const ficha = fichaPronta(x);
+  const zap = String(x.contatoPrivado || '').replace(/\D/g, '');
+  const campos = [['Quando', x.data + (x.dataFim ? ' até ' + x.dataFim : '') + ' · ' + x.horario], ['Onde', x.local + ' · ' + x.endereco + (x.bairro ? ' · ' + x.bairro : '')],
+    ['Tipo', x.categoria], ['Valor', x.preco || '(não informado)'], ['Organização', x.organizacao], ['Contato público', x.contatoPublico || '(nenhum)'], ['Contato privado', x.contatoPrivado]];
+  const muda = (st, msg) => agir(() => updateDoc(doc(db, 'eventos_enviados', x.id), { status: st }), msg);
+  return el('div', { class: 'ad-card' },
+    el('div', { class: 'ad-topo' }, el('strong', { texto: x.nome }), el('small', { texto: ROTULO[x.status] + ' · enviado por ' + (x.email || '') + ' em ' + quando(x.criadoEm) })),
+    el('p', { class: 'ad-texto', texto: x.descricao }),
+    ...campos.map(([k, v]) => el('p', { class: 'ad-evento', texto: k + ': ' + v })),
+    el('p', { class: 'ad-evento' }, 'Link: ', el('a', { href: x.link, target: '_blank', rel: 'noopener', texto: x.link })),
+    x.foto ? el('p', { class: 'ad-evento' }, 'Foto: ', el('a', { href: x.foto, target: '_blank', rel: 'noopener', texto: x.foto })) : null,
+    el('div', { class: 'ad-acoes' },
+      el('button', { class: 'ad-btn', type: 'button', texto: 'Copiar ficha pronta', onclick: async () => {
+        try { await navigator.clipboard.writeText(ficha.texto); alert('Ficha copiada. Salve como content/agenda/' + ficha.nome + ' e rode publicar-site.ps1. Depois clique em "Marcar publicado".'); } catch (e) { prompt('Copie a ficha (Ctrl+C):', ficha.texto); }
+      } }),
+      zap ? el('a', { class: 'ad-btn', href: 'https://wa.me/' + (zap.length <= 11 ? '55' + zap : zap), target: '_blank', rel: 'noopener', texto: 'WhatsApp da organizadora' }) : null,
+      x.email ? el('a', { class: 'ad-btn', href: 'mailto:' + x.email + '?subject=' + encodeURIComponent('Seu evento na Vivasso: ' + x.nome), texto: 'Escrever' }) : null,
+      x.status !== 'publicado' ? el('button', { class: 'ad-btn', type: 'button', texto: 'Marcar publicado', onclick: muda('publicado') }) : null,
+      x.status !== 'recusado' ? el('button', { class: 'ad-btn', type: 'button', texto: 'Recusar', onclick: muda('recusado', 'Marcar como recusado?') }) : null,
+      el('button', { class: 'ad-btn ad-perigo', type: 'button', texto: 'Apagar', onclick: agir(() => deleteDoc(doc(db, 'eventos_enviados', x.id)), 'Apagar este envio de vez?') })));
+}
+
 function desenha() {
-  const { usuarios, comentarios, denuncias, bloqueados } = dados;
+  const { usuarios, comentarios, denuncias, bloqueados, enviados, orgs } = dados;
   const mapaUsuarios = porUid();
   raiz.textContent = '';
-  const abas = [['denuncias', 'Denúncias (' + denuncias.length + ')'], ['comentarios', 'Comentários (' + comentarios.length + ')'], ['pessoas', 'Pessoas (' + usuarios.length + ')'], ['bloqueados', 'Bloqueadas (' + bloqueados.length + ')']];
+  const novos = enviados.filter(x => x.status === 'novo').length;
+  const pend = orgs.filter(o => o.status === 'pendente').length;
+  const abas = [['orgs', 'Organizadoras (' + pend + ' a aprovar)'], ['enviados', 'Eventos enviados (' + novos + ' novo' + (novos === 1 ? '' : 's') + ')'], ['denuncias', 'Denúncias (' + denuncias.length + ')'], ['comentarios', 'Comentários (' + comentarios.length + ')'], ['pessoas', 'Pessoas (' + usuarios.length + ')'], ['bloqueados', 'Bloqueadas (' + bloqueados.length + ')']];
   raiz.appendChild(el('div', { class: 'ad-abas' }, ...abas.map(([k, t]) => el('button', { class: 'ad-aba' + (aba === k ? ' on' : ''), type: 'button', texto: t, onclick: () => { aba = k; desenha(); } })),
     el('button', { class: 'ad-aba ad-sair', type: 'button', texto: 'Atualizar', onclick: carrega })));
   const lista = el('div', { class: 'ad-lista' });
   raiz.appendChild(lista);
 
-  if (aba === 'denuncias') {
+  if (aba === 'orgs') {
+    if (!orgs.length) lista.appendChild(el('p', { class: 'ad-msg', texto: 'Nenhum pedido de cadastro ainda.' }));
+    orgs.slice().sort((a, b) => (a.status === 'pendente' ? 0 : 1) - (b.status === 'pendente' ? 0 : 1)).forEach(o => {
+      const zap = String(o.contatoPrivado || '').replace(/\D/g, '');
+      const muda = (st, msg) => agir(() => updateDoc(doc(db, 'organizadores', o.id), { status: st }), msg);
+      lista.appendChild(el('div', { class: 'ad-card' },
+        el('div', { class: 'ad-topo' }, el('strong', { texto: o.organizacao }), el('small', { texto: (o.status === 'pendente' ? 'A aprovar' : o.status === 'aprovado' ? 'Aprovada' : 'Recusada') + ' · ' + (o.email || '') + ' · ' + quando(o.criadoEm) })),
+        el('p', { class: 'ad-texto', texto: o.sobre }),
+        el('p', { class: 'ad-evento', texto: 'Contato público: ' + (o.contatoPublico || '(nenhum)') + ' · Contato privado: ' + o.contatoPrivado }),
+        el('div', { class: 'ad-acoes' },
+          o.status !== 'aprovado' ? el('button', { class: 'ad-btn', type: 'button', texto: 'Aprovar', onclick: muda('aprovado', 'Aprovar ' + o.organizacao + '? Ela poderá enviar eventos.') }) : null,
+          o.status !== 'recusado' ? el('button', { class: 'ad-btn', type: 'button', texto: 'Recusar', onclick: muda('recusado', 'Recusar este cadastro?') }) : null,
+          zap ? el('a', { class: 'ad-btn', href: 'https://wa.me/' + (zap.length <= 11 ? '55' + zap : zap) + '?text=' + encodeURIComponent(o.status === 'aprovado' ? 'Oi! Seu cadastro de organizadora na Vivasso foi aprovado. Já pode enviar seus eventos em vivasso.com.br/publique/' : 'Oi! Aqui é da Vivasso, sobre o seu cadastro de organizadora.'), target: '_blank', rel: 'noopener', texto: 'WhatsApp da organizadora' }) : null,
+          o.email ? el('a', { class: 'ad-btn', href: 'mailto:' + o.email, texto: 'Escrever' }) : null,
+          el('button', { class: 'ad-btn ad-perigo', type: 'button', texto: 'Apagar', onclick: agir(() => deleteDoc(doc(db, 'organizadores', o.id)), 'Apagar este cadastro?') }))));
+    });
+  } else if (aba === 'enviados') {
+    if (!enviados.length) lista.appendChild(el('p', { class: 'ad-msg', texto: 'Nenhum evento enviado ainda.' }));
+    enviados.forEach(x => lista.appendChild(cartaoEnviado(x)));
+  } else if (aba === 'denuncias') {
     if (!denuncias.length) lista.appendChild(el('p', { class: 'ad-msg', texto: 'Nenhuma denúncia. Tudo tranquilo.' }));
     const vistos = new Set();
     denuncias.forEach(d => {
