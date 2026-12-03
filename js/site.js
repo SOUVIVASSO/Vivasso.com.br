@@ -612,6 +612,8 @@
       t.querySelectorAll('span:not([aria-hidden])').forEach(function (s) {
         var c = document.createElement('span');
         c.appendChild(s.querySelector('img').cloneNode(true));
+        var h = s.getAttribute('data-ig');
+        if (h) { var a = document.createElement('a'); a.href = 'https://www.instagram.com/' + h + '/'; a.target = '_blank'; a.rel = 'noopener'; a.innerHTML = '@' + h.replace(/[^a-z0-9._]/gi, '').replace(/([_.])/g, '$1<wbr>'); c.appendChild(a); }
         grade.appendChild(c);
       });
     });

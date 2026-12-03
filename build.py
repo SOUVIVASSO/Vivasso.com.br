@@ -420,9 +420,10 @@ def html_soul_marcas():
         if i < len(d["m2"]):
             mix.append(("m2", d["m2"][i][0], d["m2"][i][1]))
     linhas = [mix[0::2], mix[1::2]]
+    ig = json.loads((ROOT / "content" / "soul_marcas_ig.json").read_text(encoding="utf-8"))
     saida = ""
     for k, itens in enumerate(linhas):
-        reais = "".join(f'<span title="{esc(n)}"><img src="/assets/soul/{pasta}/{f}.webp" alt="{esc(n)}" loading="lazy"></span>' for pasta, f, n in itens)
+        reais = "".join(f'<span title="{esc(n)}"' + (f' data-ig="{ig[f]}"' if f in ig else '') + f'><img src="/assets/soul/{pasta}/{f}.webp" alt="{esc(n)}" loading="lazy"></span>' for pasta, f, n in itens)
         copia = "".join(f'<span aria-hidden="true"><img src="/assets/soul/{pasta}/{f}.webp" alt="" loading="lazy"></span>' for pasta, f, n in itens)
         classe = "sp-marcas-linha" + (" inversa" if k == 1 else "")
         saida += f'<div class="{classe}" data-titulo="Marcas que já passaram pelo Soul Experience" style="--dur:{110 + 12 * k}s"><div class="sp-marcas-trilho">{reais}{copia}</div></div>'
