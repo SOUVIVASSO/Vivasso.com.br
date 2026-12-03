@@ -452,6 +452,7 @@ def html_soul_resumo():
         <img class="sr-logo" src="/assets/soul/logo-soul.png" alt="Soul Experience: uma pausa, um respiro, um encontro" width="575" height="375">
         <p>Um encontro de bem-estar que reúne movimento, marcas e pessoas em experiências pensadas para a gente se cuidar junto. Nasceu para celebrar o bem-estar em todas as suas dimensões.</p>
         <p>Já aconteceram duas edições: Pérola Tropical, em agosto de 2026, e Circuito das Estações, em novembro de 2026.</p>
+        <p class="sr-saiba"><a href="/soul/">Saiba mais</a><a href="https://soulexperience.vivasso.com.br" target="_blank" rel="noopener">Ir para o site do Soul</a></p>
       </div>
     </div>
     {html_soul_fotos()}

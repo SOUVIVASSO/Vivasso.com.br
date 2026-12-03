@@ -2313,7 +2313,7 @@ body:not(.inner) .site-footer{padding-top:150px}
 /* SOUL na pagina inicial: resumo clean (o visual completo fica em /soul/) */
 @keyframes corre-inv{from{transform:translateX(-50%)}to{transform:translateX(0)}}
 .sp-marcas-linha.inversa .sp-marcas-trilho{animation-name:corre-inv}
-.sr{padding:190px 0 190px;background:#1b1428;color:#fff;margin:-1px 0;position:relative;z-index:1;
+.sr{padding:190px 0 150px;background:linear-gradient(rgba(34,18,12,.4),rgba(34,18,12,.58)),url("/assets/soul/fundo-soul.webp") center/cover no-repeat;color:#fff;margin:-1px 0;position:relative;z-index:1;
   --o:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 90' preserveAspectRatio='none'%3E%3Cpath d='M0,90 L1440,90 L1440,28 C1050,-2 640,84 0,54 Z' fill='%23000'/%3E%3C/svg%3E"),linear-gradient(#000,#000),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 90' preserveAspectRatio='none'%3E%3Cpath d='M0,0 L1440,0 L1440,62 C1050,92 640,6 0,36 Z' fill='%23000'/%3E%3C/svg%3E");
   -webkit-mask-image:var(--o);mask-image:var(--o);
   -webkit-mask-size:100% 90px,100% calc(100% - 178px),100% 90px;mask-size:100% 90px,100% calc(100% - 178px),100% 90px;
@@ -2342,3 +2342,11 @@ body:not(.inner) .site-footer{padding-top:150px}
 @media (max-width:900px){.soul-pagina .soul{padding-top:104px!important}}
 .sr .pill{background:#fff;color:#1b1428;border-color:#fff}
 .sr .pill:hover{background:#f1e9ff}
+
+#sobre.sobre{padding:150px 0 60px}
+@media (max-width:900px){#sobre.sobre{padding:130px 0 60px}}
+.sr-saiba{display:flex;gap:26px;justify-content:center;flex-wrap:wrap;margin-top:8px!important}
+.sr-saiba a{color:#fff;font-weight:600;font-size:16px;text-decoration:underline;text-underline-offset:5px}
+.sr-saiba a:hover{opacity:.75}
+.sr-marcas h3{margin-bottom:40px}
+.sr .pill{background:#fff;color:#2a1810}

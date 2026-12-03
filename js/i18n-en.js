@@ -105,6 +105,7 @@
     "Aconteceu": "Happened", "Soul Experience, 2ª edição": "Soul Experience, 2nd edition", "Ver como foi →": "See how it went →",
     "Um encontro de bem-estar que reúne movimento, marcas e pessoas em experiências pensadas para a gente se cuidar junto. Nasceu para celebrar o bem-estar em todas as suas dimensões.": "A wellness gathering that brings together movement, brands and people in experiences designed for us to take care of ourselves together. It was born to celebrate wellness in all its dimensions.",
     "Já aconteceram duas edições: Pérola Tropical, em agosto de 2026, e Circuito das Estações, em novembro de 2026.": "Two editions have happened so far: Pérola Tropical, in August 2026, and Seasons Circuit, in November 2026.",
+    "Saiba mais": "Learn more", "Ir para o site do Soul": "Go to the Soul website",
     "Conhecer o Soul Experience": "Discover Soul Experience", "Entrar na lista de espera": "Join the waitlist", "Ver como foi": "See how it went",
     "1ª edição · 21 de agosto de 2026": "1st edition · August 21, 2026", "2ª edição · 28 de novembro de 2026": "2nd edition · November 28, 2026",
     "Pérola Tropical": "Pérola Tropical", "Circuito das Estações": "Seasons Circuit",
