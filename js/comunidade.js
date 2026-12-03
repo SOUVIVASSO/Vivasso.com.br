@@ -537,6 +537,30 @@ async function contaVou(evento) {
   return s.data().count;
 }
 
+// Icones no estilo das redes sociais (so contorno; o coracao e o "eu vou" se preenchem quando marcados).
+const icone = d => '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+const IC = {
+  coracao: icone('<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.2l7.8-7.7 1-1.1a5.5 5.5 0 0 0 0-7.8z"/>'),
+  balao: icone('<path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5z"/>'),
+  vou: icone('<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>'),
+  aviao: icone('<path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/>'),
+  carimbo: icone('<circle cx="12" cy="9" r="6"/><path d="M8.5 14.5L7 21l5-3 5 3-1.5-6.5"/>'),
+  sino: icone('<path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/>')
+};
+function botaoIcone(cls, svg, rotulo) {
+  const b = el('button', { class: 'ico ' + cls, type: 'button', 'aria-label': rotulo, title: rotulo });
+  b.innerHTML = svg;
+  const n = el('span', { class: 'ico-n' });
+  b.appendChild(n);
+  return { b, n, rotulo: r => { b.setAttribute('aria-label', r); b.title = r; } };
+}
+function aviso(msg) {
+  let t = document.getElementById('aviso-flut');
+  if (!t) { t = el('div', { id: 'aviso-flut', class: 'aviso-flut aviso-evento', role: 'status' }); document.body.appendChild(t); }
+  t.textContent = msg; t.classList.add('on');
+  clearTimeout(aviso._t); aviso._t = setTimeout(() => t.classList.remove('on'), 2200);
+}
+
 function hidrata(card) {
   if (!card || card.dataset.com === '1') return;
   const evento = card.getAttribute('data-evento');
@@ -545,156 +569,193 @@ function hidrata(card) {
   const fim = card.getAttribute('data-fim') || '';
   const passou = !!fim && fim < hojeIso();
   const serie = card.getAttribute('data-serie') || '';
+  const titulo = (card.querySelector('h3') || {}).textContent || 'Evento';
+  const gate = faz => { if (!usuario) return abreModal('entrar', faz); if (!perfil) return abreModal('perfil', faz); faz(); };
 
-  const nVou = el('span', { class: 'com-n', texto: '' });
-  const bVou = el('button', { class: 'com-btn com-vou', type: 'button' }, 'Eu vou ', nVou);
-  const bCom = el('button', { class: 'com-btn com-btn-claro', type: 'button', texto: 'Perguntas e comentários' });
-  const lista = el('div', { class: 'com-lista', hidden: '' });
-  const bloco = el('div', { class: 'com' }, el('div', { class: 'com-linha' }, bVou, bCom, el('a', { class: 'com-link', href: '/feed/?evento=' + encodeURIComponent(evento), texto: 'Perguntar no feed' })), lista);
+  // ---- barra de icones (esquerda: curtir, comentar, eu vou, compartilhar; direita: agenda, como chegar, percurso)
+  const L = botaoIcone('ico-curtir', IC.coracao, 'Curtir este evento');
+  const C = botaoIcone('ico-com', IC.balao, 'Comentar');
+  const V = botaoIcone('ico-vou', IC.vou, 'Eu vou');
+  const S = botaoIcone('ico-comp', IC.aviao, 'Compartilhar');
+  const esq = el('div', { class: 'com-esq' }, L.b, C.b);
+  if (!passou) esq.appendChild(V.b);
+  esq.appendChild(S.b);
+  const dir = el('div', { class: 'com-dir' });
+  const ac = card.querySelector('.ev-acoes');
+  if (ac) { Array.from(ac.children).forEach(a => dir.appendChild(a)); ac.remove(); }
+  const resumo = el('p', { class: 'com-resumo', hidden: '' });
+  const lista = el('div', { class: 'com-lista' });
+  const placeholder = passou ? 'Como foi? Conte para as outras pessoas ou deixe seu feedback.' : 'Deixe sua pergunta ou comentário. Vale a pena ir? Que roupa usar? Como chegar?';
+  const ta = el('textarea', { maxlength: '500', rows: '3', placeholder, 'aria-label': 'Seu comentário' });
+  const erro = el('p', { class: 'com-erro', role: 'alert' });
+  const enviar = el('button', { class: 'com-btn com-enviar', type: 'button', texto: 'Enviar' });
+  const form = el('div', { class: 'com-form' }, ta, el('div', { class: 'com-form-linha' }, erro, enviar));
+  const bloco = el('div', { class: 'com' }, el('div', { class: 'com-barra' }, esq, dir), resumo, lista, form);
   card.appendChild(bloco);
-  if (passou) { bVou.hidden = true; bCom.textContent = 'Deixar um comentário'; }
 
-  let bInt = null, tenhoInt = false;
+  // ---- resumo: "12 pessoas curtiram · 8 vão"
+  let nCurt = 0, nVouN = 0;
+  function pintaResumo() {
+    const partes = [];
+    if (nCurt) partes.push(nCurt === 1 ? '1 pessoa curtiu' : nCurt + ' pessoas curtiram');
+    if (nVouN && !passou) partes.push(nVouN === 1 ? '1 pessoa vai' : nVouN + ' pessoas vão');
+    resumo.textContent = partes.join(' · ');
+    if (partes.length) resumo.removeAttribute('hidden'); else resumo.setAttribute('hidden', '');
+  }
+
+  // ---- curtir
+  let curti = false;
+  const idCurt = () => evento + '__' + usuario.uid;
+  function pintaCurtir() {
+    L.b.classList.toggle('on', curti);
+    L.n.textContent = nCurt ? String(nCurt) : '';
+    L.b.querySelector('svg').setAttribute('fill', curti ? 'currentColor' : 'none');
+    L.rotulo(curti ? 'Descurtir este evento' : 'Curtir este evento');
+    pintaResumo();
+  }
+  async function atualizaCurtir() {
+    try {
+      nCurt = (await getCountFromServer(query(collection(db, 'curtidasEvento'), where('eventoId', '==', evento)))).data().count;
+      curti = !!(usuario && perfil) && (await getDoc(doc(db, 'curtidasEvento', idCurt()))).exists();
+    } catch (e) { /* mantem o que tinha */ }
+    pintaCurtir();
+  }
+  L.b.addEventListener('click', () => gate(async () => {
+    const antes = curti;
+    curti = !curti; nCurt = Math.max(0, nCurt + (curti ? 1 : -1)); pintaCurtir();
+    try {
+      if (curti) await setDoc(doc(db, 'curtidasEvento', idCurt()), { eventoId: evento, uid: usuario.uid, criadoEm: serverTimestamp() });
+      else await deleteDoc(doc(db, 'curtidasEvento', idCurt()));
+    } catch (e) { curti = antes; nCurt = Math.max(0, nCurt + (curti ? 1 : -1)); pintaCurtir(); alert(msgErro(e)); }
+  }));
+
+  // ---- compartilhar (abre o evento pelo endereco)
+  S.b.addEventListener('click', async () => {
+    const url = location.origin + '/agenda/?evento=' + encodeURIComponent(evento);
+    try {
+      if (navigator.share) { await navigator.share({ title: titulo, text: 'Olha esse evento em Fortaleza: ' + titulo, url }); return; }
+      await navigator.clipboard.writeText(url); aviso('Link copiado');
+    } catch (e) { if (e && e.name !== 'AbortError') { try { await navigator.clipboard.writeText(url); aviso('Link copiado'); } catch (e2) { aviso(url); } } }
+  });
+
+  // ---- comentar: o icone leva para a caixa
+  C.b.addEventListener('click', () => { ta.scrollIntoView({ block: 'center', behavior: 'smooth' }); setTimeout(() => ta.focus({ preventScroll: true }), 350); });
+
+  // ---- eu vou
+  let vou = false;
+  const idVou = () => evento + '__' + usuario.uid;
+  async function atualizaVou() {
+    try {
+      nVouN = await contaVou(evento);
+      V.n.textContent = nVouN ? String(nVouN) : '';
+      if (usuario && perfil) { const s = await getDoc(doc(db, 'vou', idVou())); vou = s.exists(); } else vou = false;
+    } catch (e) { /* mantem */ }
+    V.b.classList.toggle('on', vou);
+    V.rotulo(vou ? 'Eu vou (clique para desmarcar)' : 'Eu vou');
+    pintaResumo();
+  }
+  V.b.addEventListener('click', () => gate(async () => {
+    try {
+      if (vou) await deleteDoc(doc(db, 'vou', idVou()));
+      else await setDoc(doc(db, 'vou', idVou()), { eventoId: evento, uid: usuario.uid, criadoEm: serverTimestamp() });
+      await atualizaVou();
+    } catch (e) { alert(msgErro(e)); }
+  }));
+
+  // ---- evento que ja passou: "eu fui" (carimbo no passaporte) e "tenho interesse" na proxima edicao
+  let tenhoInt = false, bInt = null;
   const idInt = () => serie + '__' + usuario.uid;
   async function atualizaInt() {
     if (!bInt) return;
     try {
       tenhoInt = !!(usuario && perfil) && (await getDoc(doc(db, 'interesses', idInt()))).exists();
-      bInt.classList.toggle('on', tenhoInt);
-      bInt.textContent = tenhoInt ? 'Interesse marcado ✓' : 'Tenho interesse neste evento';
+      bInt.b.classList.toggle('on', tenhoInt);
+      bInt.rotulo(tenhoInt ? 'Interesse marcado (clique para desmarcar)' : 'Tenho interesse numa próxima edição');
     } catch (e) { /* sem estado */ }
   }
   if (passou && serie) {
-    bInt = el('button', { class: 'com-btn com-btn-claro com-int', type: 'button', texto: 'Tenho interesse neste evento' });
-    bloco.firstChild.appendChild(bInt);
-    bInt.addEventListener('click', () => {
-      const faz = async () => {
-        try {
-          if (tenhoInt) await deleteDoc(doc(db, 'interesses', idInt()));
-          else await setDoc(doc(db, 'interesses', idInt()), { serie, uid: usuario.uid, criadoEm: serverTimestamp() });
-          await atualizaInt();
-          if (!tenhoInt) return;
-          alert('Combinado! Quando esse evento acontecer de novo, ele aparece em "Meus eventos".');
-        } catch (e) { alert(msgErro(e)); }
-      };
-      if (!usuario) return abreModal('entrar', faz);
-      if (!perfil) return abreModal('perfil', faz);
-      faz();
-    });
+    bInt = botaoIcone('ico-int', IC.sino, 'Tenho interesse numa próxima edição');
+    esq.appendChild(bInt.b);
+    bInt.b.addEventListener('click', () => gate(async () => {
+      try {
+        if (tenhoInt) await deleteDoc(doc(db, 'interesses', idInt()));
+        else await setDoc(doc(db, 'interesses', idInt()), { serie, uid: usuario.uid, criadoEm: serverTimestamp() });
+        await atualizaInt();
+        if (tenhoInt) alert('Combinado! Quando esse evento acontecer de novo, ele aparece em "Meus eventos".');
+      } catch (e) { alert(msgErro(e)); }
+    }));
     atualizaInt();
   }
-
-  // Passaporte: em evento que ja passou, "Eu fui" vira um carimbo.
   if (passou) {
     let fui = false;
-    const bFui = el('button', { class: 'com-btn com-fui', type: 'button', texto: 'Eu fui' });
-    bloco.firstChild.insertBefore(bFui, bloco.firstChild.firstChild);
+    const F = botaoIcone('ico-fui', IC.carimbo, 'Eu fui (carimbo no passaporte)');
+    esq.insertBefore(F.b, S.b);
     const idFui = () => evento + '__' + usuario.uid;
     const atualizaFui = async () => {
       try {
         fui = !!(usuario && perfil) && (await getDoc(doc(db, 'fui', idFui()))).exists();
-        bFui.classList.toggle('on', fui);
-        bFui.textContent = fui ? 'Carimbo no passaporte ✓' : 'Eu fui';
+        F.b.classList.toggle('on', fui);
+        F.rotulo(fui ? 'Carimbo no passaporte (clique para desmarcar)' : 'Eu fui (carimbo no passaporte)');
       } catch (e) { /* sem estado */ }
     };
     card._fui = atualizaFui;
     atualizaFui();
-    bFui.addEventListener('click', () => {
-      const faz = async () => {
-        try {
-          if (fui) { await deleteDoc(doc(db, 'fui', idFui())); await atualizaFui(); return; }
-          await setDoc(doc(db, 'fui', idFui()), { eventoId: evento, uid: usuario.uid, criadoEm: serverTimestamp() });
-          await atualizaFui();
-          if (confirm('Carimbo guardado no seu Passaporte Vivasso! Quer ver o passaporte agora?')) location.href = '/passaporte/';
-        } catch (e) { alert(msgErro(e)); }
-      };
-      if (!usuario) return abreModal('entrar', faz);
-      if (!perfil) return abreModal('perfil', faz);
-      faz();
-    });
-  }
-
-  let vou = false;
-  const idVou = () => evento + '__' + usuario.uid;
-  async function atualizaVou() {
-    try {
-      const n = await contaVou(evento);
-      nVou.textContent = n ? '(' + n + ')' : '';
-      if (usuario && perfil) { const s = await getDoc(doc(db, 'vou', idVou())); vou = s.exists(); }
-      else vou = false;
-      bVou.classList.toggle('on', vou);
-      bVou.firstChild.textContent = vou ? 'Eu vou ✓ ' : 'Eu vou ';
-    } catch (e) { nVou.textContent = ''; }
-  }
-  card._atualiza = () => { atualizaVou(); atualizaInt(); if (card._fui) card._fui(); };
-  atualizaVou();
-
-  bVou.addEventListener('click', () => {
-    const faz = async () => {
+    F.b.addEventListener('click', () => gate(async () => {
       try {
-        if (vou) await deleteDoc(doc(db, 'vou', idVou()));
-        else await setDoc(doc(db, 'vou', idVou()), { eventoId: evento, uid: usuario.uid, criadoEm: serverTimestamp() });
-        await atualizaVou();
+        if (fui) { await deleteDoc(doc(db, 'fui', idFui())); await atualizaFui(); return; }
+        await setDoc(doc(db, 'fui', idFui()), { eventoId: evento, uid: usuario.uid, criadoEm: serverTimestamp() });
+        await atualizaFui();
+        if (confirm('Carimbo guardado no seu Passaporte Vivasso! Quer ver o passaporte agora?')) location.href = '/passaporte/';
       } catch (e) { alert(msgErro(e)); }
-    };
-    if (!usuario) return abreModal('entrar', faz);
-    if (!perfil) return abreModal('perfil', faz);
-    faz();
-  });
+    }));
+  }
 
+  // ---- comentarios: ja aparecem; mostra os 3 mais recentes e deixa abrir todos
+  let todos = false;
   async function desenhaLista() {
-    lista.textContent = '';
-    lista.appendChild(el('p', { class: 'com-carregando', texto: 'Carregando os comentários...' }));
     let docs = [];
     try {
       const s = await getDocs(query(collection(db, 'comentarios'), where('eventoId', '==', evento), limit(100)));
       docs = s.docs.map(d => ({ id: d.id, ...d.data() }));
-    } catch (e) { lista.textContent = ''; lista.appendChild(el('p', { class: 'com-erro', texto: 'Não deu para carregar os comentários agora.' })); return; }
+    } catch (e) { return; }
     docs.sort((a, b) => ((b.criadoEm && b.criadoEm.seconds) || 0) - ((a.criadoEm && a.criadoEm.seconds) || 0));
+    C.n.textContent = docs.length ? String(docs.length) : '';
     lista.textContent = '';
-
-    const ta = el('textarea', { maxlength: '500', rows: '3', placeholder: passou ? 'Como foi? Conte para as outras pessoas ou deixe seu feedback.' : 'Deixe sua pergunta ou comentário. Vale a pena ir? Que roupa usar? Como chegar?', 'aria-label': 'Seu comentário' });
-    const erro = el('p', { class: 'com-erro', role: 'alert' });
-    const enviar = el('button', { class: 'com-btn', type: 'button', texto: 'Enviar' });
-    enviar.addEventListener('click', async () => {
-      const texto = ta.value.trim();
-      if (!texto) return;
-      const faz = async () => {
-        erro.textContent = ''; enviar.disabled = true;
-        try {
-          const b = writeBatch(db);
-          b.update(doc(db, 'usuarios', usuario.uid), { apelido: perfil.apelido, ultimoComentario: serverTimestamp() });
-          b.set(doc(collection(db, 'comentarios')), { eventoId: evento, uid: usuario.uid, apelido: perfil.apelido, texto, criadoEm: serverTimestamp() });
-          await b.commit();
-          ta.value = ''; await desenhaLista();
-        } catch (e) { erro.textContent = msgErro(e); enviar.disabled = false; }
-      };
-      if (!usuario) return abreModal('entrar', faz);
-      if (!perfil) return abreModal('perfil', faz);
-      faz();
-    });
-    lista.appendChild(el('div', { class: 'com-form' }, ta, el('div', { class: 'com-form-linha' }, enviar), erro));
-
-    if (!docs.length) lista.appendChild(el('p', { class: 'com-vazio', texto: 'Ninguém comentou ainda. Seja a primeira pessoa.' }));
-    docs.forEach(c => {
+    if (docs.length > 3 && !todos) {
+      lista.appendChild(el('button', { class: 'com-link com-todos', type: 'button', texto: 'Ver todos os ' + docs.length + ' comentários', onclick: () => { todos = true; desenhaLista(); } }));
+    }
+    (todos ? docs : docs.slice(0, 3)).forEach(c => {
       const meu = usuario && c.uid === usuario.uid;
       const acao = meu
-        ? el('button', { class: 'com-link', type: 'button', texto: 'Apagar', onclick: async () => { try { await deleteDoc(doc(db, 'comentarios', c.id)); desenhaLista(); } catch (e) { alert(msgErro(e)); } } })
+        ? el('button', { class: 'com-link', type: 'button', texto: 'Apagar', onclick: async () => { if (!confirm('Apagar este comentário?')) return; try { await deleteDoc(doc(db, 'comentarios', c.id)); desenhaLista(); } catch (e) { alert(msgErro(e)); } } })
         : el('button', { class: 'com-link', type: 'button', texto: 'Denunciar', onclick: async () => {
             if (!usuario || !perfil) return abreModal(usuario ? 'perfil' : 'entrar');
             try { await addDoc(collection(db, 'denuncias'), { comentarioId: c.id, uid: usuario.uid, motivo: '', criadoEm: serverTimestamp() }); alert('Obrigado. A equipe da Vivasso vai olhar.'); } catch (e) { alert(msgErro(e)); }
           } });
       lista.appendChild(el('div', { class: 'com-item' },
-        el('div', { class: 'com-item-topo' }, el('strong', { texto: c.apelido || 'Alguém' }), el('small', { texto: quando(c.criadoEm) }), acao),
-        el('p', { texto: c.texto || '' })));
+        el('p', { class: 'com-item-texto' }, el('strong', { texto: c.apelido || 'Alguém' }), ' ' + (c.texto || '')),
+        el('div', { class: 'com-item-meta' }, el('small', { texto: quando(c.criadoEm) }), acao)));
     });
   }
 
-  bCom.addEventListener('click', () => {
-    const abre = lista.hasAttribute('hidden');
-    if (abre) { lista.removeAttribute('hidden'); desenhaLista(); } else lista.setAttribute('hidden', '');
-    bCom.textContent = abre ? 'Fechar' : (passou ? 'Deixar um comentário' : 'Perguntas e comentários');
+  enviar.addEventListener('click', () => {
+    const texto = ta.value.trim();
+    if (!texto) return;
+    gate(async () => {
+      erro.textContent = ''; enviar.disabled = true;
+      try {
+        const b = writeBatch(db);
+        b.update(doc(db, 'usuarios', usuario.uid), { apelido: perfil.apelido, ultimoComentario: serverTimestamp() });
+        b.set(doc(collection(db, 'comentarios')), { eventoId: evento, uid: usuario.uid, apelido: perfil.apelido, texto, criadoEm: serverTimestamp() });
+        await b.commit();
+        ta.value = ''; await desenhaLista();
+      } catch (e) { erro.textContent = msgErro(e); }
+      enviar.disabled = false;
+    });
   });
+
+  card._atualiza = () => { atualizaCurtir(); atualizaVou(); atualizaInt(); desenhaLista(); if (card._fui) card._fui(); };
+  atualizaCurtir(); atualizaVou(); desenhaLista();
 }
 
 function hidrataTudo() { document.querySelectorAll('#cal-dia .cal-card[data-evento]').forEach(hidrata); }

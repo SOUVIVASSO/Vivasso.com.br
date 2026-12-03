@@ -120,20 +120,27 @@
     if (!e.o) return 0;
     return EV.filter(function (x) { return x.o === e.o; }).length;
   }
+  var ICO = function (d) { return '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
+  var I_AGENDA = ICO('<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17M12 13v5M9.5 15.5h5"/>');
+  var I_PINO = ICO('<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>');
+  var I_ROTA = ICO('<circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.5"/>');
+  function icone(href, extra, svg, rotulo) {
+    return '<a class="ev-ico" href="' + esc(href) + '"' + extra + ' title="' + esc(rotulo) + '" aria-label="' + esc(rotulo) + '">' + svg + '</a>';
+  }
   function acoes(e) {
     var passou = !ehSemanal(e) && (e.e || e.d) < HJ;
     var h = '';
     if (!passou) {
       var g = linkGoogle(e), ics = linkIcs(e);
-      if (APPLE && ics) h += '<a class="ev-mini" href="' + ics + '" download="' + esc((e.i || 'evento') + '.ics') + '">Adicionar à minha agenda</a>';
-      else if (g) h += '<a class="ev-mini" href="' + esc(g) + '" target="_blank" rel="noopener">Adicionar à minha agenda</a>';
+      if (APPLE && ics) h += icone(ics, ' download="' + esc((e.i || 'evento') + '.ics') + '"', I_AGENDA, 'Adicionar à minha agenda');
+      else if (g) h += icone(g, ' target="_blank" rel="noopener"', I_AGENDA, 'Adicionar à minha agenda');
     }
     var m = linkMapa(e);
-    if (m) h += '<a class="ev-mini" href="' + esc(m) + '" target="_blank" rel="noopener">Como chegar</a>';
+    if (m) h += icone(m, ' target="_blank" rel="noopener"', I_PINO, 'Como chegar');
     if (e.pc) {
       e.pc.split('|').forEach(function (p) {
         p = p.trim(); var ig = p.indexOf('=http'), rot = ig > -1 ? p.slice(0, ig).trim() : '', url = ig > -1 ? p.slice(ig + 1) : p;
-        if (/^https?:/.test(url)) h += '<a class="ev-mini" href="' + esc(url) + '" target="_blank" rel="noopener">Percurso' + (rot ? ' ' + esc(rot) : '') + '</a>';
+        if (/^https?:/.test(url)) h += icone(url, ' target="_blank" rel="noopener"', I_ROTA, 'Percurso' + (rot ? ' ' + rot : ''));
       });
     }
     var end = e.a && !passou ? '<p class="ev-end">' + esc(e.a) + '</p>' : '';
@@ -195,6 +202,8 @@
   if (raiz) {
     var vista = 'mes', cur = new Date(hoje.getFullYear(), hoje.getMonth(), 1), sel = HJ;
     var q = location.search.match(/dia=(\d{4}-\d{2}-\d{2})/);
+    var qe = location.search.match(/[?&]evento=([a-z0-9-]+)/);
+    if (!q && qe) { for (var ie = 0; ie < EV.length; ie++) { if (EV[ie].i === qe[1]) { q = [0, EV[ie].d ? (EV[ie].d < HJ && (EV[ie].e || EV[ie].d) >= HJ ? HJ : EV[ie].d) : HJ]; break; } } }
     if (q) { sel = q[1]; var dq = parse(sel); cur = new Date(dq.getFullYear(), dq.getMonth(), 1); }
     if (/vista=lista/.test(location.search)) vista = 'lista';
     var listaSec = document.getElementById('lista-sec');

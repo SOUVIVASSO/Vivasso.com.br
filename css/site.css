@@ -2245,3 +2245,39 @@ body:not(.inner) .site-footer{padding-top:150px}
 .feed-perfil-vazio{margin:6px 0 0;color:#6b6479}
 .notif-av{flex:none}
 @media (max-width:600px){.feed-perfil{padding:16px 16px 20px}.feed-perfil .forum-av{width:68px;height:68px;font-size:28px}}
+
+/* EVENTOS: barra de icones, curtidas e comentarios no estilo das redes sociais */
+.aviso-evento{opacity:0;pointer-events:none;transition:opacity .2s}
+.aviso-evento.on{opacity:1}
+.com{flex:1 1 100%;border-top:1px solid #ece6f4;margin-top:10px;padding-top:6px}
+.com-barra{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.com-esq,.com-dir{display:flex;align-items:center;gap:2px;flex-wrap:wrap}
+.ico,.ev-ico{display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:8px;border-radius:12px;color:var(--ink);cursor:pointer;font:inherit;font-size:15px;font-weight:600;text-decoration:none;line-height:1;transition:background .15s,color .15s}
+.ico:hover,.ev-ico:hover{background:#f3eefb}
+.ico svg,.ev-ico svg{display:block;transition:fill .15s}
+.ico-n{min-width:0}
+.ico-n:empty{display:none}
+.ico-curtir.on{color:#e0243b}
+.ico-vou.on{color:#2c9a78}
+.ico-vou.on svg circle{fill:#d9f2e6}
+.ico-fui.on{color:#6a3fb5}.ico-fui.on svg{fill:#e9defa}
+.ico-int.on{color:#c98a00}.ico-int.on svg{fill:#ffe9a8}
+.com-resumo{margin:2px 8px 8px;font-size:14.5px;font-weight:600;color:var(--ink)}
+.com-resumo[hidden]{display:none}
+.com-lista{margin:0 8px}
+.com-item{border-top:0;padding:6px 0}
+.com-item-texto{margin:0;font-size:15.5px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+.com-item-meta{display:flex;gap:12px;align-items:center}
+.com-item-meta small{color:#8a8398;font-size:12.5px}
+.com-item-meta .com-link{font-size:12.5px;color:#8a8398}
+.com-todos{display:block;margin:2px 0 4px;font-size:14px;color:#6b6478;text-decoration:none}
+.com-todos:hover{color:var(--ink);text-decoration:underline}
+.com-form{margin:12px 8px 4px}
+.com-form textarea{width:100%;min-height:104px;font:inherit;font-size:16px;line-height:1.5;border:1.5px solid #d9d2e6;border-radius:22px;padding:16px 18px;resize:vertical;background:#fff;box-sizing:border-box;color:var(--ink)}
+.com-form textarea::placeholder{color:#8a8398}
+.com-form textarea:focus{outline:none;border-color:var(--ink)}
+.com-form-linha{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px}
+.com-form-linha .com-erro{margin:0;flex:1}
+.com-enviar{margin-left:auto}
+@media (max-width:600px){.ico,.ev-ico{padding:7px}.com-esq,.com-dir{gap:0}}
+@media (max-width:600px){.com-form textarea{min-height:132px}}

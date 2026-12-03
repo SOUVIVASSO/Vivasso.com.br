@@ -74,6 +74,22 @@ service cloud.firestore {
       }
     }
 
+    // Curtidas dos eventos (o coracao): um documento por pessoa e evento. Qualquer pessoa pode contar,
+    // so quem curte cria e desfaz.
+    match /curtidasEvento/{id} {
+      allow read: if true;
+      allow create: if logado()
+        && exists(perfil())
+        && !bloqueado()
+        && request.resource.data.keys().hasOnly(['eventoId', 'uid', 'criadoEm'])
+        && eventoValido(request.resource.data.eventoId)
+        && request.resource.data.uid == request.auth.uid
+        && id == request.resource.data.eventoId + '__' + request.auth.uid
+        && request.resource.data.criadoEm == request.time;
+      allow update: if false;
+      allow delete: if (logado() && resource.data.uid == request.auth.uid) || admin();
+    }
+
     // Seguir: um documento por par (quem segue + quem e seguida). Qualquer pessoa pode contar,
     // so quem segue cria e desfaz (e a administracao pode apagar).
     match /seguindo/{id} {

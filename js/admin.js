@@ -184,7 +184,7 @@ function desenha() {
         const ehPost = d.comentarioId.startsWith('p:');
         lista.appendChild(el('div', { class: 'ad-card' }, el('p', { class: 'ad-texto', texto: 'Denúncia no ' + 'feed' + ' (' + n + '). Abra para ler e apagar, se precisar.' }),
           el('div', { class: 'ad-acoes' },
-            el('a', { class: 'ad-btn', href: ehPost ? '/feed/' : '/feed/', target: '_blank', rel: 'noopener', texto: 'Abrir no feed' }),
+            el('a', { class: 'ad-btn', href: '/agenda/', target: '_blank', rel: 'noopener', texto: 'Abrir o calendário' }),
             el('button', { class: 'ad-btn', type: 'button', texto: 'Limpar denúncia', onclick: agir(async () => { for (const x of denuncias.filter(y => y.comentarioId === d.comentarioId)) await deleteDoc(doc(db, 'denuncias', x.id)); }) }))));
         return;
       }

@@ -2,7 +2,6 @@
 import { collection, query, orderBy, limit, onSnapshot, doc, updateDoc, getDoc, getDocs, setDoc, where, writeBatch, serverTimestamp }
   from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 
-const { liga, carregaSeguindo, desdeQuando } = await import(new URL('./seguir.js', import.meta.url).href + new URL(import.meta.url).search);
 let db, sessao, itens = [], uidAtual = null, desliga = null, geradoPara = null, aba = 'todas', aberto = false;
 const ICONES = {
   get comentario() { return this.resposta; },
@@ -37,7 +36,7 @@ else {
   painel = el('div', 'notif-painel'); painel.hidden = true;
   sino.append(btn, painel);
 }
-btn.addEventListener('click', () => { aberto = !aberto; painel.hidden = !aberto; btn.setAttribute('aria-expanded', String(aberto)); if (aberto) { desenhaPainel(); marcaVisto(); if (uidAtual) geraSeguindo(uidAtual).catch(() => {}); } });
+btn.addEventListener('click', () => { aberto = !aberto; painel.hidden = !aberto; btn.setAttribute('aria-expanded', String(aberto)); if (aberto) { desenhaPainel(); marcaVisto(); } });
 document.addEventListener('click', e => { if (aberto && !e.target.closest('.notif')) { aberto = false; painel.hidden = true; } });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && aberto) { aberto = false; painel.hidden = true; } });
 
@@ -132,34 +131,7 @@ async function cria(uid, id, dados) {
   try { if ((await getDoc(ref)).exists()) return; } catch (e) { return; }
   try { await setDoc(ref, { ...dados, lida: false, criadoEm: serverTimestamp() }); } catch (e) { /* sem permissao */ }
 }
-// Avisos de quem a pessoa segue: posts novos (depois de ela seguir, nos ultimos 14 dias) viram notificacao no sino.
-async function geraSeguindo(uid) {
-  const seg = [...(await carregaSeguindo())].slice(0, 90);
-  if (!seg.length || uid !== uidAtual) return;
-  const limite = Date.now() / 1000 - 14 * 86400;
-  let posts = [];
-  for (let i = 0; i < seg.length; i += 30) {
-    const lote = seg.slice(i, i + 30);
-    try {
-      const s = await getDocs(query(collection(db, 'posts'), where('uid', 'in', lote), orderBy('criadoEm', 'desc'), limit(10)));
-      posts = posts.concat(s.docs.map(d => ({ id: d.id, ...d.data() })));
-    } catch (e) {
-      // se o indice ainda nao estiver pronto, busca pessoa por pessoa
-      for (const u of lote) { try { const s = await getDocs(query(collection(db, 'posts'), where('uid', '==', u), limit(5))); posts = posts.concat(s.docs.map(d => ({ id: d.id, ...d.data() }))); } catch (e2) { /* segue */ } }
-    }
-  }
-  posts = posts.filter(p => p.criadoEm && p.criadoEm.seconds >= Math.max(limite, desdeQuando(p.uid)) && p.uid !== uid)
-    .sort((a, b) => b.criadoEm.seconds - a.criadoEm.seconds).slice(0, 12);
-  for (const p of posts) {
-    if (uid !== uidAtual) return;
-    if (itens.some(x => x.id === 'seg_' + p.id)) continue;
-    await cria(uid, 'seg_' + p.id, { tipo: 'seguindo', titulo: (p.apelido || 'Alguém') + ' publicou no feed', texto: (p.texto || '').slice(0, 150), link: '/feed/?u=' + encodeURIComponent(p.uid), de: p.uid });
-  }
-}
-let timerSeg = null;
 async function gera(uid) {
-  geraSeguindo(uid).catch(() => {});
-  clearInterval(timerSeg); timerSeg = setInterval(() => { if (uidAtual) geraSeguindo(uidAtual).catch(() => {}); }, 300000);
   let eventos = [];
   try { eventos = await (await fetch('/eventos.json')).json(); } catch (e) { return; }
   const hoje = hojeIso(), amanha = hojeIso(1);
@@ -193,7 +165,7 @@ async function gera(uid) {
 }
 
 export function inicia(ctx) {
-  db = ctx.db; sessao = ctx.sessao; liga(db, sessao);
+  db = ctx.db; sessao = ctx.sessao;
   try { const c = +localStorage.getItem('vivasso_notif'); if (c) { badge.hidden = false; badge.textContent = c > 9 ? '9+' : String(c); } } catch (e) {}
   confere(); posiciona();
 }
