@@ -2401,3 +2401,13 @@ body:not(.inner) .site-footer{padding-top:150px}
   .sp-foto{height:230px}
 }
 .com{width:100%;align-self:stretch;box-sizing:border-box}
+
+/* celular: margem lateral maior em todo o texto */
+@media (max-width:640px){
+  .wrap{padding-left:36px;padding-right:36px}
+  .soul-pagina .soul .wrap{padding:0 36px}
+}
+@media (max-width:640px){
+  .cal-secao .wrap{padding-left:20px;padding-right:20px}
+  .com-form textarea{font-size:15px;padding:12px 16px}
+}
