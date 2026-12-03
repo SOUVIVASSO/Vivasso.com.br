@@ -2438,3 +2438,11 @@ body:not(.inner) .site-footer{padding-top:150px}
   .sr-pontos span.on{background:#fff}
 }
 html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+
+/* toque: sem efeito de "subir" (a sombra grande era cortada pela faixa) e sombra com folga */
+@media (hover:none),(max-width:640px){
+  .sr-foto:hover{transform:none;box-shadow:0 8px 18px rgba(0,0,0,.28)}
+  .sr-fotos:hover .sr-foto:not(:hover){opacity:1}
+}
+@media (max-width:640px){.sr-fotos{padding:34px 36px 46px}}
+@media (max-width:640px){.sr-fotos::after{content:"";flex:0 0 22px}}

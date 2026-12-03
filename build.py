@@ -430,16 +430,9 @@ def html_soul_marcas():
 
 
 def html_soul_fotos():
-    """Faixa de fotos das duas edicoes misturadas; cada foto leva para a edicao dela."""
-    def pega(pasta, pre, ed):
-        arqs = sorted(p.name[:-7] for p in (ROOT / "assets" / "soul" / pasta).glob(pre + "-???-s.webp"))
-        return [(pasta, a, ed) for a in arqs[1::5][:4]]
-    f1, f2 = pega("f1", "e1", 1), pega("f2", "e2", 2)
-    mix = []
-    for k in range(4):
-        if k < len(f1): mix.append(f1[k])
-        if k < len(f2): mix.append(f2[k])
-    mix = mix[:7]
+    """Melhores fotos das duas edicoes (gente, atividades e marcas); cada foto leva para a edicao dela."""
+    mix = [("f2", "e2-018", 2), ("f1", "e1-021", 1), ("f2", "e2-053", 2), ("f1", "e1-117", 1),
+           ("f2", "e2-070", 2), ("f1", "e1-042", 1), ("f2", "e2-027", 2)]
     nome = {1: "Pérola Tropical", 2: "Circuito das Estações"}
     reais = "".join(f'<a class="sr-foto" href="/soul/#edicao-{ed}" title="Ver a edição {nome[ed]}"><img src="/assets/soul/{p}/{a}-s.webp" alt="Foto do {nome[ed]}" loading="lazy"></a>' for p, a, ed in mix)
     return f'<div class="wrap"><div class="sr-fotos" aria-label="Fotos das edições do Soul Experience">{reais}</div></div>'
