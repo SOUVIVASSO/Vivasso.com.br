@@ -4,6 +4,7 @@
 (function () {
   "use strict";
   var D = {
+    "O Circuito das Estações levou o Soul Experience ao Iguatemi Bosque, em Fortaleza, das 6h às 9h30. Foram cinco estações de movimento, Bike, WolfFit, Yoga, Dance Mix e Aerobox, cada uma com um momento LoveNuts.": "Circuito das Estações (Seasons Circuit) brought Soul Experience to Iguatemi Bosque, in Fortaleza, from 6am to 9:30am. There were five movement stations, Bike, WolfFit, Yoga, Dance Mix and Aerobox, each with a LoveNuts moment.",
     // seguir
     "Seguir": "Follow", "Seguindo": "Following", "Deixar de seguir": "Unfollow", "Seguir esta pessoa": "Follow this person",
     "← Voltar ao feed": "← Back to the feed", "Não encontramos essa pessoa.": "We couldn't find this person.", "Este é o seu perfil": "This is your profile",
