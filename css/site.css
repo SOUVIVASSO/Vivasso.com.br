@@ -2537,3 +2537,9 @@ p,.ev-desc,.depo-card blockquote{text-wrap:pretty}
 @media (max-width:900px){.depo{padding:110px 0 90px}.depo::before{height:44px}}
 
 .cal-dia-sub{font-size:15px;font-weight:700;color:var(--ink,#1b1428);opacity:.7;margin:22px 0 10px}
+
+/* Legenda das cores das categorias do calendario */
+.cal-legenda{list-style:none;display:flex;flex-wrap:wrap;justify-content:flex-start;gap:10px 20px;margin:18px 0 0;padding:0}
+.cal-legenda li{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;text-wrap:balance}
+.cal-legenda i{width:12px;height:12px;border-radius:50%;background:var(--cc);flex:none}
+@media (max-width:640px){.cal-legenda{gap:8px 16px}.cal-legenda li{font-size:13px}}

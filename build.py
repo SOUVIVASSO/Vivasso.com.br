@@ -1026,6 +1026,7 @@ def monta_agenda(itens):
     else:
         filtro_bairro = '<select id="f-bairro" aria-label="Bairro" hidden><option value=""></option></select>'
     aviso = ""
+    legenda = "".join(f'<li class="c-{k}"><i></i>{esc(n)}</li>' for k, n in CATEGORIAS if k != "cupons")
     if any(e.get("demo") for e in itens):
         aviso = '<p class="demo-note">Os eventos marcados como Exemplo são só para testar o visual.</p>'
     opcoes_cat = '<option value="todos">Todas</option>' + "".join(f'<option value="{s_}">{esc(n_)}</option>' for s_, n_ in cats)
@@ -1065,6 +1066,7 @@ def monta_agenda(itens):
     <div class="wrap">
       <h1>O que fazer <span class="hl-serif">na cidade</span></h1>
       <p>O que está rolando em Fortaleza: corridas, aulas, feiras e experiências que fazem bem. Veja por mês, semana ou ano.</p>
+      <ul class="cal-legenda" aria-label="Cores das categorias">{legenda}</ul>
       {aviso}
     </div>
   </section>
