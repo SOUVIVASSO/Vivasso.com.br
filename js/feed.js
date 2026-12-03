@@ -1,7 +1,9 @@
 // Feed da Vivasso: recados curtos sobre os eventos, com curtidas e comentarios.
-import { collection, doc, getDoc, getDocs, getCountFromServer, setDoc, deleteDoc, addDoc, query, orderBy, limit, startAfter, writeBatch, serverTimestamp }
+import { collection, doc, getDoc, getDocs, getCountFromServer, setDoc, deleteDoc, addDoc, query, where, orderBy, limit, startAfter, writeBatch, serverTimestamp }
   from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 const { db, sessao, abrirEntrar, erroTexto } = await import(document.getElementById('conta-nav').dataset.modulo);
+const { liga, carregaSeguindo, seguir, deixar, contagens } = await import(new URL('./seguir.js', import.meta.url).href + new URL(import.meta.url).search);
+liga(db, sessao);
 
 function el(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
 const CORES = ['#1079aa', '#8e74c8', '#d281aa', '#e59a10', '#2f9e7e'];
@@ -34,6 +36,50 @@ async function carregaFotos(uids) {
   pintaFotos();
 }
 
+// Botao "Seguir" / "Seguindo": todos os botoes da mesma pessoa mudam juntos.
+const pills = {};
+function pintaPill(b, ativo) { b.textContent = ativo ? 'Seguindo' : 'Seguir'; b.classList.toggle('on', ativo); b.title = ativo ? 'Deixar de seguir' : 'Seguir esta pessoa'; }
+function criaPill(uid, extra) {
+  const b = el('button', 'feed-seguir' + (extra ? ' ' + extra : ''), 'Seguir'); b.type = 'button';
+  (pills[uid] = pills[uid] || []).push(b);
+  carregaSeguindo().then(set => pintaPill(b, set.has(uid)));
+  b.addEventListener('click', async ev => {
+    ev.preventDefault(); ev.stopPropagation();
+    const s = sessao(); if (!s.usuario || !s.perfil) return abrirEntrar();
+    b.disabled = true;
+    try { if (b.classList.contains('on')) await deixar(uid); else await seguir(uid); } catch (e) { alert(erroTexto(e)); }
+    b.disabled = false;
+  });
+  return b;
+}
+document.addEventListener('vivasso:seguindo', ev => { (pills[ev.detail.alvo] || []).forEach(b => pintaPill(b, ev.detail.seguindo)); });
+const perfilHref = uid => '/feed/?u=' + encodeURIComponent(uid);
+
+// Cabecalho do perfil de uma pessoa (foto, nome, seguidores, botao de seguir).
+async function desenhaPerfil(host, uid) {
+  const cx = el('div', 'feed-perfil'); host.appendChild(cx);
+  const voltar = el('a', 'feed-perfil-voltar', '← Voltar ao feed'); voltar.href = '/feed/';
+  let pub = null;
+  try { const s = await getDoc(doc(db, 'perfisPublicos', uid)); if (s.exists()) pub = s.data(); } catch (e) { /* sem perfil */ }
+  if (!pub) { cx.append(voltar, el('p', 'feed-perfil-vazio', 'Não encontramos essa pessoa.')); return false; }
+  fotos[uid] = pub.foto || '';
+  const topo = el('div', 'feed-perfil-topo'); topo.appendChild(avatar(pub.apelido, uid, true));
+  const info = el('div', 'feed-perfil-info'); info.appendChild(el('h2', null, pub.apelido || 'Alguém'));
+  const nums = el('p', 'feed-perfil-nums'); const nSeg = el('span', null, '–'), nSegue = el('span', null, '–');
+  const a1 = el('span'); a1.append(el('b', null, ''), ' seguidores'); const a2 = el('span'); a2.append(el('b', null, ''), ' seguindo');
+  nums.append(a1, a2); info.appendChild(nums);
+  topo.appendChild(info);
+  const s = sessao(); const eu = s.usuario && s.perfil ? s.usuario.uid : null;
+  if (eu === uid) topo.appendChild(el('span', 'feed-perfil-eu', 'Este é o seu perfil'));
+  else topo.appendChild(criaPill(uid, 'grande'));
+  cx.append(voltar, topo);
+  const conta = async () => { try { const c = await contagens(uid); a1.firstChild.textContent = String(c.seguidores); a2.firstChild.textContent = String(c.seguindo); } catch (e) { a1.firstChild.textContent = '0'; a2.firstChild.textContent = '0'; } };
+  conta();
+  document.addEventListener('vivasso:seguindo', ev => { if (ev.detail.alvo === uid) conta(); });
+  pintaFotos();
+  return true;
+}
+
 let eventos = {};
 try { (await (await fetch('/eventos.json')).json()).forEach(e => { eventos[e.i] = e; }); } catch (e) { /* sem eventos */ }
 const MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -42,14 +88,16 @@ const isoDia = add => { const d = new Date(Date.now() + add * 864e5); return d.g
 
 function montaFeed(raiz) {
   const lim = +raiz.dataset.limite || 15, compacto = raiz.dataset.compacto === '1';
+  const alvoUid = raiz.id === 'feed-raiz' ? new URLSearchParams(location.search).get('u') : null;
   raiz.textContent = '';
   const compoe = el('div', 'feed-compoe'), lista = el('div', 'feed-lista'), mais = el('div', 'feed-mais'), painel = el('div', 'feed-painel');
-  painel.append(compoe, lista);
-  raiz.append(painel, mais);
+  if (alvoUid) { painel.append(lista); const hp = el('div', 'feed-perfil-host'); raiz.append(hp, painel, mais); desenhaPerfil(hp, alvoUid); }
+  else { painel.append(compoe, lista); raiz.append(painel, mais); }
   let ultimo = null, acabou = false, carregando = false;
 
   function desenhaCompositor() {
     compoe.textContent = '';
+    if (alvoUid) return;
     const s = sessao();
     if (!s.usuario || !s.perfil) {
       const c = el('button', 'feed-convite', s.usuario ? 'Termine seu cadastro para publicar' : 'Entre para contar como foi, perguntar ou ajudar'); c.type = 'button';
@@ -89,9 +137,10 @@ function montaFeed(raiz) {
   function cartao(p) {
     const s = sessao(); const eu = s.usuario && s.perfil ? s.usuario.uid : null;
     const c = el('article', 'feed-post');
-    c.appendChild(avatar(p.apelido, p.uid, true));
+    const avL = el('a', 'feed-av-link'); avL.href = perfilHref(p.uid); avL.setAttribute('aria-label', 'Ver o perfil de ' + (p.apelido || 'esta pessoa')); avL.appendChild(avatar(p.apelido, p.uid, true)); c.appendChild(avL);
     const m = el('div', 'feed-corpo');
-    const topo = el('div', 'feed-topo'); topo.appendChild(el('strong', null, p.apelido || 'Alguém')); topo.appendChild(el('small', null, '· ' + ha(p.criadoEm)));
+    const topo = el('div', 'feed-topo'); const nomeL = el('a', 'feed-nome'); nomeL.href = perfilHref(p.uid); nomeL.appendChild(el('strong', null, p.apelido || 'Alguém')); topo.appendChild(nomeL); topo.appendChild(el('small', null, '· ' + ha(p.criadoEm)));
+    if (p.uid !== eu && !alvoUid) topo.appendChild(criaPill(p.uid));
     const menuBt = el('button', 'feed-menu-bt', '···'); menuBt.type = 'button'; menuBt.setAttribute('aria-label', 'Mais opções'); topo.appendChild(menuBt);
     const menu = el('div', 'feed-menu'); menu.hidden = true; topo.appendChild(menu);
     menuBt.addEventListener('click', ev => { ev.stopPropagation(); const abre = menu.hidden; document.querySelectorAll('.feed-menu').forEach(x => { x.hidden = true; }); menu.hidden = !abre; });
@@ -204,6 +253,16 @@ function montaFeed(raiz) {
   async function carrega() {
     if (carregando || acabou) return; carregando = true;
     if (!ultimo) { lista.textContent = ''; lista.appendChild(el('p', 'com-carregando', 'Carregando o feed...')); }
+    if (alvoUid) {
+      try {
+        const s = await getDocs(query(collection(db, 'posts'), where('uid', '==', alvoUid), limit(60)));
+        const docs = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => ((b.criadoEm && b.criadoEm.seconds) || 0) - ((a.criadoEm && a.criadoEm.seconds) || 0));
+        lista.textContent = ''; docs.forEach(d => lista.appendChild(cartao(d)));
+        if (!docs.length) { const v = el('div', 'forum-vazio'); v.appendChild(el('strong', null, 'Ainda não publicou nada')); v.appendChild(el('p', null, 'Quando essa pessoa publicar, os posts aparecem aqui.')); lista.appendChild(v); }
+        carregaFotos(docs.map(d => d.uid));
+      } catch (e) { lista.textContent = ''; lista.appendChild(el('p', 'com-vazio', 'Não deu para carregar os posts agora. Tente de novo em instantes.')); }
+      carregando = false; acabou = true; mais.textContent = ''; return;
+    }
     try {
       const q = ultimo ? query(collection(db, 'posts'), orderBy('criadoEm', 'desc'), startAfter(ultimo), limit(lim)) : query(collection(db, 'posts'), orderBy('criadoEm', 'desc'), limit(lim));
       const s = await getDocs(q);

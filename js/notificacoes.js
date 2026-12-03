@@ -2,15 +2,17 @@
 import { collection, query, orderBy, limit, onSnapshot, doc, updateDoc, getDoc, getDocs, setDoc, where, writeBatch, serverTimestamp }
   from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 
+const { liga, carregaSeguindo, desdeQuando } = await import(new URL('./seguir.js', import.meta.url).href + new URL(import.meta.url).search);
 let db, sessao, itens = [], uidAtual = null, desliga = null, geradoPara = null, aba = 'todas', aberto = false;
 const ICONES = {
   get comentario() { return this.resposta; },
   resposta: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>',
   mensagem: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3.5 7.5l8.5 6 8.5-6"/></svg>',
+  seguindo: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c.6-3.4 3.2-5.5 6.5-5.5s5.9 2.1 6.5 5.5M19 8v6M16 11h6"/></svg>',
   recomendacao: '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>',
   lembrete: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>',
 };
-const COR = { comentario: '#1079aa', resposta: '#1079aa', mensagem: '#2f9e7e', recomendacao: '#e59a10', lembrete: '#8e74c8' };
+const COR = { seguindo: '#d281aa', comentario: '#1079aa', resposta: '#1079aa', mensagem: '#2f9e7e', recomendacao: '#e59a10', lembrete: '#8e74c8' };
 const BELL = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>';
 
 function el(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
@@ -35,7 +37,7 @@ else {
   painel = el('div', 'notif-painel'); painel.hidden = true;
   sino.append(btn, painel);
 }
-btn.addEventListener('click', () => { aberto = !aberto; painel.hidden = !aberto; btn.setAttribute('aria-expanded', String(aberto)); if (aberto) { desenhaPainel(); marcaVisto(); } });
+btn.addEventListener('click', () => { aberto = !aberto; painel.hidden = !aberto; btn.setAttribute('aria-expanded', String(aberto)); if (aberto) { desenhaPainel(); marcaVisto(); if (uidAtual) geraSeguindo(uidAtual).catch(() => {}); } });
 document.addEventListener('click', e => { if (aberto && !e.target.closest('.notif')) { aberto = false; painel.hidden = true; } });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && aberto) { aberto = false; painel.hidden = true; } });
 
@@ -130,7 +132,34 @@ async function cria(uid, id, dados) {
   try { if ((await getDoc(ref)).exists()) return; } catch (e) { return; }
   try { await setDoc(ref, { ...dados, lida: false, criadoEm: serverTimestamp() }); } catch (e) { /* sem permissao */ }
 }
+// Avisos de quem a pessoa segue: posts novos (depois de ela seguir, nos ultimos 14 dias) viram notificacao no sino.
+async function geraSeguindo(uid) {
+  const seg = [...(await carregaSeguindo())].slice(0, 90);
+  if (!seg.length || uid !== uidAtual) return;
+  const limite = Date.now() / 1000 - 14 * 86400;
+  let posts = [];
+  for (let i = 0; i < seg.length; i += 30) {
+    const lote = seg.slice(i, i + 30);
+    try {
+      const s = await getDocs(query(collection(db, 'posts'), where('uid', 'in', lote), orderBy('criadoEm', 'desc'), limit(10)));
+      posts = posts.concat(s.docs.map(d => ({ id: d.id, ...d.data() })));
+    } catch (e) {
+      // se o indice ainda nao estiver pronto, busca pessoa por pessoa
+      for (const u of lote) { try { const s = await getDocs(query(collection(db, 'posts'), where('uid', '==', u), limit(5))); posts = posts.concat(s.docs.map(d => ({ id: d.id, ...d.data() }))); } catch (e2) { /* segue */ } }
+    }
+  }
+  posts = posts.filter(p => p.criadoEm && p.criadoEm.seconds >= Math.max(limite, desdeQuando(p.uid)) && p.uid !== uid)
+    .sort((a, b) => b.criadoEm.seconds - a.criadoEm.seconds).slice(0, 12);
+  for (const p of posts) {
+    if (uid !== uidAtual) return;
+    if (itens.some(x => x.id === 'seg_' + p.id)) continue;
+    await cria(uid, 'seg_' + p.id, { tipo: 'seguindo', titulo: (p.apelido || 'Alguém') + ' publicou no feed', texto: (p.texto || '').slice(0, 150), link: '/feed/?u=' + encodeURIComponent(p.uid), de: p.uid });
+  }
+}
+let timerSeg = null;
 async function gera(uid) {
+  geraSeguindo(uid).catch(() => {});
+  clearInterval(timerSeg); timerSeg = setInterval(() => { if (uidAtual) geraSeguindo(uidAtual).catch(() => {}); }, 300000);
   let eventos = [];
   try { eventos = await (await fetch('/eventos.json')).json(); } catch (e) { return; }
   const hoje = hojeIso(), amanha = hojeIso(1);
@@ -164,7 +193,7 @@ async function gera(uid) {
 }
 
 export function inicia(ctx) {
-  db = ctx.db; sessao = ctx.sessao;
+  db = ctx.db; sessao = ctx.sessao; liga(db, sessao);
   try { const c = +localStorage.getItem('vivasso_notif'); if (c) { badge.hidden = false; badge.textContent = c > 9 ? '9+' : String(c); } } catch (e) {}
   confere(); posiciona();
 }

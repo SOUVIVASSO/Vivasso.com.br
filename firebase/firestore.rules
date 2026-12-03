@@ -49,6 +49,7 @@ service cloud.firestore {
           && (!('foto' in request.resource.data) || (request.resource.data.foto is string && request.resource.data.foto.size() <= 300))
           && (
             (dono(uid) && request.resource.data.tipo in ['recomendacao', 'lembrete'] && nid.matches('^(rec|lem)_.*'))
+            || (dono(uid) && request.resource.data.tipo == 'seguindo' && nid.matches('^seg_.*'))
             || (!dono(uid) && request.resource.data.tipo == 'resposta'
                 && request.resource.data.de == request.auth.uid
                 && nid == 'r_' + request.resource.data.respId
@@ -71,6 +72,25 @@ service cloud.firestore {
                 && uid in getAfter(/databases/$(database)/documents/conversas/$(request.resource.data.conversaId)).data.membros)
           );
       }
+    }
+
+    // Seguir: um documento por par (quem segue + quem e seguida). Qualquer pessoa pode contar,
+    // so quem segue cria e desfaz (e a administracao pode apagar).
+    match /seguindo/{id} {
+      allow read: if true;
+      allow create: if logado()
+        && exists(perfil())
+        && !bloqueado()
+        && request.resource.data.keys().hasOnly(['seguidor', 'seguido', 'criadoEm'])
+        && request.resource.data.seguidor == request.auth.uid
+        && request.resource.data.seguido is string
+        && request.resource.data.seguido != request.auth.uid
+        && request.resource.data.seguido.size() >= 6 && request.resource.data.seguido.size() <= 128
+        && id == request.auth.uid + '__' + request.resource.data.seguido
+        && exists(/databases/$(database)/documents/perfisPublicos/$(request.resource.data.seguido))
+        && request.resource.data.criadoEm == request.time;
+      allow update: if false;
+      allow delete: if (logado() && resource.data.seguidor == request.auth.uid) || admin();
     }
 
     // Perfil publico: so apelido e foto, para aparecer no forum. O e-mail e o resto continuam privados.

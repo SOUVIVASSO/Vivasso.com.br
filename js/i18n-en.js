@@ -4,6 +4,11 @@
 (function () {
   "use strict";
   var D = {
+    // seguir
+    "Seguir": "Follow", "Seguindo": "Following", "Deixar de seguir": "Unfollow", "Seguir esta pessoa": "Follow this person",
+    "← Voltar ao feed": "← Back to the feed", "Não encontramos essa pessoa.": "We couldn't find this person.", "Este é o seu perfil": "This is your profile",
+    "Ainda não publicou nada": "Hasn't posted anything yet", "Quando essa pessoa publicar, os posts aparecem aqui.": "When this person posts, the posts will show up here.",
+    "seguidores": "followers", "seguindo": "following",
     "Conte como foi, faça uma pergunta ou ajude outras pessoas com as dúvidas sobre os eventos.": "Tell us how it went, ask a question or help others with their questions about the events.",
     // feed unico (antigo forum)
     "No feed, conte o que achou dos eventos, faça perguntas ou ajude outras pessoas com as dúvidas sobre os eventos. Tudo fica aberto para quem curte a cidade.": "In the feed, tell us what you thought of the events, ask questions or help others with their questions about the events. Everything is open to people who love the city.",

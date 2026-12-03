@@ -426,10 +426,11 @@ async function apagarConta(opc) {
   opc = opc || {};
   if (!usuario || (!opc.confirmado && !confirm('Apagar sua conta? Seus "eu vou" e seus comentários serão apagados e isso não tem volta.'))) return false;
   try {
-    for (const col of ['vou', 'fui', 'comentarios', 'topicos']) {
+    for (const col of ['vou', 'fui', 'comentarios', 'topicos', 'posts']) {
       const s = await getDocs(query(collection(db, col), where('uid', '==', usuario.uid)));
       for (const d of s.docs) await deleteDoc(d.ref);
     }
+    try { const sg = await getDocs(query(collection(db, 'seguindo'), where('seguidor', '==', usuario.uid))); for (const d of sg.docs) await deleteDoc(d.ref); } catch (e) {}
     try { const ns = await getDocs(collection(db, 'usuarios', usuario.uid, 'notificacoes')); for (const d of ns.docs) await deleteDoc(d.ref); } catch (e) {}
     try { await deleteDoc(doc(db, 'gostos', usuario.uid)); } catch (e) {}
     try { await deleteDoc(doc(db, 'perfisPublicos', usuario.uid)); } catch (e) {}
