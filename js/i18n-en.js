@@ -126,7 +126,7 @@
     "O Circuito das Estações levou o Soul Experience ao Iguatemi Bosque, em Fortaleza, das 6h às 9h30. Foram cinco estações de movimento, cada uma com um momento LoveNuts.": "Circuito das Estações brought Soul Experience to Iguatemi Bosque, in Fortaleza, from 6am to 9:30am. There were five movement stations, each with a LoveNuts moment.",
     "No fechamento, todo mundo se encontrou numa atividade surpresa, com premiação especial.": "To close, everyone met for a surprise activity with a special prize.",
     "Quer saber da próxima edição?": "Want to hear about the next edition?", "Acompanhe no Instagram @souvivasso": "Follow us on Instagram @souvivasso", "Baixar foto": "Download photo",
-    "O que está rolando": "What's happening", "na cidade": "in the city",
+    "O que está rolando": "What's happening", "Outros eventos que estão rolando": "Other events happening", "na cidade": "in the city",
     "Corridas, aulas, feiras e experiências de bem-estar em Fortaleza, num só lugar. Veja o resumo do mês e entre no calendário para ver tudo.": "Runs, classes, markets and wellness experiences in Fortaleza, all in one place. See the month summary and open the calendar to see everything.",
     "Rolando em Fortaleza": "Happening in Fortaleza", "Hoje": "Today", "Amanhã": "Tomorrow", "Fim de semana": "Weekend", "Próximos": "Upcoming",
     "Destaques do mês": "This month's highlights", "Ver no calendário": "See on the calendar", "Na comunidade": "In the community",
