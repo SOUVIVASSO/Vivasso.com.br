@@ -369,8 +369,8 @@
       EV.filter(function (e) { return !e.h && !sem(e) && futuro(e); }).sort(porData).forEach(function (e) { if (dest.length < 4) dest.push(e); });
     }
     dest = dest.slice(0, 4);
-    var comFoto = dest.filter(function (e) { return e.f; });
-    if (comFoto.length) dest = comFoto.slice(0, 1).concat(dest.filter(function (e) { return e !== comFoto[0]; }));
+    // fica na ordem das datas (o que acaba antes vem primeiro)
+    dest.sort(function (a, b) { var r = porData(a, b); return r || (dataFim(a) < dataFim(b) ? -1 : dataFim(a) > dataFim(b) ? 1 : 0); });
     var dh = '';
     if (dest.length) {
       dh = '<div class="ch-bloco"><div class="ch-dest">' + dest.map(function (e, i) {
