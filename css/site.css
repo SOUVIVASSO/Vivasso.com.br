@@ -2501,3 +2501,9 @@ p{text-wrap:pretty}
 .spotify-btn:hover{background:#1f1f1f}
 .sp-ico{flex:none}
 .sp-acoes{gap:30px}
+
+/* depoimentos: folga em volta dos cartoes para a sombra nao ser cortada */
+.depo-trilho{padding:34px 44px 74px;margin:-28px -44px -58px;scroll-padding-left:44px}
+.depo-trilho::after{content:"";flex:0 0 26px}
+.depo-trilho .depo-card{box-shadow:0 12px 30px rgba(22,19,31,.10)}
+@media (max-width:640px){.depo-trilho{padding:30px 36px 60px;margin:-24px -36px -46px;scroll-padding-left:36px}}
