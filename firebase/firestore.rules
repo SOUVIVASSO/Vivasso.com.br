@@ -90,6 +90,22 @@ service cloud.firestore {
       allow delete: if (logado() && resource.data.uid == request.auth.uid) || admin();
     }
 
+    // Curtidas dos comentarios (o coracao de cada comentario): um documento por pessoa e comentario.
+    match /curtidasComentario/{id} {
+      allow read: if true;
+      allow create: if logado()
+        && exists(perfil())
+        && !bloqueado()
+        && request.resource.data.keys().hasOnly(['comentarioId', 'eventoId', 'uid', 'criadoEm'])
+        && request.resource.data.comentarioId is string && request.resource.data.comentarioId.size() <= 40
+        && eventoValido(request.resource.data.eventoId)
+        && request.resource.data.uid == request.auth.uid
+        && id == request.resource.data.comentarioId + '__' + request.auth.uid
+        && request.resource.data.criadoEm == request.time;
+      allow update: if false;
+      allow delete: if (logado() && resource.data.uid == request.auth.uid) || admin();
+    }
+
     // Seguir: um documento por par (quem segue + quem e seguida). Qualquer pessoa pode contar,
     // so quem segue cria e desfaz (e a administracao pode apagar).
     match /seguindo/{id} {
@@ -171,13 +187,17 @@ service cloud.firestore {
       allow create: if logado()
         && exists(perfil())
         && !bloqueado()
-        && request.resource.data.keys().hasOnly(['eventoId', 'uid', 'apelido', 'texto', 'criadoEm'])
+        && request.resource.data.keys().hasOnly(['eventoId', 'uid', 'apelido', 'texto', 'criadoEm', 'respondeA'])
         && eventoValido(request.resource.data.eventoId)
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.apelido == get(perfil()).data.apelido
         && request.resource.data.texto is string
         && request.resource.data.texto.size() >= 1
         && request.resource.data.texto.size() <= 500
+        && (!('respondeA' in request.resource.data)
+            || (request.resource.data.respondeA is string && request.resource.data.respondeA.size() <= 40
+                && exists(/databases/$(database)/documents/comentarios/$(request.resource.data.respondeA))
+                && get(/databases/$(database)/documents/comentarios/$(request.resource.data.respondeA)).data.eventoId == request.resource.data.eventoId))
         && request.resource.data.criadoEm == request.time
         && getAfter(perfil()).data.ultimoComentario == request.time
         && get(perfil()).data.get('ultimoComentario', timestamp.value(0)) < request.time - duration.value(20, 's');

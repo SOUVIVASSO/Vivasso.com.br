@@ -561,6 +561,34 @@ function aviso(msg) {
   clearTimeout(aviso._t); aviso._t = setTimeout(() => t.classList.remove('on'), 2200);
 }
 
+// ---- comentarios no estilo do Instagram: foto, nome, tempo, curtir, responder
+const fotosCom = {};
+const CORES_COM = ['#1079aa', '#8e74c8', '#d281aa', '#e59a10', '#2f9e7e'];
+async function carregaFotosCom(uids) {
+  const novos = [...new Set(uids)].filter(u => u && !(u in fotosCom));
+  await Promise.all(novos.map(async u => { try { const sn = await getDoc(doc(db, 'perfisPublicos', u)); fotosCom[u] = sn.exists() ? (sn.data().foto || '') : ''; } catch (e) { fotosCom[u] = ''; } }));
+}
+function avatarCom(nome, uid, pequeno) {
+  const n = (nome || '?').trim(); let h = 0; for (const ch of (uid || n)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const a = el('span', { class: 'com-av' + (pequeno ? ' p' : ''), 'aria-hidden': 'true' });
+  a.style.background = CORES_COM[h % CORES_COM.length];
+  const f = fotosCom[uid];
+  if (f) { const i = document.createElement('img'); i.src = f; i.alt = ''; i.referrerPolicy = 'no-referrer'; a.appendChild(i); } else a.textContent = n.charAt(0).toUpperCase();
+  return a;
+}
+function haCom(ts) {
+  if (!ts || !ts.seconds) return 'agora';
+  const sg = Math.max(0, Date.now() / 1000 - ts.seconds);
+  if (sg < 60) return 'agora';
+  if (sg < 3600) return 'há ' + Math.round(sg / 60) + ' min';
+  if (sg < 86400) return 'há ' + Math.round(sg / 3600) + ' h';
+  if (sg < 86400 * 7) { const d = Math.round(sg / 86400); return 'há ' + d + (d === 1 ? ' dia' : ' dias'); }
+  if (sg < 86400 * 30) return 'há ' + Math.round(sg / 604800) + ' sem';
+  return new Date(ts.seconds * 1000).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
+}
+const CORACAO_PEQ = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.2l7.8-7.7 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>';
+document.addEventListener('click', () => document.querySelectorAll('.com-menu').forEach(m => { m.hidden = true; }));
+
 function hidrata(card) {
   if (!card || card.dataset.com === '1') return;
   const evento = card.getAttribute('data-evento');
@@ -710,32 +738,79 @@ function hidrata(card) {
     }));
   }
 
-  // ---- comentarios: ja aparecem; mostra os 3 mais recentes e deixa abrir todos
-  let todos = false;
+  // ---- comentarios: ja aparecem (os 3 mais recentes) com foto, curtir, responder e menu
+  let todos = false, respondendo = null;
+  const avisoResp = el('div', { class: 'com-resp-aviso', hidden: '' });
+  form.insertBefore(avisoResp, ta);
+  function paraResposta(pai, nome) {
+    respondendo = { id: pai, nome };
+    avisoResp.textContent = '';
+    avisoResp.appendChild(document.createTextNode('Respondendo a ' + nome + ' · '));
+    avisoResp.appendChild(el('button', { class: 'com-link', type: 'button', texto: 'cancelar', onclick: () => { respondendo = null; avisoResp.setAttribute('hidden', ''); ta.placeholder = placeholder; } }));
+    avisoResp.removeAttribute('hidden');
+    ta.placeholder = 'Escreva sua resposta';
+    if (!ta.value.trim()) ta.value = '@' + nome + ' ';
+    ta.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    setTimeout(() => { ta.focus({ preventScroll: true }); ta.setSelectionRange(ta.value.length, ta.value.length); }, 350);
+  }
   async function desenhaLista() {
-    let docs = [];
+    let docs = [], likes = [];
     try {
-      const s = await getDocs(query(collection(db, 'comentarios'), where('eventoId', '==', evento), limit(100)));
-      docs = s.docs.map(d => ({ id: d.id, ...d.data() }));
+      const [s1, s2] = await Promise.all([
+        getDocs(query(collection(db, 'comentarios'), where('eventoId', '==', evento), limit(200))),
+        getDocs(query(collection(db, 'curtidasComentario'), where('eventoId', '==', evento), limit(1000))).catch(() => ({ docs: [] }))
+      ]);
+      docs = s1.docs.map(d => ({ id: d.id, ...d.data() })); likes = s2.docs.map(d => d.data());
     } catch (e) { return; }
-    docs.sort((a, b) => ((b.criadoEm && b.criadoEm.seconds) || 0) - ((a.criadoEm && a.criadoEm.seconds) || 0));
+    await carregaFotosCom(docs.map(d => d.uid));
+    const cont = {}, meus = new Set();
+    likes.forEach(l => { cont[l.comentarioId] = (cont[l.comentarioId] || 0) + 1; if (usuario && l.uid === usuario.uid) meus.add(l.comentarioId); });
+    const ids = new Set(docs.map(d => d.id)), filhas = {}, raiz = [];
+    docs.forEach(d => { if (d.respondeA && ids.has(d.respondeA)) (filhas[d.respondeA] = filhas[d.respondeA] || []).push(d); else raiz.push(d); });
+    const seg = t => (t && t.seconds) || 0;
+    raiz.sort((a, b) => seg(b.criadoEm) - seg(a.criadoEm));
+    Object.values(filhas).forEach(l => l.sort((a, b) => seg(a.criadoEm) - seg(b.criadoEm)));
     C.n.textContent = docs.length ? String(docs.length) : '';
-    lista.textContent = '';
-    if (docs.length > 3 && !todos) {
-      lista.appendChild(el('button', { class: 'com-link com-todos', type: 'button', texto: 'Ver todos os ' + docs.length + ' comentários', onclick: () => { todos = true; desenhaLista(); } }));
-    }
-    (todos ? docs : docs.slice(0, 3)).forEach(c => {
+
+    const linha = (c, resposta) => {
       const meu = usuario && c.uid === usuario.uid;
-      const acao = meu
-        ? el('button', { class: 'com-link', type: 'button', texto: 'Apagar', onclick: async () => { if (!confirm('Apagar este comentário?')) return; try { await deleteDoc(doc(db, 'comentarios', c.id)); desenhaLista(); } catch (e) { alert(msgErro(e)); } } })
-        : el('button', { class: 'com-link', type: 'button', texto: 'Denunciar', onclick: async () => {
+      const nL = cont[c.id] || 0, curtiu = meus.has(c.id);
+      const meta = el('div', { class: 'com-item-meta' }, el('span', { texto: haCom(c.criadoEm) }));
+      if (nL) meta.appendChild(el('span', { class: 'com-curtidas', texto: nL === 1 ? '1 curtida' : nL + ' curtidas' }));
+      meta.appendChild(el('button', { class: 'com-resp', type: 'button', texto: 'Responder', onclick: () => paraResposta(resposta ? c.respondeA : c.id, c.apelido || 'Alguém') }));
+      const menu = el('div', { class: 'com-menu', hidden: '' });
+      const mb = el('button', { class: 'com-mais', type: 'button', 'aria-label': 'Mais opções', texto: '···' });
+      mb.addEventListener('click', ev => { ev.stopPropagation(); const abre = menu.hasAttribute('hidden'); document.querySelectorAll('.com-menu').forEach(m => { m.hidden = true; }); if (abre) menu.removeAttribute('hidden'); });
+      menu.appendChild(meu
+        ? el('button', { type: 'button', texto: 'Apagar', onclick: async () => { menu.hidden = true; if (!confirm('Apagar este comentário?')) return; try { await deleteDoc(doc(db, 'comentarios', c.id)); desenhaLista(); } catch (e) { alert(msgErro(e)); } } })
+        : el('button', { type: 'button', texto: 'Denunciar', onclick: async () => {
+            menu.hidden = true;
             if (!usuario || !perfil) return abreModal(usuario ? 'perfil' : 'entrar');
             try { await addDoc(collection(db, 'denuncias'), { comentarioId: c.id, uid: usuario.uid, motivo: '', criadoEm: serverTimestamp() }); alert('Obrigado. A equipe da Vivasso vai olhar.'); } catch (e) { alert(msgErro(e)); }
-          } });
-      lista.appendChild(el('div', { class: 'com-item' },
-        el('p', { class: 'com-item-texto' }, el('strong', { texto: c.apelido || 'Alguém' }), ' ' + (c.texto || '')),
-        el('div', { class: 'com-item-meta' }, el('small', { texto: quando(c.criadoEm) }), acao)));
-    });
+          } }));
+      meta.append(mb, menu);
+      const cor = el('button', { class: 'com-c-curtir' + (curtiu ? ' on' : ''), type: 'button', 'aria-label': curtiu ? 'Descurtir comentário' : 'Curtir comentário', title: curtiu ? 'Descurtir' : 'Curtir' });
+      cor.innerHTML = CORACAO_PEQ; if (curtiu) cor.firstChild.setAttribute('fill', 'currentColor');
+      cor.addEventListener('click', () => gate(async () => {
+        const ref = doc(db, 'curtidasComentario', c.id + '__' + usuario.uid);
+        cor.disabled = true;
+        try {
+          if (curtiu) await deleteDoc(ref);
+          else await setDoc(ref, { comentarioId: c.id, eventoId: evento, uid: usuario.uid, criadoEm: serverTimestamp() });
+          await desenhaLista();
+        } catch (e) { cor.disabled = false; alert(msgErro(e)); }
+      }));
+      return el('div', { class: 'com-item' + (resposta ? ' resp' : '') },
+        avatarCom(c.apelido, c.uid, resposta),
+        el('div', { class: 'com-corpo' }, el('p', { class: 'com-item-texto' }, el('strong', { texto: c.apelido || 'Alguém' }), ' ' + (c.texto || '')), meta),
+        cor);
+    };
+
+    lista.textContent = '';
+    if (raiz.length > 3 && !todos) {
+      lista.appendChild(el('button', { class: 'com-link com-todos', type: 'button', texto: 'Ver todos os ' + raiz.length + ' comentários', onclick: () => { todos = true; desenhaLista(); } }));
+    }
+    (todos ? raiz : raiz.slice(0, 3)).forEach(c => { lista.appendChild(linha(c, false)); (filhas[c.id] || []).forEach(r => lista.appendChild(linha(r, true))); });
   }
 
   enviar.addEventListener('click', () => {
@@ -746,9 +821,12 @@ function hidrata(card) {
       try {
         const b = writeBatch(db);
         b.update(doc(db, 'usuarios', usuario.uid), { apelido: perfil.apelido, ultimoComentario: serverTimestamp() });
-        b.set(doc(collection(db, 'comentarios')), { eventoId: evento, uid: usuario.uid, apelido: perfil.apelido, texto, criadoEm: serverTimestamp() });
+        const dados = { eventoId: evento, uid: usuario.uid, apelido: perfil.apelido, texto, criadoEm: serverTimestamp() };
+        if (respondendo) dados.respondeA = respondendo.id;
+        b.set(doc(collection(db, 'comentarios')), dados);
         await b.commit();
-        ta.value = ''; await desenhaLista();
+        ta.value = ''; respondendo = null; avisoResp.setAttribute('hidden', ''); ta.placeholder = placeholder;
+        await desenhaLista();
       } catch (e) { erro.textContent = msgErro(e); }
       enviar.disabled = false;
     });

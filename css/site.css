@@ -2281,3 +2281,31 @@ body:not(.inner) .site-footer{padding-top:150px}
 .com-enviar{margin-left:auto}
 @media (max-width:600px){.ico,.ev-ico{padding:7px}.com-esq,.com-dir{gap:0}}
 @media (max-width:600px){.com-form textarea{min-height:132px}}
+
+/* COMENTARIOS no estilo do Instagram: foto, nome, tempo, curtir, responder e menu */
+.com-lista{margin:6px 4px 0}
+.com-item{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-top:0}
+.com-item.resp{margin-left:50px;padding-top:6px}
+.com-av{flex:none;width:42px;height:42px;border-radius:50%;color:#fff;font-weight:700;font-size:17px;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:0 0 0 2px #fff,0 0 0 3.5px #e7dff5}
+.com-av.p{width:30px;height:30px;font-size:13px;box-shadow:0 0 0 2px #fff,0 0 0 3px #e7dff5}
+.com-av img{width:100%;height:100%;object-fit:cover;display:block}
+.com-corpo{flex:1;min-width:0}
+.com-item-texto{margin:0;font-size:15.5px;line-height:1.4;white-space:pre-wrap;word-break:break-word}
+.com-item-texto strong{font-weight:700;margin-right:2px}
+.com-item-meta{position:relative;display:flex;align-items:center;flex-wrap:wrap;gap:4px 14px;margin-top:5px;font-size:13px;color:#7b7589}
+.com-curtidas{font-weight:600}
+.com-resp{font:inherit;font-size:13px;font-weight:600;color:#7b7589;background:none;border:0;padding:0;cursor:pointer}
+.com-resp:hover{color:var(--ink)}
+.com-mais{font:inherit;font-size:16px;line-height:1;letter-spacing:1px;color:#7b7589;background:none;border:0;border-radius:999px;padding:2px 8px;cursor:pointer}
+.com-mais:hover{background:#efeaf7;color:var(--ink)}
+.com-menu{position:absolute;left:0;top:100%;z-index:6;background:#fff;border:1px solid #e3dcef;border-radius:12px;box-shadow:0 10px 30px rgba(22,19,31,.15);padding:4px;margin-top:4px}
+.com-menu[hidden]{display:none}
+.com-menu button{display:block;width:100%;text-align:left;font:inherit;font-size:14px;color:var(--ink);background:none;border:0;padding:9px 16px;border-radius:8px;cursor:pointer;white-space:nowrap}
+.com-menu button:hover{background:#f3f0f8}
+.com-c-curtir{flex:none;background:none;border:0;padding:6px;margin-top:2px;color:#8a8398;border-radius:999px;cursor:pointer;line-height:0}
+.com-c-curtir:hover{background:#fdebee;color:#e0243b}
+.com-c-curtir.on{color:#e0243b}
+.com-c-curtir[disabled]{opacity:.6}
+.com-resp-aviso{font-size:13.5px;color:#6b6478;margin:0 6px 8px}
+.com-resp-aviso .com-link{font-size:13.5px}
+@media (max-width:600px){.com-item.resp{margin-left:34px}.com-av{width:38px;height:38px}}
