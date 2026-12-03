@@ -709,3 +709,14 @@
     if ((e.ctrlKey || e.metaKey) && (e.key === '+' || e.key === '-' || e.key === '=' || e.key === '0' || e.key === '_')) e.preventDefault();
   });
 })();
+
+// atalho "Cadastre-se" do topo da home: abre o mesmo cadastro do menu
+(function () {
+  var a = document.querySelector('[data-abre-entrar]');
+  if (!a) return;
+  a.addEventListener('click', function (e) {
+    var b = document.querySelector('#conta-nav .nav-entrar');
+    if (!b) return;
+    e.preventDefault(); b.click();
+  });
+})();
