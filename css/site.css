@@ -2426,3 +2426,14 @@ body:not(.inner) .site-footer{padding-top:150px}
 @media (max-width:760px){
   .ev,.cal-card{padding-top:18px}
 }
+
+/* celular: fotos do Soul na home como carrossel (espia a proxima foto, sem cortar a sombra, com bolinhas) */
+.sr-pontos{display:none}
+@media (max-width:640px){
+  .sr-fotos{margin:0 -36px 0;max-width:none;padding:26px 36px 38px;scroll-padding-left:36px;gap:14px}
+  .sr-foto{flex:0 0 138px;box-shadow:0 8px 18px rgba(0,0,0,.28)}
+  .sr-fotos{scrollbar-width:none}.sr-fotos::-webkit-scrollbar{display:none}
+  .sr-pontos{display:flex;justify-content:center;gap:7px;margin:0 0 44px}
+  .sr-pontos span{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.35);transition:background .2s}
+  .sr-pontos span.on{background:#fff}
+}

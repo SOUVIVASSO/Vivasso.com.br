@@ -675,3 +675,25 @@
     el.textContent = pre + t;
   });
 })();
+
+
+// home: bolinhas sob a faixa de fotos do Soul (so aparecem no celular), como no carrossel do Instagram
+(function () {
+  var faixa = document.querySelector('.sr-fotos');
+  if (!faixa) return;
+  var fotos = faixa.querySelectorAll('.sr-foto');
+  var pontos = document.createElement('div');
+  pontos.className = 'sr-pontos';
+  pontos.setAttribute('aria-hidden', 'true');
+  for (var i = 0; i < fotos.length; i++) pontos.appendChild(document.createElement('span'));
+  faixa.parentNode.insertBefore(pontos, faixa.nextSibling);
+  var bolas = pontos.children;
+  function atualiza() {
+    var f = fotos[0], passo = f.offsetWidth + 12;
+    var max = faixa.scrollWidth - faixa.clientWidth;
+    var n = max > 0 && faixa.scrollLeft >= max - 4 ? fotos.length - 1 : Math.round(faixa.scrollLeft / passo);
+    for (var k = 0; k < bolas.length; k++) bolas[k].className = k === n ? 'on' : '';
+  }
+  faixa.addEventListener('scroll', atualiza, { passive: true });
+  atualiza();
+})();
