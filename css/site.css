@@ -2560,3 +2560,8 @@ p,.ev-desc,.depo-card blockquote{text-wrap:pretty}
 .sel-menu li[data-v]::before{margin-right:0!important;flex:none}
 .sel-menu li[data-v]{gap:9px}
 .sel-menu li[data-v]::after{margin-left:auto}
+
+/* Evento sem foto: nada no lugar da foto (a data vai no texto) */
+.ev.sem-foto{grid-template-columns:1fr auto}
+.ev.sem-foto>.ev-date{display:none}
+@media (max-width:760px){.ev.sem-foto{grid-template-columns:1fr}}

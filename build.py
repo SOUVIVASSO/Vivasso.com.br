@@ -916,6 +916,13 @@ def cartao_agenda(e):
         y, m, d = (int(x) for x in e["date"].split("-"))
         bloco = f'<div class="ev-date cat-{cat}"><b>{d}</b><small>{MESES[m - 1][:3]}</small></div>'
         quando = e.get("time", "")
+        if not e.get("image"):
+            fim = e.get("end", "")
+            dia = f"{d} de {MESES[m - 1][:3]}"
+            if fim and fim != e["date"]:
+                y2, m2, d2 = (int(x) for x in fim.split("-"))
+                dia = f"{d} de {MESES[m - 1][:3]} a {d2} de {MESES[m2 - 1][:3]}"
+            quando = f"{dia} · {quando}" if quando else dia
     preco = e.get("price", "")
     gratis = "1" if preco.lower().startswith("gr") else "0"
     meta = []
@@ -936,7 +943,8 @@ def cartao_agenda(e):
     classe_preco = " free" if gratis == "1" else (" esgotado" if preco.lower().startswith("esgot") else "")
     pill = f'<span class="ev-price{classe_preco}">{esc(preco)}</span>' if preco else ""
     destaque = "1" if str(e.get("destaque", "")).lower() in ("sim", "true", "1") else "0"
-    return f"""        <article class="ev" data-id="{esc(e['id'])}" data-destaque="{destaque}" data-cat="{cat}" data-bairro="{esc(e.get('bairro', ''))}" data-date="{e.get('date', '')}" data-end="{e.get('end', '')}" data-days="{esc(e.get('days', ''))}" data-free="{gratis}">
+    sem_foto = "" if e.get("image") else " sem-foto"
+    return f"""        <article class="ev{sem_foto}" data-id="{esc(e['id'])}" data-destaque="{destaque}" data-cat="{cat}" data-bairro="{esc(e.get('bairro', ''))}" data-date="{e.get('date', '')}" data-end="{e.get('end', '')}" data-days="{esc(e.get('days', ''))}" data-free="{gratis}">
           {bloco}
           <div class="ev-body">
             {foto}
