@@ -2437,3 +2437,4 @@ body:not(.inner) .site-footer{padding-top:150px}
   .sr-pontos span{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.35);transition:background .2s}
   .sr-pontos span.on{background:#fff}
 }
+html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}

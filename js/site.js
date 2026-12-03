@@ -697,3 +697,15 @@
   faixa.addEventListener('scroll', atualiza, { passive: true });
   atualiza();
 })();
+
+// sem zoom: nem com os dedos (celular) nem com Ctrl + rolagem ou Ctrl + / - (computador)
+(function () {
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (n) {
+    document.addEventListener(n, function (e) { e.preventDefault(); });
+  });
+  document.addEventListener('wheel', function (e) { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+  document.addEventListener('touchmove', function (e) { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
+  document.addEventListener('keydown', function (e) {
+    if ((e.ctrlKey || e.metaKey) && (e.key === '+' || e.key === '-' || e.key === '=' || e.key === '0' || e.key === '_')) e.preventDefault();
+  });
+})();

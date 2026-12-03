@@ -209,7 +209,7 @@ def pagina(titulo, descricao, corpo, caminho, home=False, extra_head="", body_cl
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>{esc(titulo_completo)}</title>
 <meta name="description" content="{esc(descricao)}">
 <link rel="canonical" href="{url}">
