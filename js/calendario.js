@@ -167,10 +167,10 @@
     var preco = e.p && !passou ? '<span class="ev-price' + cls + '">' + esc(e.p) + '</span>' : '';
     var rec = ehRec(e);
     return '<article class="cal-card c-' + esc(e.c) + (rec ? ' rec' : '') + '"' + (e.i ? ' data-evento="' + esc(e.i) + '"' : '') + (e.s ? ' data-serie="' + esc(e.s) + '"' : '') + ((e.w && e.w.length) ? '' : ' data-fim="' + esc(e.e || e.d || '') + '"') + '><div class="cal-card-corpo">' + fotoHtml(e) +
-      (rec ? '<span class="tag tag-rec">★ Recomendado para você</span> ' : '') + '<span class="tag cat-' + esc(e.c) + '">' + esc(CATN[e.c] || e.c) + '</span>' + (!(e.w && e.w.length) && (e.e || e.d) < HJ ? ' <span class="tag tag-passou">Já aconteceu</span>' : '') +
+      (rec ? '<span class="tag tag-rec">★ Recomendado para você</span> ' : '') + '<span class="tag cat-' + esc(e.c) + '">' + esc(CATN[e.c] || e.c) + '</span>' + preco + (!(e.w && e.w.length) && (e.e || e.d) < HJ ? ' <span class="tag tag-passou">Já aconteceu</span>' : '') +
       '<h3>' + esc(e.t) + '</h3>' + (meta ? '<ul class="cal-meta">' + meta + '</ul>' : '') +
       (e.n ? '<p class="cal-nota">' + linkify(esc(e.n)) + '</p>' : '') + acoes(e) + maisInfo(e) + '</div>' +
-      '<div class="cal-card-lado">' + preco + link + '</div></article>';
+      '<div class="cal-card-lado">' + link + '</div></article>';
   }
 
   // cartoes da lista (feitos no build): acrescenta as acoes e as informacoes extras

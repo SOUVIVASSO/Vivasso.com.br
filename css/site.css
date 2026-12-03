@@ -2419,3 +2419,10 @@ body:not(.inner) .site-footer{padding-top:150px}
 .soul[data-ed="1"] .ed-logo-1{display:block}
 .soul[data-ed="2"] .ed-logo-2{display:block;width:calc(var(--L)*.8)}
 @media (max-width:640px){.ed-logo{width:calc(var(--L)*1.05)}.soul[data-ed="2"] .ed-logo-2{width:calc(var(--L)*.9)}.soul-logo-h2{gap:14px}}
+
+/* preco junto da categoria, na mesma linha */
+.ev .ev-tags{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ev-tags .ev-price,.cal-card-corpo>.ev-price{position:static!important;margin:0 0 0 2px;padding:4px 12px;font-size:13px;vertical-align:middle}
+@media (max-width:760px){
+  .ev,.cal-card{padding-top:18px}
+}

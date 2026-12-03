@@ -940,13 +940,12 @@ def cartao_agenda(e):
           {bloco}
           <div class="ev-body">
             {foto}
-            <div class="ev-tags"><span class="tag cat-{cat}">{esc(CAT_NOME.get(cat, cat))}</span>{exemplo}</div>
+            <div class="ev-tags"><span class="tag cat-{cat}">{esc(CAT_NOME.get(cat, cat))}</span>{pill}{exemplo}</div>
             <h3>{esc(e['title'])}</h3>
             {meta_html}
             {nota}
           </div>
           <div class="ev-side">
-            {pill}
             {botao}
           </div>
         </article>"""
