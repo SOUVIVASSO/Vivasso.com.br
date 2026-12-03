@@ -2543,3 +2543,20 @@ p,.ev-desc,.depo-card blockquote{text-wrap:pretty}
 .cal-legenda li{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;text-wrap:balance}
 .cal-legenda i{width:12px;height:12px;border-radius:50%;background:var(--cc);flex:none}
 @media (max-width:640px){.cal-legenda{gap:8px 16px}.cal-legenda li{font-size:13px}}
+
+/* Filtro de categoria: bolinha com a cor de cada categoria antes do nome */
+.chip[data-filter="movimento"],.chip[data-filter="mente"],.chip[data-filter="comer-bem"],.chip[data-filter="passeios"],.chip[data-filter="encontros"],
+#f-cat ~ .sel-menu li,.sel-btn[aria-label="Categoria"] .sel-val{--bol:transparent}
+.chip[data-filter="movimento"]{--bol:#1079aa}.chip[data-filter="mente"]{--bol:#8e74c8}.chip[data-filter="comer-bem"]{--bol:#d2761f}.chip[data-filter="passeios"]{--bol:#2c9a78}.chip[data-filter="encontros"]{--bol:#d0558f}
+.chip[data-filter]:not([data-filter="todos"])::before,
+.sel-menu li[data-v="movimento"]::before,.sel-menu li[data-v="mente"]::before,.sel-menu li[data-v="comer-bem"]::before,.sel-menu li[data-v="passeios"]::before,.sel-menu li[data-v="encontros"]::before,
+.sel-btn[data-v="movimento"] .sel-val::before,.sel-btn[data-v="mente"] .sel-val::before,.sel-btn[data-v="comer-bem"] .sel-val::before,.sel-btn[data-v="passeios"] .sel-val::before,.sel-btn[data-v="encontros"] .sel-val::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--bol);margin-right:8px;vertical-align:baseline}
+.sel-menu li[data-v="movimento"],.sel-btn[data-v="movimento"] .sel-val{--bol:#1079aa}
+.sel-menu li[data-v="mente"],.sel-btn[data-v="mente"] .sel-val{--bol:#8e74c8}
+.sel-menu li[data-v="comer-bem"],.sel-btn[data-v="comer-bem"] .sel-val{--bol:#d2761f}
+.sel-menu li[data-v="passeios"],.sel-btn[data-v="passeios"] .sel-val{--bol:#2c9a78}
+.sel-menu li[data-v="encontros"],.sel-btn[data-v="encontros"] .sel-val{--bol:#d0558f}
+.sel-menu li[data-v]{justify-content:flex-start!important;text-align:left!important}
+.sel-menu li[data-v]::before{margin-right:0!important;flex:none}
+.sel-menu li[data-v]{gap:9px}
+.sel-menu li[data-v]::after{margin-left:auto}

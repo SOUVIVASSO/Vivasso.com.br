@@ -31,10 +31,31 @@
   var filtro = 'todos';
   var LIM = ymd(new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + 90));
 
+  // filtros do painel (Gratis, Em destaque, Bairro, Quando): valem tambem para o calendario
+  function passaPainel(e, s) {
+    var g = document.getElementById('f-gratis'), dt = document.getElementById('f-destaque'), b = document.getElementById('f-bairro'), q = document.getElementById('f-quando');
+    if (g && g.checked && !/^gr/i.test(e.p || '')) return false;
+    if (dt && dt.checked && !e.h) return false;
+    if (b && b.value && e.b !== b.value) return false;
+    var v = q ? q.value : '';
+    if (!v) return true;
+    var dow = hoje.getDay();
+    var mais = function (n) { return ymd(new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + n)); };
+    if (v === 'hoje') return s === HJ;
+    if (v === 'amanha') return s === mais(1);
+    if (v === 'fimsemana') { var ini = (dow === 0 || dow >= 5) ? HJ : mais(5 - dow), fim = mais((7 - dow) % 7); return s >= ini && s <= fim; }
+    if (v === 'semana') return s >= HJ && s <= mais(7);
+    if (v === 'mes') return s >= HJ && s <= mais(30);
+    if (v === 'proximos') return s >= HJ;
+    if (v === 'passados') return s < HJ;
+    return true;
+  }
+
   function noDia(d, semFiltro) {
     var s = ymd(d), w = d.getDay();
     return EV.filter(function (e) {
       if (!semFiltro && filtro !== 'todos' && e.c !== filtro) return false;
+      if (!semFiltro && !passaPainel(e, s)) return false;
       if (e.w && e.w.length) return s >= HJ && s <= LIM && e.w.indexOf(w) > -1;
       if (!e.d) return false;
       return s >= e.d && s <= (e.e || e.d);
@@ -344,6 +365,13 @@
       c.addEventListener('click', function () {
         setTimeout(function () { var on = document.querySelector('.chip.on'); filtro = on ? on.getAttribute('data-filter') : 'todos'; desenha(); }, 0);
       });
+    });
+    ['f-gratis', 'f-destaque', 'f-bairro', 'f-quando', 'f-limpar'].forEach(function (id) {
+      var el = document.getElementById(id); if (!el) return;
+      el.addEventListener(id === 'f-limpar' ? 'click' : 'change', function () { setTimeout(function () { modo = 'resto'; desenha(); }, 0); });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('#atalhos .atalho[data-q]'), function (b) {
+      b.addEventListener('click', function () { setTimeout(function () { modo = 'resto'; desenha(); }, 0); });
     });
     redesenha = desenha;
     desenha();

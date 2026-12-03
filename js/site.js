@@ -188,10 +188,7 @@
         else if (q === 'destaque') { if (destaque) destaque.checked = true; quando.value = 'proximos'; }
         else quando.value = q;
       }
-      var lista = document.querySelector('.cal-vistas [data-v="lista"]');
-      if (lista) lista.click();
       aplica();
-      var alvo = document.getElementById('lista-sec'); if (alvo && alvo.scrollIntoView) alvo.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   });
   // filtros novos: categoria (lista), contador no botao, limpar e ir para a lista quando algo e escolhido
@@ -212,7 +209,7 @@
     chips.forEach(function (c) { c.addEventListener('click', function () { selCat.value = c.dataset.filter; atualizaContador(); }); });
   }
   [bairro, quando, gratis, destaque].forEach(function (el) {
-    if (el) el.addEventListener('change', function () { atualizaContador(); vaiParaLista(); });
+    if (el) el.addEventListener('change', function () { atualizaContador(); });
   });
   if (limpar) limpar.addEventListener('click', function () {
     if (bairro) bairro.value = ''; if (quando) quando.value = ''; if (gratis) gratis.checked = false; if (destaque) destaque.checked = false;
@@ -238,7 +235,7 @@
     sel.classList.add('sel-nativo'); sel.tabIndex = -1; sel.setAttribute('aria-hidden', 'true');
     sel.parentNode.insertBefore(box, sel); box.appendChild(btn); box.appendChild(menu); box.appendChild(sel);
     function sync() {
-      var o = sel.options[sel.selectedIndex]; val.textContent = o ? o.text : '';
+      var o = sel.options[sel.selectedIndex]; val.textContent = o ? o.text : ''; btn.setAttribute('data-v', sel.value);
       Array.prototype.forEach.call(menu.children, function (li) { li.setAttribute('aria-selected', li.dataset.v === sel.value ? 'true' : 'false'); });
       box.classList.toggle('mudou', sel.selectedIndex > 0);
     }
