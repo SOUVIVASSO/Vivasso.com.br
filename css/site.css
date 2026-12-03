@@ -2446,3 +2446,23 @@ html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100
 }
 @media (max-width:640px){.sr-fotos{padding:34px 36px 46px}}
 @media (max-width:640px){.sr-fotos::after{content:"";flex:0 0 22px}}
+
+/* pagina do Soul: tudo centralizado */
+.soul-pagina .soul .wrap{text-align:center}
+.soul-pagina .soul-logo-h2{justify-content:center}
+.soul-pagina .soul-lead{margin-left:auto;margin-right:auto}
+.soul-pagina .soul-abas{justify-content:center}
+.soul-pagina .soul-aba{text-align:center;align-items:center}
+.soul-pagina .sp-topo{grid-template-columns:minmax(0,1fr)!important;justify-items:center;gap:26px}
+.soul-pagina .sp-arte{max-width:560px;width:100%}
+.soul-pagina .sp-topo-txt{max-width:680px}
+.soul-pagina .sp-texto{margin-left:auto;margin-right:auto}
+.soul-pagina .sp-acoes,.soul-pagina .soul-espera,.soul-pagina .sp-numeros{justify-content:center}
+.soul-pagina .soul-espera p{flex:1 1 100%}
+.soul-pagina .sp-bloco h4,.soul-pagina .sp-sub{text-align:center}
+.sp-pontos{display:none}
+@media (max-width:760px){
+  .sp-pontos{display:flex;justify-content:center;gap:5px;margin:14px 0 6px;flex-wrap:nowrap}
+  .sp-pontos span{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.3;flex:none;transition:opacity .2s}
+  .sp-pontos span.on{opacity:1}
+}

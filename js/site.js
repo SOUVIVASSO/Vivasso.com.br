@@ -504,6 +504,18 @@
     var urls = botoes.map(function (b) { return b.getAttribute('data-g'); });
     botoes.forEach(function (b, i) { b.addEventListener('click', function () { abre(urls, i); }); });
     var wrap = faixa.parentNode;
+    var pontos = document.createElement('div');
+    pontos.className = 'sp-pontos';
+    pontos.setAttribute('aria-hidden', 'true');
+    botoes.forEach(function () { pontos.appendChild(document.createElement('span')); });
+    wrap.parentNode.insertBefore(pontos, wrap.nextSibling);
+    var atualiza = function () {
+      var passo = botoes[0].offsetWidth + 12, max = faixa.scrollWidth - faixa.clientWidth;
+      var n = max > 0 && faixa.scrollLeft >= max - 4 ? botoes.length - 1 : Math.round(faixa.scrollLeft / passo);
+      for (var k = 0; k < pontos.children.length; k++) pontos.children[k].className = k === n ? 'on' : '';
+    };
+    faixa.addEventListener('scroll', atualiza, { passive: true });
+    atualiza();
     wrap.querySelector('.sp-ant').addEventListener('click', function () { faixa.scrollBy({ left: -faixa.clientWidth * 0.8, behavior: 'auto' }); });
     wrap.querySelector('.sp-prox').addEventListener('click', function () { faixa.scrollBy({ left: faixa.clientWidth * 0.8, behavior: 'auto' }); });
   });
