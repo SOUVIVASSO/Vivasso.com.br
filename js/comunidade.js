@@ -613,11 +613,15 @@ function hidrata(card) {
   if (ac) { Array.from(ac.children).forEach(a => dir.appendChild(a)); ac.remove(); }
   const resumo = el('p', { class: 'com-resumo', hidden: '' });
   const lista = el('div', { class: 'com-lista' });
-  const placeholder = passou ? 'Como foi? Conte para as outras pessoas ou deixe seu feedback.' : 'Deixe sua pergunta ou comentário. Vale a pena ir? Que roupa usar? Como chegar?';
-  const ta = el('textarea', { maxlength: '500', rows: '3', placeholder, 'aria-label': 'Seu comentário' });
+  const placeholder = passou ? 'Como foi? Deixe seu comentário' : 'Deixe sua pergunta ou comentário';
+  const ta = el('textarea', { maxlength: '500', rows: '1', placeholder, 'aria-label': 'Seu comentário' });
   const erro = el('p', { class: 'com-erro', role: 'alert' });
   const enviar = el('button', { class: 'com-btn com-enviar', type: 'button', texto: 'Enviar' });
+  enviar.hidden = true;
   const form = el('div', { class: 'com-form' }, ta, el('div', { class: 'com-form-linha' }, erro, enviar));
+  const mostraEnviar = () => { enviar.hidden = !ta.value.trim(); ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 78) + 'px'; };
+  ta.addEventListener('input', mostraEnviar);
+  ta.addEventListener('change', mostraEnviar);
   const bloco = el('div', { class: 'com' }, el('div', { class: 'com-barra' }, esq, dir), resumo, lista, form);
   card.appendChild(bloco);
 
@@ -825,7 +829,7 @@ function hidrata(card) {
         if (respondendo) dados.respondeA = respondendo.id;
         b.set(doc(collection(db, 'comentarios')), dados);
         await b.commit();
-        ta.value = ''; respondendo = null; avisoResp.setAttribute('hidden', ''); ta.placeholder = placeholder;
+        ta.value = ''; mostraEnviar(); respondendo = null; avisoResp.setAttribute('hidden', ''); ta.placeholder = placeholder;
         await desenhaLista();
       } catch (e) { erro.textContent = msgErro(e); }
       enviar.disabled = false;
