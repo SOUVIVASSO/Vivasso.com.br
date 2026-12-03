@@ -461,7 +461,7 @@ def html_soul_resumo():
         <h3>Marcas que já passaram pelo Soul Experience</h3>
         {html_soul_marcas()}
       </div>
-      <p class="sr-fim"><a class="pill" href="{FORM_ESPERA_SOUL}" target="_blank" rel="noopener">Entrar na lista de espera</a></p>
+      <p class="sr-fim"><a class="pill" href="{FORM_ESPERA_SOUL}" target="_blank" rel="noopener">Entrar na lista de espera da 3ª edição</a></p>
     </div>
   </section>"""
 
