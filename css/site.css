@@ -2524,3 +2524,7 @@ p,.ev-desc,.depo-card blockquote{text-wrap:pretty}
 .mm-grade a{font-size:12px;font-weight:600;color:#6b3fa0;text-decoration:none;overflow-wrap:anywhere;text-align:center;line-height:1.2}
 .mm-grade a:hover{text-decoration:underline}
 @media (max-width:640px){.mm-grade span{min-height:84px}.mm-grade span img{height:44px}.mm-grade a{font-size:10.5px}}
+
+.depo-pontos{display:flex;justify-content:center;gap:7px;margin:14px 0 6px}
+.depo-pontos span{width:7px;height:7px;border-radius:50%;background:rgba(0,0,0,.2);transition:background .2s}
+.depo-pontos span.on{background:#1b1428}

@@ -764,3 +764,32 @@
     if (e.key === 'ArrowRight') mostra(pos + 1);
   });
 })();
+
+
+// avaliacoes do Google: bolinhas embaixo mostram que da para passar para o lado
+(function () {
+  var car = document.querySelector('.depo-carrossel'), tr = car && car.querySelector('.depo-trilho');
+  if (!tr) return;
+  var cards = tr.querySelectorAll('.depo-card');
+  if (cards.length < 2) return;
+  var pontos = document.createElement('div');
+  pontos.className = 'depo-pontos'; pontos.setAttribute('aria-hidden', 'true');
+  for (var i = 0; i < cards.length; i++) pontos.appendChild(document.createElement('span'));
+  car.parentNode.insertBefore(pontos, car.nextSibling);
+  var bolas = pontos.children;
+  function atualiza() {
+    var max = tr.scrollWidth - tr.clientWidth;
+    pontos.style.display = max > 8 ? '' : 'none';
+    var n = 0, melhor = 1e9;
+    for (var k = 0; k < cards.length; k++) {
+      var d = Math.abs(cards[k].offsetLeft - tr.offsetLeft - tr.scrollLeft - parseFloat(getComputedStyle(tr).paddingLeft || 0));
+      if (d < melhor) { melhor = d; n = k; }
+    }
+    if (max > 0 && tr.scrollLeft >= max - 4) n = cards.length - 1;
+    for (var j = 0; j < bolas.length; j++) bolas[j].className = j === n ? 'on' : '';
+  }
+  tr.addEventListener('scroll', atualiza, { passive: true });
+  window.addEventListener('resize', atualiza);
+  window.addEventListener('load', atualiza);
+  atualiza();
+})();
