@@ -2411,3 +2411,11 @@ body:not(.inner) .site-footer{padding-top:150px}
   .cal-secao .wrap{padding-left:20px;padding-right:20px}
   .com-form textarea{font-size:15px;padding:12px 16px}
 }
+
+/* logo da edicao ao lado do logo principal */
+.soul-logo-h2{display:flex!important;align-items:center;gap:clamp(16px,3vw,40px);flex-wrap:nowrap}
+.soul-logo{flex:none}
+.ed-logo{display:none;flex:none;height:auto;width:calc(var(--L)*.95);max-width:none}
+.soul[data-ed="1"] .ed-logo-1{display:block}
+.soul[data-ed="2"] .ed-logo-2{display:block;width:calc(var(--L)*.8)}
+@media (max-width:640px){.ed-logo{width:calc(var(--L)*1.05)}.soul[data-ed="2"] .ed-logo-2{width:calc(var(--L)*.9)}.soul-logo-h2{gap:14px}}
