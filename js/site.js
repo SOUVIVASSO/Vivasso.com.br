@@ -482,7 +482,7 @@
       if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') vai(a.getAttribute('data-ed') === '1' ? '2' : '1', true);
     });
   });
-  vai(/edicao-1/.test(location.hash) ? '1' : '2');
+  vai(/edicao-2/.test(location.hash) ? '2' : '1');
 })();
 
 

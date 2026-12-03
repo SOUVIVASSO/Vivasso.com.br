@@ -461,7 +461,7 @@ def html_soul_resumo():
 
 def monta_soul():
     corpo = (ROOT / "templates" / "soul.html").read_text(encoding="utf-8")
-    return pagina("Soul Experience", "Soul Experience: um encontro de bem-estar que reúne movimento, marcas e pessoas. Veja as edições, as fotos e as marcas que já passaram por aqui.", corpo, "/soul/", extra_head="".join(f'<link rel="preload" as="image" href="/assets/soul/{a}">' for a in ("logo-soul-holo.webp", "logo-circuito.webp", "bg-circuito.webp", "foto-circuito.webp")), body_class="inner soul-pagina")
+    return pagina("Soul Experience", "Soul Experience: um encontro de bem-estar que reúne movimento, marcas e pessoas. Veja as edições, as fotos e as marcas que já passaram por aqui.", corpo, "/soul/", extra_head="".join(f'<link rel="preload" as="image" href="/assets/soul/{a}">' for a in ("logo-soul-perola.webp", "logo-perola.webp", "bg-perola.webp", "foto-perola.webp")), body_class="inner soul-pagina")
 
 
 def monta_sobre():
