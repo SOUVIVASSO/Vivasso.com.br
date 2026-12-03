@@ -547,9 +547,9 @@ const IC = {
   carimbo: icone('<circle cx="12" cy="9" r="6"/><path d="M8.5 14.5L7 21l5-3 5 3-1.5-6.5"/>'),
   sino: icone('<path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/>')
 };
-function botaoIcone(cls, svg, rotulo) {
+function botaoIcone(cls, svg, rotulo, texto) {
   const b = el('button', { class: 'ico ' + cls, type: 'button', 'aria-label': rotulo, title: rotulo });
-  b.innerHTML = svg;
+  b.innerHTML = svg + (texto ? '<span class="ico-t">' + texto + '</span>' : '');
   const n = el('span', { class: 'ico-n' });
   b.appendChild(n);
   return { b, n, rotulo: r => { b.setAttribute('aria-label', r); b.title = r; } };
@@ -601,10 +601,10 @@ function hidrata(card) {
   const gate = faz => { if (!usuario) return abreModal('entrar', faz); if (!perfil) return abreModal('perfil', faz); faz(); };
 
   // ---- barra de icones (esquerda: curtir, comentar, eu vou, compartilhar; direita: agenda, como chegar, percurso)
-  const L = botaoIcone('ico-curtir', IC.coracao, 'Curtir este evento');
-  const C = botaoIcone('ico-com', IC.balao, 'Comentar');
-  const V = botaoIcone('ico-vou', IC.vou, 'Eu vou');
-  const S = botaoIcone('ico-comp', IC.aviao, 'Compartilhar');
+  const L = botaoIcone('ico-curtir', IC.coracao, 'Curtir este evento', 'Curtir');
+  const C = botaoIcone('ico-com', IC.balao, 'Comentar', 'Comentar');
+  const V = botaoIcone('ico-vou', IC.vou, 'Eu vou', 'Eu vou');
+  const S = botaoIcone('ico-comp', IC.aviao, 'Compartilhar', 'Compartilhar');
   const esq = el('div', { class: 'com-esq' }, L.b, C.b);
   if (!passou) esq.appendChild(V.b);
   esq.appendChild(S.b);

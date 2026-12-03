@@ -146,7 +146,8 @@
   var I_PINO = ICO('<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>');
   var I_ROTA = ICO('<circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.5"/>');
   function icone(href, extra, svg, rotulo) {
-    return '<a class="ev-ico" href="' + esc(href) + '"' + extra + ' title="' + esc(rotulo) + '" aria-label="' + esc(rotulo) + '">' + svg + '</a>';
+    var curto = /agenda/i.test(rotulo) ? 'Agenda' : /chegar/i.test(rotulo) ? 'Como chegar' : 'Percurso';
+    return '<a class="ev-ico" href="' + esc(href) + '"' + extra + ' title="' + esc(rotulo) + '" aria-label="' + esc(rotulo) + '">' + svg + '<span class="ico-t">' + curto + '</span></a>';
   }
   function acoes(e) {
     var passou = !ehSemanal(e) && (e.e || e.d) < HJ;

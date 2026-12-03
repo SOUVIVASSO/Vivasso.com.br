@@ -2565,3 +2565,19 @@ p,.ev-desc,.depo-card blockquote{text-wrap:pretty}
 .ev.sem-foto{grid-template-columns:1fr auto}
 .ev.sem-foto>.ev-date{display:none}
 @media (max-width:760px){.ev.sem-foto{grid-template-columns:1fr}}
+
+/* Botoes do evento com palavra ao lado do icone */
+.ico .ico-t,.ev-ico .ico-t{font-size:14px;font-weight:600;white-space:nowrap}
+.com-esq,.com-dir{gap:4px}
+@media (max-width:600px){
+  .ico,.ev-ico{padding:6px 5px;gap:4px}
+  .ico .ico-t,.ev-ico .ico-t{font-size:12.5px}
+  .ico svg,.ev-ico svg{width:19px;height:19px}
+}
+@media (max-width:600px){
+  .com-esq .ico{flex-direction:column;gap:3px;padding:6px 2px;flex:1 1 0;min-width:0;position:relative}
+  .com-esq .ico .ico-t,.com-dir .ev-ico .ico-t{font-size:11.5px;font-weight:600}
+  .com-esq .ico .ico-n{position:absolute;top:2px;right:calc(50% - 22px);font-size:11px}
+  .com-dir .ev-ico{flex-direction:column;gap:3px;padding:6px 8px}
+  .com-dir{gap:6px}
+}

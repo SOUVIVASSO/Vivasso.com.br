@@ -187,7 +187,7 @@
   "Publicar pergunta": "Post question",
   "Nova pergunta": "New question",
   "Cancelar": "Cancel",
-  "Eu vou": "I'm going", "Perguntas e comentários": "Questions and comments", "Deixar um comentário": "Leave a comment", "Fechar": "Close", "Tenho interesse neste evento": "I'm interested in this event", "Interesse marcado ✓": "Interest marked ✓",
+  "Eu vou": "I'm going", "Curtir": "Like", "Comentar": "Comment", "Compartilhar": "Share", "Agenda": "Calendar", "Percurso": "Route", "Perguntas e comentários": "Questions and comments", "Deixar um comentário": "Leave a comment", "Fechar": "Close", "Tenho interesse neste evento": "I'm interested in this event", "Interesse marcado ✓": "Interest marked ✓",
     "Enviar": "Send", "Apagar": "Delete", "Seu comentário": "Your comment", "Ninguém comentou ainda. Seja a primeira pessoa.": "No comments yet. Be the first.",
     "Escreva aqui. Vale a pena ir? Que roupa usar? Alguém quer combinar?": "Write here. Is it worth going? What to wear? Anyone want to meet up?",
     "Como foi? Conte para as outras pessoas ou deixe seu feedback.": "How was it? Tell others or leave your feedback.",
