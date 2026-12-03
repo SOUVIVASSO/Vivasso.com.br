@@ -434,8 +434,14 @@ def html_soul_fotos():
     mix = [("f2", "e2-018", 2), ("f1", "e1-021", 1), ("f2", "e2-053", 2), ("f1", "e1-117", 1),
            ("f2", "e2-070", 2), ("f1", "e1-042", 1), ("f2", "e2-027", 2)]
     nome = {1: "Pérola Tropical", 2: "Circuito das Estações"}
-    reais = "".join(f'<a class="sr-foto" href="/soul/#edicao-{ed}" title="Ver a edição {nome[ed]}"><img src="/assets/soul/{p}/{a}-s.webp" alt="Foto do {nome[ed]}" loading="lazy"></a>' for p, a, ed in mix)
-    return f'<div class="wrap"><div class="sr-fotos" aria-label="Fotos das edições do Soul Experience">{reais}</div></div>'
+    reais = "".join(f'<button type="button" class="sr-foto" data-g="/assets/soul/{p}/{a}.webp" data-ed="{ed}" aria-label="Ampliar foto do {nome[ed]}"><img src="/assets/soul/{p}/{a}-s.webp" alt="Foto do {nome[ed]}" loading="lazy"></button>' for p, a, ed in mix)
+    lb = ('<div class="lb lb-home" id="lb-home" hidden role="dialog" aria-modal="true" aria-label="Foto ampliada">'
+          '<button class="lb-x" type="button" aria-label="Fechar">×</button>'
+          '<button class="lb-seta lb-a" type="button" aria-label="Foto anterior">‹</button>'
+          '<img id="lbh-img" alt="">'
+          '<button class="lb-seta lb-p" type="button" aria-label="Próxima foto">›</button>'
+          '<a class="lb-baixar" id="lbh-ver" href="/soul/">Ver todas as fotos desta edição</a></div>')
+    return f'<div class="wrap"><div class="sr-fotos" aria-label="Fotos das edições do Soul Experience">{reais}</div></div>{lb}'
 
 
 def html_soul_resumo():

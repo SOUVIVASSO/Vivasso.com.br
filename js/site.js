@@ -605,10 +605,15 @@
     }
     modal.querySelector('h3').textContent = (trilho.parentNode.getAttribute('data-titulo')) || 'Marcas participantes desta edição';
     var grade = modal.querySelector('.mm-grade'); grade.innerHTML = '';
-    trilho.querySelectorAll('span:not([aria-hidden])').forEach(function (s) {
-      var c = s.cloneNode(true);
-      if (alvo && s === alvo) c.className = 'mm-destaque';
-      grade.appendChild(c);
+    var raiz = trilho.closest('.sr-marcas, .soul-marcas, section') || document;
+    var fontes = raiz.querySelectorAll('.sp-marcas-trilho');
+    if (!fontes.length) fontes = [trilho];
+    Array.prototype.forEach.call(fontes, function (t) {
+      t.querySelectorAll('span:not([aria-hidden])').forEach(function (s) {
+        var c = document.createElement('span');
+        c.appendChild(s.querySelector('img').cloneNode(true));
+        grade.appendChild(c);
+      });
     });
     modal.hidden = false; document.body.style.overflow = 'hidden';
   }
@@ -730,5 +735,30 @@
     var b = document.querySelector('#conta-nav .nav-entrar');
     if (!b) return;
     e.preventDefault(); b.click();
+  });
+})();
+
+// home: foto do Soul abre grande, com o link para a edicao dentro dela
+(function () {
+  var lb = document.getElementById('lb-home');
+  if (!lb) return;
+  var img = document.getElementById('lbh-img'), ver = document.getElementById('lbh-ver');
+  var fotos = [].slice.call(document.querySelectorAll('.sr-foto')), pos = 0;
+  function mostra(n) {
+    pos = (n + fotos.length) % fotos.length;
+    img.src = fotos[pos].getAttribute('data-g');
+    ver.href = '/soul/#edicao-' + fotos[pos].getAttribute('data-ed');
+  }
+  function fecha() { lb.hidden = true; img.src = ''; document.body.style.overflow = ''; }
+  fotos.forEach(function (f, i) { f.addEventListener('click', function () { lb.hidden = false; document.body.style.overflow = 'hidden'; mostra(i); }); });
+  lb.querySelector('.lb-x').addEventListener('click', fecha);
+  lb.querySelector('.lb-a').addEventListener('click', function () { mostra(pos - 1); });
+  lb.querySelector('.lb-p').addEventListener('click', function () { mostra(pos + 1); });
+  lb.addEventListener('click', function (e) { if (e.target === lb) fecha(); });
+  document.addEventListener('keydown', function (e) {
+    if (lb.hidden) return;
+    if (e.key === 'Escape') fecha();
+    if (e.key === 'ArrowLeft') mostra(pos - 1);
+    if (e.key === 'ArrowRight') mostra(pos + 1);
   });
 })();
