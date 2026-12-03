@@ -2313,7 +2313,7 @@ body:not(.inner) .site-footer{padding-top:150px}
 /* SOUL na pagina inicial: resumo clean (o visual completo fica em /soul/) */
 @keyframes corre-inv{from{transform:translateX(-50%)}to{transform:translateX(0)}}
 .sp-marcas-linha.inversa .sp-marcas-trilho{animation-name:corre-inv}
-.sr{padding:190px 0 150px;background:linear-gradient(rgba(34,18,12,.4),rgba(34,18,12,.58)),url("/assets/soul/fundo-soul.webp") center/cover no-repeat;color:#fff;margin:-1px 0;position:relative;z-index:1;
+.sr{padding:190px 0 150px;background:radial-gradient(60% 55% at 12% 85%,#5e3434 0%,rgba(94,52,52,0) 100%),radial-gradient(55% 50% at 88% 12%,rgba(168,136,112,.55) 0%,rgba(168,136,112,0) 100%),radial-gradient(65% 60% at 75% 75%,#a86a34 0%,rgba(168,106,52,0) 100%),linear-gradient(135deg,#3a2224 0%,#6b4030 45%,#8f5a32 100%);color:#fff;margin:-1px 0;position:relative;z-index:1;
   --o:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 90' preserveAspectRatio='none'%3E%3Cpath d='M0,90 L1440,90 L1440,28 C1050,-2 640,84 0,54 Z' fill='%23000'/%3E%3C/svg%3E"),linear-gradient(#000,#000),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 90' preserveAspectRatio='none'%3E%3Cpath d='M0,0 L1440,0 L1440,62 C1050,92 640,6 0,36 Z' fill='%23000'/%3E%3C/svg%3E");
   -webkit-mask-image:var(--o);mask-image:var(--o);
   -webkit-mask-size:100% 90px,100% calc(100% - 178px),100% 90px;mask-size:100% 90px,100% calc(100% - 178px),100% 90px;
