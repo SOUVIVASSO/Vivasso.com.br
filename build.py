@@ -433,16 +433,16 @@ def html_soul_fotos():
     """Faixa de fotos das duas edicoes misturadas; cada foto leva para a edicao dela."""
     def pega(pasta, pre, ed):
         arqs = sorted(p.name[:-7] for p in (ROOT / "assets" / "soul" / pasta).glob(pre + "-???-s.webp"))
-        return [(pasta, a, ed) for a in arqs[::2][:10]]
+        return [(pasta, a, ed) for a in arqs[1::5][:4]]
     f1, f2 = pega("f1", "e1", 1), pega("f2", "e2", 2)
     mix = []
-    for k in range(max(len(f1), len(f2))):
+    for k in range(4):
         if k < len(f1): mix.append(f1[k])
         if k < len(f2): mix.append(f2[k])
+    mix = mix[:7]
     nome = {1: "Pérola Tropical", 2: "Circuito das Estações"}
-    reais = "".join(f'<a href="/soul/#edicao-{ed}" title="Ver a edição {nome[ed]}"><img src="/assets/soul/{p}/{a}-s.webp" alt="Foto do {nome[ed]}" loading="lazy"></a>' for p, a, ed in mix)
-    copia = "".join(f'<a href="/soul/#edicao-{ed}" tabindex="-1" aria-hidden="true"><img src="/assets/soul/{p}/{a}-s.webp" alt="" loading="lazy"></a>' for p, a, ed in mix)
-    return f'<div class="sr-fotos"><div class="sr-fotos-trilho">{reais}{copia}</div></div>'
+    reais = "".join(f'<a class="sr-foto" href="/soul/#edicao-{ed}" title="Ver a edição {nome[ed]}"><img src="/assets/soul/{p}/{a}-s.webp" alt="Foto do {nome[ed]}" loading="lazy"></a>' for p, a, ed in mix)
+    return f'<div class="wrap"><div class="sr-fotos" aria-label="Fotos das edições do Soul Experience">{reais}</div></div>'
 
 
 def html_soul_resumo():
