@@ -2338,7 +2338,14 @@ body:not(.inner) .site-footer{padding-top:150px}
 
 /* Pagina /soul/: a secao colorida inteira, sem a onda por cima do bloco anterior */
 .soul-pagina .soul{margin-top:0!important;padding-top:130px!important;-webkit-mask:none!important;mask:none!important}
-.soul-pagina main{background:var(--paper)}
+.soul-pagina main{background:var(--ink);margin-bottom:-1px}
+.soul-pagina .site-footer{padding-top:70px;margin-top:-1px}
+.soul-pagina .site-footer .curve{display:none!important}
+.soul-pagina .soul{padding-bottom:190px!important;
+  --w:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 90' preserveAspectRatio='none'%3E%3Cpath d='M0,0 L1440,0 L1440,62 C1050,92 640,6 0,36 Z' fill='%23000'/%3E%3C/svg%3E");
+  -webkit-mask:linear-gradient(#000,#000) 0 0/100% calc(100% - 89px) no-repeat,var(--w) 0 100%/100% 90px no-repeat!important;
+  mask:linear-gradient(#000,#000) 0 0/100% calc(100% - 89px) no-repeat,var(--w) 0 100%/100% 90px no-repeat!important}
+@media (max-width:900px){.soul-pagina .soul{padding-bottom:150px!important;-webkit-mask-size:100% calc(100% - 59px),100% 60px!important;mask-size:100% calc(100% - 59px),100% 60px!important}}
 @media (max-width:900px){.soul-pagina .soul{padding-top:104px!important}}
 .sr .pill{background:#fff;color:#1b1428;border-color:#fff}
 .sr .pill:hover{background:#f1e9ff}
