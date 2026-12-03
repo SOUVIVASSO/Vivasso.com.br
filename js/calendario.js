@@ -200,11 +200,11 @@
   // ---------------------------------------------------------------- pagina do calendario
   var raiz = document.getElementById('cal');
   if (raiz) {
-    var vista = 'mes', cur = new Date(hoje.getFullYear(), hoje.getMonth(), 1), sel = HJ;
+    var vista = 'mes', cur = new Date(hoje.getFullYear(), hoje.getMonth(), 1), sel = HJ, modo = 'resto';
     var q = location.search.match(/dia=(\d{4}-\d{2}-\d{2})/);
     var qe = location.search.match(/[?&]evento=([a-z0-9-]+)/);
     if (!q && qe) { for (var ie = 0; ie < EV.length; ie++) { if (EV[ie].i === qe[1]) { q = [0, EV[ie].d ? (EV[ie].d < HJ && (EV[ie].e || EV[ie].d) >= HJ ? HJ : EV[ie].d) : HJ]; break; } } }
-    if (q) { sel = q[1]; var dq = parse(sel); cur = new Date(dq.getFullYear(), dq.getMonth(), 1); }
+    if (q) { modo = 'dia'; sel = q[1]; var dq = parse(sel); cur = new Date(dq.getFullYear(), dq.getMonth(), 1); }
     if (/vista=lista/.test(location.search)) vista = 'lista';
     var listaSec = document.getElementById('lista-sec');
     var filtrosLista = document.querySelector('.agenda-filters');
@@ -229,7 +229,7 @@
     }
     function celula(d, extra) {
       var s = ymd(d), ev = noDia(d), cls = 'cal-dia';
-      if (s === HJ) cls += ' hoje'; if (s < HJ) cls += ' passado'; if (s === sel) cls += ' sel'; if (ev.length) cls += ' tem'; if (algumRec(ev)) cls += ' tem-rec';
+      if (s === HJ) cls += ' hoje'; if (s < HJ) cls += ' passado'; if (s === sel && (modo === 'dia' || vista !== 'mes')) cls += ' sel'; if (ev.length) cls += ' tem'; if (algumRec(ev)) cls += ' tem-rec';
       return '<button type="button" class="' + cls + '" data-d="' + s + '"><span class="cal-num">' + d.getDate() + '</span>' + (extra ? extra(ev) : chips(ev, 3)) + '</button>';
     }
 
@@ -279,6 +279,22 @@
 
     function desenhaPainel() {
       if (vista === 'ano' || vista === 'lista') { painel.innerHTML = ''; return; }
+      if (vista === 'mes' && modo === 'resto') {
+        var y0 = cur.getFullYear(), m0 = cur.getMonth(), n0 = new Date(y0, m0 + 1, 0).getDate();
+        var ehAtual = y0 === hoje.getFullYear() && m0 === hoje.getMonth();
+        var d1 = ehAtual ? hoje.getDate() : 1, visto = [], hh = '';
+        hh = '<h3 class="cal-dia-titulo">' + (ehAtual ? 'A partir de ' + d1 + ' de ' + MES[m0] : 'Eventos de ' + MES[m0]) + '</h3>';
+        var achou = false;
+        for (var dd0 = d1; dd0 <= n0; dd0++) {
+          var dia0 = new Date(y0, m0, dd0), novos = noDia(dia0).filter(function (e) { return visto.indexOf(e) < 0; });
+          if (!novos.length) continue;
+          novos.forEach(function (e) { visto.push(e); });
+          achou = true;
+          hh += '<h4 class="cal-dia-sub">' + cap(DSL[dia0.getDay()]) + ', ' + dd0 + ' de ' + MES[m0] + '</h4>' + novos.map(cartao).join('');
+        }
+        if (!achou) hh += '<p class="cal-vazio-msg">Nenhum evento no resto deste mês. Veja o próximo mês nas setas acima.</p>';
+        painel.innerHTML = hh; return;
+      }
       var d = parse(sel), ev = noDia(d);
       var h = '<h3 class="cal-dia-titulo">' + cap(DSL[d.getDay()]) + ', ' + d.getDate() + ' de ' + MES[d.getMonth()] + '</h3>';
       h += ev.length ? ev.map(cartao).join('') : '<p class="cal-vazio-msg">Nenhum evento neste dia. Toque em outro dia para ver o que está rolando.</p>';
@@ -302,10 +318,12 @@
 
     raiz.addEventListener('click', function (e) {
       var v = e.target.closest('[data-v]'); if (v && v.parentNode.classList.contains('cal-vistas')) { vista = v.getAttribute('data-v'); if (vista === 'semana') { /* semana segue o dia selecionado */ } desenha(); return; }
-      var nm = e.target.closest('.cal-ano-nome'); if (nm) { cur = new Date(cur.getFullYear(), +nm.getAttribute('data-m'), 1); sel = ymd(cur); vista = 'mes'; desenha(); return; }
+      var nm = e.target.closest('.cal-ano-nome'); if (nm) { cur = new Date(cur.getFullYear(), +nm.getAttribute('data-m'), 1); sel = ymd(cur); modo = 'resto'; vista = 'mes'; desenha(); return; }
       var dia = e.target.closest('[data-d]');
       if (dia && !dia.classList.contains('cal-vistas')) {
-        sel = dia.getAttribute('data-d'); var dd = parse(sel);
+        var novoSel = dia.getAttribute('data-d');
+        if (vista === 'mes' && modo === 'dia' && novoSel === sel) modo = 'resto'; else modo = 'dia';
+        sel = novoSel; var dd = parse(sel);
         if (vista === 'ano') { cur = new Date(dd.getFullYear(), dd.getMonth(), 1); vista = 'mes'; }
         else if (vista === 'mes' && (dd.getMonth() !== cur.getMonth())) cur = new Date(dd.getFullYear(), dd.getMonth(), 1);
         desenha();
@@ -314,12 +332,12 @@
       }
       if (e.target.id === 'cal-ant' || e.target.id === 'cal-prox') {
         var s = e.target.id === 'cal-prox' ? 1 : -1;
-        if (vista === 'mes') { cur = new Date(cur.getFullYear(), cur.getMonth() + s, 1); sel = ymd(cur); }
+        if (vista === 'mes') { cur = new Date(cur.getFullYear(), cur.getMonth() + s, 1); sel = ymd(cur); modo = 'resto'; }
         else if (vista === 'semana') { var d2 = parse(sel); sel = ymd(new Date(d2.getFullYear(), d2.getMonth(), d2.getDate() + 7 * s)); cur = new Date(parse(sel).getFullYear(), parse(sel).getMonth(), 1); }
         else if (vista === 'ano') { cur = new Date(cur.getFullYear() + s, 0, 1); sel = ymd(cur); }
         desenha(); return;
       }
-      if (e.target.id === 'cal-hoje') { cur = new Date(hoje.getFullYear(), hoje.getMonth(), 1); sel = HJ; desenha(); }
+      if (e.target.id === 'cal-hoje') { cur = new Date(hoje.getFullYear(), hoje.getMonth(), 1); sel = HJ; modo = 'resto'; desenha(); }
     });
 
     Array.prototype.forEach.call(document.querySelectorAll('.chip'), function (c) {

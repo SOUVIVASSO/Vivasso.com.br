@@ -2535,3 +2535,5 @@ p,.ev-desc,.depo-card blockquote{text-wrap:pretty}
   -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 62' preserveAspectRatio='none'%3E%3Cpath d='M0,0 L1440,0 L1440,10 C1050,62 640,0 0,40 Z' fill='%23000'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat;
   mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 62' preserveAspectRatio='none'%3E%3Cpath d='M0,0 L1440,0 L1440,10 C1050,62 640,0 0,40 Z' fill='%23000'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
 @media (max-width:900px){.depo{padding:110px 0 90px}.depo::before{height:44px}}
+
+.cal-dia-sub{font-size:15px;font-weight:700;color:var(--ink,#1b1428);opacity:.7;margin:22px 0 10px}
