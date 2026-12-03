@@ -2466,3 +2466,8 @@ html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100
   .sp-pontos span{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.3;flex:none;transition:opacity .2s}
   .sp-pontos span.on{opacity:1}
 }
+
+/* sem "some e volta": nada comeca invisivel nem entra com fade ao carregar */
+.soul-painel.on{animation:none!important}
+.js .rv,.js .rv.in,.js [data-palavras] .pal{opacity:1!important;transition:none!important}
+.js .rv:not(.in),.js [data-palavras] .pal{transform:none!important}
