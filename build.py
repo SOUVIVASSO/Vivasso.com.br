@@ -429,33 +429,38 @@ def html_soul_marcas():
     return saida
 
 
+def html_soul_fotos():
+    """Faixa de fotos das duas edicoes misturadas; cada foto leva para a edicao dela."""
+    def pega(pasta, pre, ed):
+        arqs = sorted(p.name[:-7] for p in (ROOT / "assets" / "soul" / pasta).glob(pre + "-???-s.webp"))
+        return [(pasta, a, ed) for a in arqs[::2][:10]]
+    f1, f2 = pega("f1", "e1", 1), pega("f2", "e2", 2)
+    mix = []
+    for k in range(max(len(f1), len(f2))):
+        if k < len(f1): mix.append(f1[k])
+        if k < len(f2): mix.append(f2[k])
+    nome = {1: "Pérola Tropical", 2: "Circuito das Estações"}
+    reais = "".join(f'<a href="/soul/#edicao-{ed}" title="Ver a edição {nome[ed]}"><img src="/assets/soul/{p}/{a}-s.webp" alt="Foto do {nome[ed]}" loading="lazy"></a>' for p, a, ed in mix)
+    copia = "".join(f'<a href="/soul/#edicao-{ed}" tabindex="-1" aria-hidden="true"><img src="/assets/soul/{p}/{a}-s.webp" alt="" loading="lazy"></a>' for p, a, ed in mix)
+    return f'<div class="sr-fotos"><div class="sr-fotos-trilho">{reais}{copia}</div></div>'
+
+
 def html_soul_resumo():
     return f"""<section class="sr" id="soul-resumo">
     <div class="wrap">
       <div class="sr-topo">
-        <div class="sr-capa"><img class="sr-logo" src="/assets/soul/logo-soul.png" alt="Soul Experience: uma pausa, um respiro, um encontro" width="575" height="375"></div>
-        <div class="sr-texto">
-          <p>Um encontro de bem-estar que reúne movimento, marcas e pessoas em experiências pensadas para a gente se cuidar junto. Nasceu para celebrar o bem-estar em todas as suas dimensões.</p>
-          <div class="sr-botoes">
-            <a class="pill" href="/soul/">Conhecer o Soul Experience</a>
-            <a class="pill pill-vazio-escuro" href="{FORM_ESPERA_SOUL}" target="_blank" rel="noopener">Entrar na lista de espera</a>
-          </div>
-        </div>
+        <img class="sr-logo" src="/assets/soul/logo-soul.png" alt="Soul Experience: uma pausa, um respiro, um encontro" width="575" height="375">
+        <p>Um encontro de bem-estar que reúne movimento, marcas e pessoas em experiências pensadas para a gente se cuidar junto. Nasceu para celebrar o bem-estar em todas as suas dimensões.</p>
+        <p>Já aconteceram duas edições: Pérola Tropical, em agosto de 2026, e Circuito das Estações, em novembro de 2026.</p>
       </div>
-      <div class="sr-edicoes">
-        <a class="sr-ed" href="/soul/#edicao-1">
-          <img src="/assets/soul/foto-perola.webp" alt="Sunrise Beach Club, local da 1ª edição, Pérola Tropical" width="800" height="800" loading="lazy">
-          <span class="sr-ed-tx"><small>1ª edição · 21 de agosto de 2026</small><strong>Pérola Tropical</strong><span>Uma noite ao pôr do sol, à beira-mar de Fortaleza, com moda praia boho chic, no Sunrise Beach Club.</span><em>Ver como foi</em></span>
-        </a>
-        <a class="sr-ed" href="/soul/#edicao-2">
-          <img src="/assets/soul/foto-circuito.webp" alt="Iguatemi Bosque, local da 2ª edição, Circuito das Estações" width="1100" height="733" loading="lazy">
-          <span class="sr-ed-tx"><small>2ª edição · 28 de novembro de 2026</small><strong>Circuito das Estações</strong><span>Cinco estações de movimento no Iguatemi Bosque, cada uma com um momento LoveNuts, e uma atividade surpresa no fim.</span><em>Ver como foi</em></span>
-        </a>
-      </div>
+    </div>
+    {html_soul_fotos()}
+    <div class="wrap">
       <div class="sr-marcas">
         <h3>Marcas que já passaram pelo Soul Experience</h3>
         {html_soul_marcas()}
       </div>
+      <p class="sr-fim"><a class="pill" href="{FORM_ESPERA_SOUL}" target="_blank" rel="noopener">Entrar na lista de espera</a></p>
     </div>
   </section>"""
 
