@@ -129,7 +129,7 @@ def header(home):
   <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Abrir menu"><span></span><span></span><span></span></button>
   <nav class="nav-links" id="nav-links" aria-label="Principal">
     <a href="/">Início</a>
-    <a href="{prefixo}#soul">Soul Experience</a>
+    <a href="/soul/">Soul Experience</a>
     {"" if not MENU_COMPLETO else '<a href="/revista/">Revista</a>'}
     <a href="/agenda/">Calendário</a>
     <a href="/sobre/">Sobre nós</a>
@@ -153,7 +153,7 @@ def footer(home):
     </div>
     <nav aria-label="Navegue">
       <h4>Navegue</h4>
-      <a href="/#soul">Soul Experience</a>
+      <a href="/soul/">Soul Experience</a>
       {"" if not MENU_COMPLETO else '<a href="/revista/">Revista</a>'}
       <a href="/agenda/">Calendário</a>
       <a href="/sobre/">Sobre nós</a>
@@ -364,7 +364,7 @@ def monta_home(posts):
                   ' aria-hidden="true"></video><div class="hero-veu" aria-hidden="true"></div>')
         HERO_C = " com-video"
     corpo = (ROOT / "templates" / "home.html").read_text(encoding="utf-8")
-    corpo = corpo.replace("{{HERO_CARD}}", hero_card).replace("{{REVISTA}}", leque).replace("{{CAL_SCRIPTS}}", eventos_json()).replace("{{HERO_VIDEO}}", HERO_V).replace("{{HERO_CLASSE}}", HERO_C).replace("{{MURAL}}", html_mural()).replace("{{MARCAS}}", html_marcas()).replace("{{VERSAO}}", VERSAO).replace("{{EMAIL}}", EMAIL)
+    corpo = corpo.replace("{{HERO_CARD}}", hero_card).replace("{{REVISTA}}", leque).replace("{{CAL_SCRIPTS}}", eventos_json()).replace("{{HERO_VIDEO}}", HERO_V).replace("{{HERO_CLASSE}}", HERO_C).replace("{{MURAL}}", html_mural()).replace("{{MARCAS}}", html_marcas()).replace("{{SOUL_RESUMO}}", html_soul_resumo()).replace("{{VERSAO}}", VERSAO).replace("{{EMAIL}}", EMAIL)
     return pagina(
         "Vivasso",
         "A Vivasso é uma agência e produtora de eventos de wellness em Fortaleza. Criamos o Soul Experience e mostramos o calendário de eventos de bem-estar da cidade.",
@@ -402,6 +402,67 @@ def monta_servicos():
   </section>"""
     return pagina("Serviços", "Captação de patrocínio, agenciamento de influenciadores, direção de eventos e divulgação na revista Viva Vivasso, em Fortaleza.",
                   corpo, "/servicos/", body_class="inner")
+
+
+
+FORM_ESPERA_SOUL = "https://docs.google.com/forms/d/18sluF6dnVfAAN5OvZfATSn2jbTiig_eqq9vY5YbmPuo/viewform"
+
+
+def html_soul_marcas():
+    """Todas as marcas que ja passaram pelo Soul, em duas fileiras que andam sozinhas (como no site do Soul)."""
+    d = json.loads((ROOT / "content" / "soul_marcas.json").read_text(encoding="utf-8"))
+    todas = [("m1d", f, n) for f, n in d["m1"]] + [("m2", f, n) for f, n in d["m2"]]
+    # alterna as edicoes para as duas fileiras ficarem misturadas
+    mix = []
+    for i in range(max(len(d["m1"]), len(d["m2"]))):
+        if i < len(d["m1"]):
+            mix.append(("m1d", d["m1"][i][0], d["m1"][i][1]))
+        if i < len(d["m2"]):
+            mix.append(("m2", d["m2"][i][0], d["m2"][i][1]))
+    linhas = [mix[0::2], mix[1::2]]
+    saida = ""
+    for k, itens in enumerate(linhas):
+        reais = "".join(f'<span title="{esc(n)}"><img src="/assets/soul/{pasta}/{f}.webp" alt="{esc(n)}" loading="lazy"></span>' for pasta, f, n in itens)
+        copia = "".join(f'<span aria-hidden="true"><img src="/assets/soul/{pasta}/{f}.webp" alt="" loading="lazy"></span>' for pasta, f, n in itens)
+        classe = "sp-marcas-linha" + (" inversa" if k == 1 else "")
+        saida += f'<div class="{classe}" data-titulo="Marcas que já passaram pelo Soul Experience" style="--dur:{110 + 12 * k}s"><div class="sp-marcas-trilho">{reais}{copia}</div></div>'
+    return saida
+
+
+def html_soul_resumo():
+    return f"""<section class="sr" id="soul-resumo">
+    <div class="wrap">
+      <div class="sr-topo">
+        <div class="sr-capa"><img class="sr-logo" src="/assets/soul/logo-soul.png" alt="Soul Experience: uma pausa, um respiro, um encontro" width="575" height="375"></div>
+        <div class="sr-texto">
+          <p>Um encontro de bem-estar que reúne movimento, marcas e pessoas em experiências pensadas para a gente se cuidar junto. Nasceu para celebrar o bem-estar em todas as suas dimensões.</p>
+          <div class="sr-botoes">
+            <a class="pill" href="/soul/">Conhecer o Soul Experience</a>
+            <a class="pill pill-vazio-escuro" href="{FORM_ESPERA_SOUL}" target="_blank" rel="noopener">Entrar na lista de espera</a>
+          </div>
+        </div>
+      </div>
+      <div class="sr-edicoes">
+        <a class="sr-ed" href="/soul/#edicao-1">
+          <img src="/assets/soul/foto-perola.webp" alt="Sunrise Beach Club, local da 1ª edição, Pérola Tropical" width="800" height="800" loading="lazy">
+          <span class="sr-ed-tx"><small>1ª edição · 21 de agosto de 2026</small><strong>Pérola Tropical</strong><span>Uma noite ao pôr do sol, à beira-mar de Fortaleza, com moda praia boho chic, no Sunrise Beach Club.</span><em>Ver como foi</em></span>
+        </a>
+        <a class="sr-ed" href="/soul/#edicao-2">
+          <img src="/assets/soul/foto-circuito.webp" alt="Iguatemi Bosque, local da 2ª edição, Circuito das Estações" width="1100" height="733" loading="lazy">
+          <span class="sr-ed-tx"><small>2ª edição · 28 de novembro de 2026</small><strong>Circuito das Estações</strong><span>Cinco estações de movimento no Iguatemi Bosque, cada uma com um momento LoveNuts, e uma atividade surpresa no fim.</span><em>Ver como foi</em></span>
+        </a>
+      </div>
+      <div class="sr-marcas">
+        <h3>Marcas que já passaram pelo Soul Experience</h3>
+        {html_soul_marcas()}
+      </div>
+    </div>
+  </section>"""
+
+
+def monta_soul():
+    corpo = (ROOT / "templates" / "soul.html").read_text(encoding="utf-8")
+    return pagina("Soul Experience", "Soul Experience: um encontro de bem-estar que reúne movimento, marcas e pessoas. Veja as edições, as fotos e as marcas que já passaram por aqui.", corpo, "/soul/", body_class="inner soul-pagina")
 
 
 def monta_sobre():
@@ -1484,6 +1545,7 @@ def main():
     escreve("/forum/", monta_redireciona())
     escreve("/conta/", monta_conta())
     escreve("/sobre/", monta_sobre())
+    escreve("/soul/", monta_soul())
     escreve("/cupons/", monta_cupons(carrega_cupons()))
     escreve("/jogos/", monta_jogos())
     escreve("/pausa/", monta_pausa_antiga())
@@ -1492,7 +1554,7 @@ def main():
     (ROOT / "eventos.json").write_text(json.dumps(eventos_lista(), ensure_ascii=False), encoding="utf-8")
     (ROOT / "404.html").write_text(monta_404(), encoding="utf-8")
     print("ok 404.html")
-    urls = ["/", "/agenda/", "/publique/", "/passaporte/", "/sobre/"] + (sorted(PAGINAS_SECUNDARIAS) if MENU_COMPLETO else [])
+    urls = ["/", "/soul/", "/agenda/", "/publique/", "/passaporte/", "/sobre/"] + (sorted(PAGINAS_SECUNDARIAS) if MENU_COMPLETO else [])
     for e in eds:
         escreve(f"/revista/edicao-{e['num']}/", monta_edicao(e))
         if MENU_COMPLETO:

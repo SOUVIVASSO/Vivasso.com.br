@@ -482,7 +482,7 @@
       if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') vai(a.getAttribute('data-ed') === '1' ? '2' : '1', true);
     });
   });
-  vai('2');
+  vai(/edicao-1/.test(location.hash) ? '1' : '2');
 })();
 
 
@@ -585,12 +585,13 @@
     if (!modal) {
       modal = document.createElement('div'); modal.className = 'mm-fundo'; modal.hidden = true;
       modal.setAttribute('role', 'dialog'); modal.setAttribute('aria-modal', 'true');
-      modal.innerHTML = '<div class="mm-caixa"><button type="button" class="mm-x" aria-label="Fechar">×</button><h3>Marcas participantes desta edição</h3><div class="mm-grade"></div></div>';
+      modal.innerHTML = '<div class="mm-caixa"><button type="button" class="mm-x" aria-label="Fechar">×</button><h3></h3><div class="mm-grade"></div></div>';
       document.body.appendChild(modal);
       var fecha = function () { modal.hidden = true; document.body.style.overflow = ''; };
       modal.addEventListener('click', function (e) { if (e.target === modal || e.target.className === 'mm-x') fecha(); });
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !modal.hidden) fecha(); });
     }
+    modal.querySelector('h3').textContent = (trilho.parentNode.getAttribute('data-titulo')) || 'Marcas participantes desta edição';
     var grade = modal.querySelector('.mm-grade'); grade.innerHTML = '';
     trilho.querySelectorAll('span:not([aria-hidden])').forEach(function (s) {
       var c = s.cloneNode(true);
@@ -620,7 +621,7 @@
     }
     function up() {
       if (!arrasta) return; arrasta = false; tr.classList.remove('dragging');
-      var c = tx(tr), t = meio > 0 ? dur * (-c / meio) : 0;
+      var inv = linha.classList.contains('inversa'), c = tx(tr), t = meio > 0 ? (inv ? dur * (c / meio + 1) : dur * (-c / meio)) : 0;
       t = ((t % dur) + dur) % dur;
       tr.style.transform = ''; tr.style.animation = ''; tr.style.animationDelay = '-' + t + 's';
     }

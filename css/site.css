@@ -2309,3 +2309,30 @@ body:not(.inner) .site-footer{padding-top:150px}
 .com-resp-aviso{font-size:13.5px;color:#6b6478;margin:0 6px 8px}
 .com-resp-aviso .com-link{font-size:13.5px}
 @media (max-width:600px){.com-item.resp{margin-left:34px}.com-av{width:38px;height:38px}}
+
+/* SOUL na pagina inicial: resumo clean (o visual completo fica em /soul/) */
+@keyframes corre-inv{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+.sp-marcas-linha.inversa .sp-marcas-trilho{animation-name:corre-inv}
+.sr{padding:100px 0 90px;background:var(--paper);color:var(--ink)}
+.sr-topo{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:48px;align-items:center;margin-bottom:64px}
+.sr-capa{border-radius:30px;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;padding:34px;background:radial-gradient(circle at 25% 20%,rgba(255,214,160,.35),transparent 55%),linear-gradient(135deg,#4a2c1c 0%,#8c5a35 55%,#b88a56 100%);box-shadow:0 22px 50px rgba(74,44,28,.28)}
+.sr-logo{width:min(100%,330px);height:auto;display:block}
+.sr-texto p{font-size:clamp(18px,1.7vw,22px);line-height:1.6;color:#3a3347;margin:0 0 26px;max-width:560px}
+.sr-botoes{display:flex;gap:14px;flex-wrap:wrap}
+.sr-edicoes{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-bottom:70px}
+.sr-ed{display:flex;flex-direction:column;background:#fff;border:1.5px solid #ece6f4;border-radius:26px;overflow:hidden;color:inherit;text-decoration:none;box-shadow:0 14px 36px rgba(22,19,31,.06);transition:box-shadow .2s}
+.sr-ed:hover{box-shadow:0 18px 44px rgba(22,19,31,.12)}
+.sr-ed img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;background:#efe9f7}
+.sr-ed-tx{display:flex;flex-direction:column;gap:6px;padding:22px 24px 24px}
+.sr-ed-tx small{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#6b6478}
+.sr-ed-tx strong{font-size:clamp(22px,2.4vw,28px);line-height:1.15}
+.sr-ed-tx span{font-size:16px;line-height:1.55;color:#4a4458}
+.sr-ed-tx em{font-style:normal;font-weight:700;font-size:15px;margin-top:4px;text-decoration:underline;text-underline-offset:4px}
+.sr-marcas h3{font-size:clamp(20px,2.4vw,26px);font-weight:600;margin:0 0 6px}
+.sr-marcas .sp-marcas-linha{margin-top:18px}
+@media (max-width:900px){.sr{padding:70px 0}.sr-topo{grid-template-columns:1fr;gap:28px;margin-bottom:46px}.sr-capa{max-width:420px}.sr-edicoes{grid-template-columns:1fr;margin-bottom:50px}}
+
+/* Pagina /soul/: a secao colorida inteira, sem a onda por cima do bloco anterior */
+.soul-pagina .soul{margin-top:0!important;padding-top:130px!important;-webkit-mask:none!important;mask:none!important}
+.soul-pagina main{background:var(--paper)}
+@media (max-width:900px){.soul-pagina .soul{padding-top:104px!important}}
