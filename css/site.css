@@ -2471,3 +2471,27 @@ html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100
 .soul-painel.on{animation:none!important}
 .js .rv,.js .rv.in,.js [data-palavras] .pal{opacity:1!important;transition:none!important}
 .js .rv:not(.in),.js [data-palavras] .pal{transform:none!important}
+
+/* pagina do Soul: ajustes finos de texto */
+.soul-lead,.sp-texto,.soul-espera p,.sr-topo p,.sp-sub,.sp-foto-cta{text-wrap:balance}
+p{text-wrap:pretty}
+.sp-acoes{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:20px}
+.sp-foto-link{color:inherit;font-weight:700;font-size:17px;text-decoration:underline;text-underline-offset:5px;text-wrap:balance}
+.sp-foto-link2{font-weight:600;font-size:15px;opacity:.9}
+.sp-foto-cta{margin:22px auto 0;max-width:520px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.sp-foto-cta .sp-foto-link{font-size:18px}
+.sp-foto-cred{font-size:15px;opacity:.9}
+.sp-foto-cred a{color:inherit;text-decoration:underline;text-underline-offset:4px;margin-left:4px}
+.soul-proxima .pill{display:inline-flex;align-items:center;gap:8px}
+.ig-ico{flex:none}
+@media (max-width:640px){
+  .soul-logo-h2{margin-bottom:40px!important}
+  .sp-data{white-space:nowrap;font-size:2.75vw;letter-spacing:.03em}
+}
+
+.espera-sub{display:block;text-wrap:balance}
+.sp-foto-cred{display:flex;flex-direction:column;align-items:center;gap:2px}
+.sp-foto-cred a{margin-left:0}
+.nw{white-space:nowrap}
+.soul-proxima{display:flex!important;flex-direction:column;align-items:center;gap:14px;text-align:center}
+.soul-proxima .link{margin-left:0}
