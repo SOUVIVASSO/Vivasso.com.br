@@ -2592,3 +2592,7 @@ body:not(.inner):not(.soul-pagina) .site-footer .curve-top path{fill:#fdeadb}
 @media (max-width:640px){.mm-grade span{min-height:88px;padding:10px 8px}.mm-grade span img{height:44px}}
 /* nas edicoes do Soul a fileira so passa, sem abrir a lista */
 .soul-pagina .sp-marcas-trilho span{cursor:grab}
+
+/* Google -> rodape: menos espaco antes da onda */
+body:not(.inner) .depo{padding-bottom:40px}
+@media (max-width:900px){body:not(.inner) .depo{padding-bottom:28px}}
