@@ -2584,3 +2584,11 @@ p,.ev-desc,.depo-card blockquote{text-wrap:pretty}
 
 /* Home: a curva do rodape toma a cor do fim do bloco do Google (some a linha reta) */
 body:not(.inner):not(.soul-pagina) .site-footer .curve-top path{fill:#fdeadb}
+
+/* Lista completa de marcas: todas pretas, cada uma centralizada numa caixinha cinza do mesmo tamanho */
+.mm-grade span{background:#efedf2;border-radius:14px;height:auto;min-height:104px;padding:12px 12px 10px;justify-content:center}
+.mm-grade span img{width:100%;height:56px;object-fit:contain;object-position:center;filter:brightness(0);opacity:.88}
+.mm-grade span:has(a) img{margin-top:2px}
+@media (max-width:640px){.mm-grade span{min-height:88px;padding:10px 8px}.mm-grade span img{height:44px}}
+/* nas edicoes do Soul a fileira so passa, sem abrir a lista */
+.soul-pagina .sp-marcas-trilho span{cursor:grab}

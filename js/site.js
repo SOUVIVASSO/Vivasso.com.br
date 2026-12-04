@@ -647,8 +647,10 @@
     tr.addEventListener('touchstart', function (e) { down(e.touches[0].clientX); }, { passive: true });
     tr.addEventListener('touchmove', function (e) { move(e.touches[0].clientX); }, { passive: true });
     tr.addEventListener('touchend', up);
+    if (!linha.hasAttribute('data-titulo')) tr.style.cursor = 'grab';
     tr.addEventListener('click', function (e) {
       if (moveu) { moveu = false; return; }
+      if (!linha.hasAttribute('data-titulo')) return;
       var s = e.target.closest('span');
       abre(tr, s && s.hasAttribute('aria-hidden') ? null : s);
     });
