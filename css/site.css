@@ -2581,3 +2581,6 @@ p,.ev-desc,.depo-card blockquote{text-wrap:pretty}
   .com-dir .ev-ico{flex-direction:column;gap:3px;padding:6px 8px}
   .com-dir{gap:6px}
 }
+
+/* Home: a curva do rodape toma a cor do fim do bloco do Google (some a linha reta) */
+body:not(.inner):not(.soul-pagina) .site-footer .curve-top path{fill:#fdeadb}
