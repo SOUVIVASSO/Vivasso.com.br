@@ -936,6 +936,7 @@ def cartao_agenda(e):
     link = e.get("link", "")
     botao = (f'<a class="ev-btn" href="{esc(link)}" target="_blank" rel="noopener">{esc(e.get("link_text", "Ver detalhes"))}</a>'
              if link else "")
+    botao_cel = botao.replace('class="ev-btn"', 'class="ev-btn ev-btn-cel"') if botao else ""
     foto = ""
     if e.get("image"):
         cred = f'<small class="ev-credito">{esc(e["image_credit"])}</small>' if e.get("image_credit") else ""
@@ -948,6 +949,7 @@ def cartao_agenda(e):
           {bloco}
           <div class="ev-body">
             {foto}
+            {botao_cel}
             <div class="ev-tags"><span class="tag cat-{cat}">{esc(CAT_NOME.get(cat, cat))}</span>{pill}{exemplo}</div>
             <h3>{esc(e['title'])}</h3>
             {meta_html}
